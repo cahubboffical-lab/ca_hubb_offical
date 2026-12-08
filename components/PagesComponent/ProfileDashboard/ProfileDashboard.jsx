@@ -76,35 +76,38 @@ const ProfileDashboard = () => {
       return <JobApplications />;
     }
   };
+
   const breadCrumbTitle = renderHeading();
+
   return (
     <Layout>
       <BreadCrumb title2={breadCrumbTitle} />
-      <div className="container mt-8">
-        {isChat && isSmallerThanLaptop ? (
-          <div className="flex items-center justify-between">
-            <h1 className="sectionTitle">{renderHeading()}</h1>
-            <BlockedUsersMenu />
+      <div className="container mt-8 mb-14">
+        <div className="cah-account-header">
+          <div>
+            <span className="cah-account-kicker">Account Center</span>
+            {isChat && isSmallerThanLaptop ? (
+              <div className="flex items-center justify-between gap-4">
+                <h1 className="sectionTitle">{renderHeading()}</h1>
+                <BlockedUsersMenu />
+              </div>
+            ) : (
+              <h1 className="sectionTitle">{renderHeading()}</h1>
+            )}
+            <p className="cah-account-subtitle">
+              Manage your account activity, alerts and preferences from one clean dashboard.
+            </p>
           </div>
-        ) : (
-          <h1 className="sectionTitle">{renderHeading()}</h1>
-        )}
+        </div>
 
-        <div
-          className={cn(
-            "grid grid-cols-1 lg:grid-cols-4 lg:border rounded-lg mt-6",
-            isChat && "border"
-          )}
-        >
+        <div className={cn("grid grid-cols-1 lg:grid-cols-4 mt-6 cah-account-dashboard", isChat && "cah-account-dashboard--chat")}>
           {isLargeScreen && (
-            <div className="max-h-fit lg:col-span-1 ltr:lg:border-r rtl:lg:border-l">
+            <div className="cah-account-sidebar lg:col-span-1">
               <ProfileSidebar />
             </div>
           )}
 
-          <div
-            className={cn("lg:col-span-3 lg:border-t-0", !isChat && "lg:p-7")}
-          >
+          <div className={cn("cah-account-content lg:col-span-3", !isChat && "lg:p-7")}>
             {renderContent()}
           </div>
         </div>

@@ -1,7 +1,8 @@
 "use client";
+import CAHubbAppPromoV28 from "./CAHubbAppPromoV28";
 import CustomLink from "@/components/Common/CustomLink";
-import { FaFacebook, FaLinkedin, FaPinterest } from "react-icons/fa";
-import { FaInstagram, FaSquareXTwitter } from "react-icons/fa6";
+import { FaFacebook, FaLinkedin, FaPinterest, FaWhatsapp } from "react-icons/fa";
+import { FaInstagram, FaSquareXTwitter, FaTiktok } from "react-icons/fa6";
 import { SlLocationPin } from "react-icons/sl";
 import { RiMailSendFill } from "react-icons/ri";
 import { BiPhoneCall } from "react-icons/bi";
@@ -29,13 +30,14 @@ export default function Footer() {
   const showDownloadLinks =
     settings?.play_store_link && settings?.app_store_link;
 
-  const marginTop = showDownloadLinks ? "mt-[150px]" : "mt-48";
+  const marginTop = showDownloadLinks ? "mt-[150px]" : "mt-12";
 
   return (
-    <footer className={`bg-[#1a1a1a] text-white ${marginTop}`}>
+    <footer className={`bg-[#0F172A] text-white ${marginTop}`}>
+      <CAHubbAppPromoV28 settings={settings} />
       <div className="container py-12 relative">
-        {showDownloadLinks && (
-          <div className="relative bg-[#FF7F50] top-[-140px] lg:top-[-125px] xl:top-[-150px] p-6 xl:p-12 rounded-md flex flex-col lg:flex-row items-center justify-between">
+        {false && showDownloadLinks && (
+          <div className="relative bg-[#293850] top-[-140px] lg:top-[-125px] xl:top-[-150px] p-6 xl:p-12 rounded-md flex flex-col lg:flex-row items-center justify-between">
             <h2 className="text-3xl md:text-4xl xl:text-5xl text-center lg:text-left text-balance font-light mb-4 md:mb-0 w-full">
               {t("experienceTheMagic")} {settings?.company_name} {t("app")}
             </h2>
@@ -72,14 +74,14 @@ export default function Footer() {
           }`}
         >
           {/* Company Info */}
-          <div className="space-y-6 sm:col-span-12 lg:col-span-4">
+          <div className="space-y-6 sm:col-span-12 lg:col-span-3">
             <CustomLink href="/">
-              <CustomImage
-                src={settings?.footer_logo}
-                alt="eClassify"
-                width={195}
-                height={52}
-                className="w-full h-[52px] object-contain ltr:object-left rtl:object-right max-w-[195px]"
+              <img
+                src="/ca-hubb-design/logo-footer.png"
+                alt="CA HUBB official logo"
+                width="100"
+                height="100"
+                className="ca-footer-official-logo"
               />
             </CustomLink>
             <p className="text-gray-300 text-sm max-w-md">
@@ -106,6 +108,11 @@ export default function Footer() {
                 >
                   <FaInstagram size={22} />
                 </Link>
+              )}
+
+              {/* TikTok is shown only if the real URL is configured in CA HUBB settings. */}
+              {/^https:\/\//i.test(settings?.tiktok_link || "") && (
+                <a href={settings.tiktok_link} target="_blank" rel="noopener noreferrer" className="footerSocialLinks" aria-label="CA HUBB TikTok"><FaTiktok size={22} /></a>
               )}
 
               {settings?.x_link && (
@@ -146,30 +153,38 @@ export default function Footer() {
           <div className="sm:col-span-12 lg:hidden border-t-2 border-dashed border-gray-500 w-full"></div>
 
           {/* Quick Links */}
-          <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-4">
+          <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-3">
             <h3 className="text-xl font-semibold mb-6">{t("quickLinks")}</h3>
-            <nav className="space-y-4">
+            <nav className="cah-v60-quick-links">
               {quickLinks.map((link) => (
                 <CustomLink
                   key={link.id}
                   href={link.href}
-                  className="group block hover:text-[var(--primary-color)] transition-colors"
+                  className="cah-v58-footer-link block"
                 >
-                  <span className="relative flex items-center">
-                    <span className="absolute left-0 top-1/2 transform -translate-y-1/2 h-[10px] w-[10px] bg-[var(--primary-color)] rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500"></span>
-                    <span className="opacity-65 group-hover:text-[var(--primary-color)] group-hover:opacity-100 group-hover:ml-4 transition-all duration-500">
-                      {t(link.labelKey)}
-                    </span>
-                  </span>
+                  <span>{t(link.labelKey)}</span>
                 </CustomLink>
               ))}
+            </nav>
+          </div>
+
+          {/* CA HUBB V35 FOOTER: 5 existing local pages */}
+          <div className="cah-v35-explore sm:col-span-6 lg:col-span-3">
+            <h3 className="text-xl font-semibold">Explore CA HUBB</h3>
+            <nav aria-label="Explore CA HUBB">
+              <CustomLink className="cah-v58-footer-link" href="/ads">Browse Listings</CustomLink>
+              <CustomLink className="cah-v58-footer-link" href="/ad-listing">Post an Ad</CustomLink>
+              <CustomLink className="cah-v58-footer-link" href="/services/car-inspection">Car Inspection</CustomLink>
+              <CustomLink className="cah-v58-footer-link" href="/services/car-registration">Car Registration</CustomLink>
+              <CustomLink className="cah-v58-footer-link" href="/news">Latest News</CustomLink>
+              <CustomLink className="cah-v58-footer-link" href="/sitemap">Sitemap</CustomLink>
             </nav>
           </div>
 
           {/* Contact Information */}
 
           {showGetInTouchSection && (
-            <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-4">
+            <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-3">
               <h3 className="text-xl font-semibold mb-6">{t("getInTouch")}</h3>
               <div className="space-y-6">
                 {settings?.company_address && (
@@ -195,31 +210,32 @@ export default function Footer() {
                   </div>
                 )}
 
-                {(settings?.company_tel1 || settings?.company_tel2) && (
-                  <div className="flex items-center gap-3">
-                    <div className="footerContactIcons">
-                      <BiPhoneCall size={22} />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      {settings?.company_tel1 && (
-                        <CustomLink
-                          href={`tel:${settings?.company_tel1}`}
-                          className="footerLabel"
-                        >
-                          {settings?.company_tel1}
-                        </CustomLink>
-                      )}
-                      {settings?.company_tel2 && (
-                        <CustomLink
-                          href={`tel:${settings?.company_tel2}`}
-                          className="footerLabel"
-                        >
-                          {settings?.company_tel2}
-                        </CustomLink>
-                      )}
-                    </div>
-                  </div>
-                )}
+                {/* V60: one centered WhatsApp contact; do not duplicate admin telephone fields. */}
+                <div className="flex items-center gap-3 cah-v60-whatsapp-contact">
+                  <a
+                    href="https://wa.me/923238408148"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footerContactIcons"
+                    aria-label="Chat with CA HUBB on WhatsApp"
+                  >
+                    <FaWhatsapp size={22} />
+                  </a>
+                  <a
+                    href="https://wa.me/923238408148"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footerLabel cah-v60-whatsapp-number"
+                  >
+                    03238408148
+                  </a>
+                </div>
+                {/* CA HUBB V37 verified social profiles below the phone */}
+                <div className="cah-v37-socials" aria-label="CA HUBB social media">
+                  <a href="https://www.instagram.com/cahubbofficial?fqnt=YnRncTdtNGV5dmg2" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB Instagram"><FaInstagram size={21} /></a>
+                  <a href="https://www.facebook.com/share/1CXEDkjVtQ/" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB Facebook"><FaFacebook size={21} /></a>
+                  <a href="https://www.tiktok.com/@cahubboffical?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB TikTok"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.27V2h-3.12v13.19a2.7 2.7 0 1 1-2.7-2.7c.3 0 .59.05.86.14V9.45c-.28-.04-.56-.07-.86-.07A5.82 5.82 0 1 0 15.82 15V8.92a7.9 7.9 0 0 0 4.62 1.49V7.29c-.29 0-.57-.2-.85-.6Z" /></svg></a>
+                </div>
               </div>
             </div>
           )}

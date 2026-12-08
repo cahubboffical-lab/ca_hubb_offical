@@ -1,0 +1,638 @@
+[
+  {
+    "slug": "cars-vehicles",
+    "name": "Vehicles",
+    "root": true,
+    "alias": "vehicles"
+  },
+  {
+    "slug": "cdslneuqad",
+    "name": "Clothings & Accessories",
+    "root": true,
+    "alias": "clothing-accessories"
+  },
+  {
+    "slug": "electronics",
+    "name": "Electronics",
+    "root": true,
+    "alias": "electronics"
+  },
+  {
+    "slug": "ezjfsv-ig",
+    "name": "Mobiles",
+    "root": true,
+    "alias": "mobiles"
+  },
+  {
+    "slug": "furniture-home-garden",
+    "name": "Furniture, Home & Garden",
+    "root": true,
+    "alias": "furniture-home-garden"
+  },
+  {
+    "slug": "g-g-nipw",
+    "name": "Computers & Networking",
+    "root": true,
+    "alias": "computers-networking"
+  },
+  {
+    "slug": "home-appliances",
+    "name": "Home appliances",
+    "root": true,
+    "alias": "home-appliances"
+  },
+  {
+    "slug": "jewelry-watches",
+    "name": "Jewelry & Watches",
+    "root": true,
+    "alias": "jewelry-watches"
+  },
+  {
+    "slug": "jobs",
+    "name": "Jobs",
+    "root": true,
+    "alias": "jobs"
+  },
+  {
+    "slug": "pets",
+    "name": "Pets",
+    "root": true,
+    "alias": "pets"
+  },
+  {
+    "slug": "property",
+    "name": "Property",
+    "root": true,
+    "alias": "property"
+  },
+  {
+    "slug": "ubnscvohnw",
+    "name": "Bikes",
+    "root": true,
+    "alias": "bikes"
+  },
+  {
+    "slug": "apartment",
+    "name": "Apartment",
+    "root": false,
+    "alias": "apartment"
+  },
+  {
+    "slug": "apartments",
+    "name": "Apartments",
+    "root": false,
+    "alias": "apartments"
+  },
+  {
+    "slug": "audio-headphones",
+    "name": "Audio & Headphones",
+    "root": false,
+    "alias": "audio-headphones"
+  },
+  {
+    "slug": "bags-purses",
+    "name": "Bags & Purses",
+    "root": false,
+    "alias": "bags-purses"
+  },
+  {
+    "slug": "bath-body-products",
+    "name": "Bath & Body Products",
+    "root": false,
+    "alias": "bath-body-products"
+  },
+  {
+    "slug": "beauty-health",
+    "name": "Beauty & Health",
+    "root": false,
+    "alias": "beauty-health"
+  },
+  {
+    "slug": "birds",
+    "name": "Birds",
+    "root": false,
+    "alias": "birds"
+  },
+  {
+    "slug": "bmw",
+    "name": "BMW",
+    "root": false,
+    "alias": "bmw"
+  },
+  {
+    "slug": "bracelets-bangles",
+    "name": "Bracelets & Bangles",
+    "root": false,
+    "alias": "bracelets-bangles"
+  },
+  {
+    "slug": "brooches-pins",
+    "name": "Brooches & Pins",
+    "root": false,
+    "alias": "brooches-pins"
+  },
+  {
+    "slug": "cameras-accessories",
+    "name": "Cameras & Accessories",
+    "root": false,
+    "alias": "cameras-accessories"
+  },
+  {
+    "slug": "cases-covers",
+    "name": "Cases & Covers",
+    "root": false,
+    "alias": "cases-covers"
+  },
+  {
+    "slug": "cat",
+    "name": "Cat",
+    "root": false,
+    "alias": "cat"
+  },
+  {
+    "slug": "cats",
+    "name": "Cats",
+    "root": false,
+    "alias": "cats"
+  },
+  {
+    "slug": "chargers-batteries",
+    "name": "Chargers & Batteries",
+    "root": false,
+    "alias": "chargers-batteries"
+  },
+  {
+    "slug": "clothing-accessories-1",
+    "name": "Clothing & Accessories",
+    "root": false,
+    "alias": "clothing-accessories-clothing-accessories-1"
+  },
+  {
+    "slug": "costume-jewelry",
+    "name": "Costume Jewelry",
+    "root": false,
+    "alias": "costume-jewelry"
+  },
+  {
+    "slug": "dog",
+    "name": "Dog",
+    "root": false,
+    "alias": "dog"
+  },
+  {
+    "slug": "dogs",
+    "name": "Dogs",
+    "root": false,
+    "alias": "dogs"
+  },
+  {
+    "slug": "earphones-headsets",
+    "name": "Earphones & Headsets",
+    "root": false,
+    "alias": "earphones-headsets"
+  },
+  {
+    "slug": "earrings",
+    "name": "Earrings",
+    "root": false,
+    "alias": "earrings"
+  },
+  {
+    "slug": "efydcohyl",
+    "name": "Super Star",
+    "root": false,
+    "alias": "super-star"
+  },
+  {
+    "slug": "electronic",
+    "name": "Electronics",
+    "root": false,
+    "alias": "electronics-electronic"
+  },
+  {
+    "slug": "engagement-wedding-rings",
+    "name": "Engagement & Wedding Rings",
+    "root": false,
+    "alias": "engagement-wedding-rings"
+  },
+  {
+    "slug": "farm-house",
+    "name": "Farm House",
+    "root": false,
+    "alias": "farm-house"
+  },
+  {
+    "slug": "farm-house-1",
+    "name": "Farm House",
+    "root": false,
+    "alias": "farm-house-farm-house-1"
+  },
+  {
+    "slug": "feature-phones",
+    "name": "Feature Phones",
+    "root": false,
+    "alias": "feature-phones"
+  },
+  {
+    "slug": "ff-emrqsan",
+    "name": "Tablets",
+    "root": false,
+    "alias": "tablets"
+  },
+  {
+    "slug": "fine-jewelry",
+    "name": "Fine Jewelry",
+    "root": false,
+    "alias": "fine-jewelry"
+  },
+  {
+    "slug": "fish",
+    "name": "Fish",
+    "root": false,
+    "alias": "fish"
+  },
+  {
+    "slug": "flat",
+    "name": "Flat",
+    "root": false,
+    "alias": "flat"
+  },
+  {
+    "slug": "flat-1",
+    "name": "Flat",
+    "root": false,
+    "alias": "flat-flat-1"
+  },
+  {
+    "slug": "foldable-phones",
+    "name": "Foldable Phones",
+    "root": false,
+    "alias": "foldable-phones"
+  },
+  {
+    "slug": "footwear",
+    "name": "Footwear",
+    "root": false,
+    "alias": "footwear"
+  },
+  {
+    "slug": "fpofslrudx",
+    "name": "Yamaha",
+    "root": false,
+    "alias": "yamaha"
+  },
+  {
+    "slug": "fragrances",
+    "name": "Fragrances",
+    "root": false,
+    "alias": "fragrances"
+  },
+  {
+    "slug": "hair-care",
+    "name": "Hair Care",
+    "root": false,
+    "alias": "hair-care"
+  },
+  {
+    "slug": "hats-scarves",
+    "name": "Hats & Scarves",
+    "root": false,
+    "alias": "hats-scarves"
+  },
+  {
+    "slug": "health-supplements",
+    "name": "Health Supplements",
+    "root": false,
+    "alias": "health-supplements"
+  },
+  {
+    "slug": "hjesihqfpt",
+    "name": "Suzuki",
+    "root": false,
+    "alias": "suzuki"
+  },
+  {
+    "slug": "home-security-systems",
+    "name": "Home Security Systems",
+    "root": false,
+    "alias": "home-security-systems"
+  },
+  {
+    "slug": "horses",
+    "name": "Horses",
+    "root": false,
+    "alias": "horses"
+  },
+  {
+    "slug": "houses",
+    "name": "Houses",
+    "root": false,
+    "alias": "houses"
+  },
+  {
+    "slug": "houses-1",
+    "name": "Houses",
+    "root": false,
+    "alias": "houses-houses-1"
+  },
+  {
+    "slug": "jewelry",
+    "name": "Jewelry",
+    "root": false,
+    "alias": "jewelry"
+  },
+  {
+    "slug": "jewelry-watches-1",
+    "name": "Jewelry & Watches",
+    "root": false,
+    "alias": "jewelry-watches-jewelry-watches-1"
+  },
+  {
+    "slug": "jvapsusgr",
+    "name": "Smart Watches",
+    "root": false,
+    "alias": "smart-watches"
+  },
+  {
+    "slug": "jvrszg-psn",
+    "name": "United",
+    "root": false,
+    "alias": "united"
+  },
+  {
+    "slug": "kdverqkqei",
+    "name": "Landline Phones",
+    "root": false,
+    "alias": "landline-phones"
+  },
+  {
+    "slug": "kids-clothing",
+    "name": "Kids’ Clothing",
+    "root": false,
+    "alias": "kids-clothing"
+  },
+  {
+    "slug": "lands",
+    "name": "Lands",
+    "root": false,
+    "alias": "lands"
+  },
+  {
+    "slug": "lands-1",
+    "name": "Lands",
+    "root": false,
+    "alias": "lands-lands-1"
+  },
+  {
+    "slug": "ljqiiwusfu",
+    "name": "Scooters",
+    "root": false,
+    "alias": "scooters"
+  },
+  {
+    "slug": "makeup",
+    "name": "Makeup",
+    "root": false,
+    "alias": "makeup"
+  },
+  {
+    "slug": "mcpiaklkhy",
+    "name": "Metro",
+    "root": false,
+    "alias": "metro"
+  },
+  {
+    "slug": "mens-clothing",
+    "name": "Men’s Clothing",
+    "root": false,
+    "alias": "men-s-clothing"
+  },
+  {
+    "slug": "mobile-phones-accessories",
+    "name": "Mobile Phones & Accessories",
+    "root": false,
+    "alias": "mobile-phones-accessories"
+  },
+  {
+    "slug": "motorcycles-and-scooters",
+    "name": "Motorcycles",
+    "root": false,
+    "alias": "motorcycles"
+  },
+  {
+    "slug": "necklaces-chains",
+    "name": "Necklaces & Chains",
+    "root": false,
+    "alias": "necklaces-chains"
+  },
+  {
+    "slug": "npennzvgmo",
+    "name": "Honda",
+    "root": false,
+    "alias": "honda"
+  },
+  {
+    "slug": "obnxqfdbxr",
+    "name": "Super Power",
+    "root": false,
+    "alias": "super-power"
+  },
+  {
+    "slug": "office",
+    "name": "Office",
+    "root": false,
+    "alias": "office"
+  },
+  {
+    "slug": "offices",
+    "name": "Offices",
+    "root": false,
+    "alias": "offices"
+  },
+  {
+    "slug": "onwqcjxzmz",
+    "name": "Mobile Phones",
+    "root": false,
+    "alias": "mobile-phones"
+  },
+  {
+    "slug": "oral-care",
+    "name": "Oral Care",
+    "root": false,
+    "alias": "oral-care"
+  },
+  {
+    "slug": "other-1",
+    "name": "Other",
+    "root": false,
+    "alias": "other"
+  },
+  {
+    "slug": "other-7",
+    "name": "Other",
+    "root": false,
+    "alias": "other-other-7"
+  },
+  {
+    "slug": "others-2",
+    "name": "Others",
+    "root": false,
+    "alias": "others"
+  },
+  {
+    "slug": "personal-care-appliances",
+    "name": "Personal Care Appliances",
+    "root": false,
+    "alias": "personal-care-appliances"
+  },
+  {
+    "slug": "pet-accessories",
+    "name": "Pet Accessories",
+    "root": false,
+    "alias": "pet-accessories"
+  },
+  {
+    "slug": "phone-mounts-holders",
+    "name": "Phone Mounts & Holders",
+    "root": false,
+    "alias": "phone-mounts-holders"
+  },
+  {
+    "slug": "plymdgexft",
+    "name": "Road Prince",
+    "root": false,
+    "alias": "road-prince"
+  },
+  {
+    "slug": "power-banks",
+    "name": "Power Banks",
+    "root": false,
+    "alias": "power-banks"
+  },
+  {
+    "slug": "projectors",
+    "name": "Projectors",
+    "root": false,
+    "alias": "projectors"
+  },
+  {
+    "slug": "property-for-rent",
+    "name": "Property For Rent",
+    "root": false,
+    "alias": "property-for-rent"
+  },
+  {
+    "slug": "property-for-sale",
+    "name": "Property For Sale",
+    "root": false,
+    "alias": "property-for-sale"
+  },
+  {
+    "slug": "residential-building",
+    "name": "Residential Building",
+    "root": false,
+    "alias": "residential-building"
+  },
+  {
+    "slug": "residential-floor",
+    "name": "Residential Floor",
+    "root": false,
+    "alias": "residential-floor"
+  },
+  {
+    "slug": "screen-protectors",
+    "name": "Screen Protectors",
+    "root": false,
+    "alias": "screen-protectors"
+  },
+  {
+    "slug": "shop",
+    "name": "Shop",
+    "root": false,
+    "alias": "shop"
+  },
+  {
+    "slug": "showroom",
+    "name": "Showroom",
+    "root": false,
+    "alias": "showroom"
+  },
+  {
+    "slug": "skincare",
+    "name": "Skincare",
+    "root": false,
+    "alias": "skincare"
+  },
+  {
+    "slug": "smart-home-devices",
+    "name": "Smart Home Devices",
+    "root": false,
+    "alias": "smart-home-devices"
+  },
+  {
+    "slug": "smartphones",
+    "name": "Smartphones",
+    "root": false,
+    "alias": "smartphones"
+  },
+  {
+    "slug": "streaming-devices",
+    "name": "Streaming Devices",
+    "root": false,
+    "alias": "streaming-devices"
+  },
+  {
+    "slug": "sunglasses-eyewear",
+    "name": "Sunglasses & Eyewear",
+    "root": false,
+    "alias": "sunglasses-eyewear"
+  },
+  {
+    "slug": "tvs-home-theater",
+    "name": "TVs & Home Theater",
+    "root": false,
+    "alias": "tvs-home-theater"
+  },
+  {
+    "slug": "vhsaeholdw",
+    "name": "Kawasaki",
+    "root": false,
+    "alias": "kawasaki"
+  },
+  {
+    "slug": "villa",
+    "name": "Villa",
+    "root": false,
+    "alias": "villa"
+  },
+  {
+    "slug": "villa-1",
+    "name": "Villa",
+    "root": false,
+    "alias": "villa-villa-1"
+  },
+  {
+    "slug": "warehouse",
+    "name": "Warehouse",
+    "root": false,
+    "alias": "warehouse"
+  },
+  {
+    "slug": "watches",
+    "name": "Watches",
+    "root": false,
+    "alias": "watches"
+  },
+  {
+    "slug": "wearables",
+    "name": "Wearables",
+    "root": false,
+    "alias": "wearables"
+  },
+  {
+    "slug": "womens-clothing",
+    "name": "Women’s Clothing",
+    "root": false,
+    "alias": "women-s-clothing"
+  }
+]

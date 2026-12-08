@@ -1,4 +1,7 @@
 "use client";
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
+
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -64,12 +67,12 @@ const Search = () => {
     const url =
       selectedItem?.slug === "all-categories"
         ? baseUrl
-        : `/ads?category=${selectedItem?.slug}&query=${query}`;
+        : `/ads?category=${encodeURIComponent(publicCategorySlug(selectedItem?.slug))}&query=${query}`;
 
     // Use consistent navigation method
-    if (pathname === "/ads") {
+    if ((pathname === "/ads" || (pathname.startsWith("/ads/") || pathname.startsWith("/search/")))) {
       // If already on ads page, use history API to avoid full page reload
-      window.history.pushState(null, "", url);
+      window.history.pushState(null, "", cleanCategoryUrl(url));
     } else {
       // If on different page, use router for navigation
       navigate(url);

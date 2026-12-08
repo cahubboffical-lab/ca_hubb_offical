@@ -7,7 +7,7 @@ import UnderMaintenance from "../../public/assets/something_went_wrong.svg";
 import { t } from "@/utils";
 import { useClientLayoutLogic } from "./useClientLayoutLogic";
 import CustomImage from "../Common/CustomImage";
-import ScrollToTopButton from "./ScrollToTopButton";
+
 
 export default function Layout({ children }) {
   const { isLoading, isMaintenanceMode, isRedirectToLanding } =
@@ -37,10 +37,10 @@ export default function Layout({ children }) {
 
   return (
     <PushNotificationLayout>
-      <div className="flex flex-col min-h-screen">
+      <div className="ca-hubb-shell flex flex-col min-h-screen">
         <Header />
         <div className="flex-1">{children}</div>
-        <ScrollToTopButton />
+        
         <Footer />
       </div>
     </PushNotificationLayout>

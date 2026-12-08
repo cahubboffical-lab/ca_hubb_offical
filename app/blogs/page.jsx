@@ -1,3 +1,4 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import StructuredData from "@/components/Layout/StructuredData";
 import Blogs from "@/components/PagesComponent/Blogs/Blogs";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
@@ -27,6 +28,7 @@ export const generateMetadata = async ({ searchParams }) => {
     const data = await response.json();
     const blogs = data?.data[0];
     return {
+      alternates: { canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/blogs`, langCode) },
       title: blogs?.translated_title || process.env.NEXT_PUBLIC_META_TITLE,
       description:
         blogs?.translated_description ||

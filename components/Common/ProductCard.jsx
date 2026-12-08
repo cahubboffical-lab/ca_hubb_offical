@@ -1,4 +1,5 @@
-import { formatDate, t } from "@/utils";
+import { productSeoPath } from "@/lib/seo-product-url";
+import { formatDate, getFilteredCustomFields, t } from "@/utils";
 import { BiBadgeCheck } from "react-icons/bi";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { manageFavouriteApi } from "@/utils/api";
@@ -9,10 +10,20 @@ import { toast } from "sonner";
 import { setIsLoginOpen } from "@/redux/reducer/globalStateSlice";
 import CustomImage from "./CustomImage";
 
-const ProductCard = ({ item, handleLike }) => {
+const ProductCard = ({ item, handleLike, showAllFeatures = false }) => {
   const userData = useSelector(userSignUpData);
   const isJobCategory = Number(item?.category?.is_job_category) === 1;
   const translated_item = item.translated_item;
+  const realFeatures = getFilteredCustomFields(item?.all_translated_custom_fields, undefined)
+    .filter((field) => field?.type !== "fileinput")
+    .map((field) => ({
+      label: field?.translated_name || field?.name,
+      value: Array.isArray(field?.translated_selected_values)
+        ? field.translated_selected_values.filter(Boolean).join(", ")
+        : field?.translated_selected_values,
+    }))
+    .filter((field) => field.label && field.value && String(field.value).trim())
+    .slice(0, showAllFeatures ? 7 : 3);
 
   const isHidePrice = isJobCategory
     ? !item?.formatted_salary_range
@@ -25,7 +36,7 @@ const ProductCard = ({ item, handleLike }) => {
   const productLink =
     userData?.id === item?.user_id
       ? `/my-listing/${item?.slug}`
-      : `/ad-details/${item.slug}`;
+      : productSeoPath(item);
 
   const handleLikeItem = async (e) => {
     e.preventDefault();
@@ -113,6 +124,15 @@ const ProductCard = ({ item, handleLike }) => {
       <p className="text-xs sm:text-sm opacity-65 line-clamp-1">
         {item?.translated_address}
       </p>
+      {realFeatures.length > 0 && (
+        <div className="mt-1 flex flex-wrap gap-1.5" aria-label="Listing features">
+          {realFeatures.map((feature, index) => (
+            <span key={`${feature.label}-${index}`} className="rounded-md border bg-[#F6F5FA] px-2 py-1 text-[11px] leading-4 text-[#293850]">
+              {feature.label}: {feature.value}
+            </span>
+          ))}
+        </div>
+      )}
     </CustomLink>
   );
 };

@@ -1,3 +1,4 @@
+import { productSeoPath } from "@/lib/seo-product-url";
 import { formatDate, t } from "@/utils";
 import { BiBadgeCheck } from "react-icons/bi";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
@@ -16,7 +17,7 @@ const ProductHorizontalCard = ({ item, handleLike }) => {
   const productLink =
     userData?.id === item?.user_id
       ? `/my-listing/${item?.slug}`
-      : `/ad-details/${item.slug}`;
+      : productSeoPath(item);
   const isJobCategory = Number(item?.category?.is_job_category) === 1;
 
   const isHidePrice = isJobCategory

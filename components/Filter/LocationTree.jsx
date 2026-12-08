@@ -1,3 +1,5 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { cn } from "@/lib/utils";
 import { getCoutriesApi } from "@/utils/api";
 import { Loader2, Minus, Plus } from "lucide-react";
@@ -7,8 +9,8 @@ import { t } from "@/utils";
 import CountryNode from "./CountryNode";
 
 const LocationTree = () => {
-  const searchParams = useSearchParams();
-  const langCode = searchParams.get("lang");
+  const searchParams = useCategorySearchParams();
+  const langCode = searchParams.get("lang") || "en";
 
   const selectedCountry = searchParams.get("country") || "";
   const selectedState = searchParams.get("state") || "";
@@ -76,7 +78,7 @@ const LocationTree = () => {
     newSearchParams.delete("lng");
     newSearchParams.delete("km_range");
 
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
 
   };
 

@@ -159,7 +159,7 @@ const RegisterWithMobileForm = ({
   const handleInputChange = (value, data) => {
     setNumber(value);
     setCountryCode("+" + (data?.dialCode || ""));
-    setRegionCode(data?.countryCode.toLowerCase() || "");
+    setRegionCode(data?.countryCode?.toLowerCase() || "");
   };
 
   // Handle country change

@@ -1,3 +1,7 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { productSeoPath } from "@/lib/seo-product-url";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
+import { seoPriceCurrency } from "@/lib/seo-product-currency";
 import StructuredData from "@/components/Layout/StructuredData";
 import Products from "@/components/PagesComponent/Ads/Ads";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
@@ -45,7 +49,7 @@ const buildIndexableParams = (searchParams) => {
 
     if (["areaId", "min_price", "max_price"].includes(key))
       value = Number(value);
-    if (key === "category") params.append("category_slug", value);
+    if (key === "category") params.append("category_slug", backendCategorySlug(value));
     else if (key === "query") params.append("search", value);
     else if (key === "date_posted") params.append("posted_since", value);
     else params.append(key, value);
@@ -54,18 +58,22 @@ const buildIndexableParams = (searchParams) => {
   return params.toString();
 };
 
+// Search and faceted filter combinations are not useful as independent Google URLs.
+// Only /ads and clean /ads?category=... pages are indexable.
 const buildCanonicalParams = (searchParams) => {
   const params = new URLSearchParams();
-
-  const { category, query, lang } = searchParams || {};
-
-  if (category) params.append("category", category);
-  if (query) params.append("search", query);
-  // Add lang to canonical params for consistency with sitemap
-  if (lang) params.append("lang", lang);
-
+  const category = Array.isArray(searchParams?.category) ? searchParams.category[0] : searchParams?.category;
+  const lang = Array.isArray(searchParams?.lang) ? searchParams.lang[0] : searchParams?.lang;
+  if (category) params.set("category", publicCategorySlug(category));
+  if (lang && lang.toLowerCase() !== "en") params.set("lang", lang);
   return params.toString();
 };
+
+const hasFacetedFilters = (params = {}) =>
+  Object.entries(params).some(([key, value]) =>
+    !["category", "lang"].includes(key) &&
+    value !== undefined && value !== null && value !== ""
+  );
 
 export const generateMetadata = async ({ searchParams }) => {
   if (process.env.NEXT_PUBLIC_SEO === "false") return;
@@ -73,7 +81,7 @@ export const generateMetadata = async ({ searchParams }) => {
   try {
     const originalSearchParams = await searchParams;
     const langCode = originalSearchParams?.lang || "en";
-    const slug = originalSearchParams?.category || ""; // change to your param name if needed
+    const slug = backendCategorySlug(originalSearchParams?.category || ""); // change to your param name if needed
 
     let title = process.env.NEXT_PUBLIC_META_TITLE;
     let description = process.env.NEXT_PUBLIC_META_DESCRIPTION;
@@ -83,7 +91,7 @@ export const generateMetadata = async ({ searchParams }) => {
     if (slug) {
       // Fetch category-specific SEO
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}get-categories?slug=${slug}`,
+        `${process.env.NEXT_PUBLIC_API_URL}${process.env.NEXT_PUBLIC_END_POINT}get-categories?slug=${encodeURIComponent(slug)}`,
         {
           headers: { "Content-Language": langCode || "en" },
           next: {
@@ -120,9 +128,9 @@ export const generateMetadata = async ({ searchParams }) => {
       image = adListing?.image || image;
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_WEB_URL;
+    const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "");
     const paramsStr = buildCanonicalParams(originalSearchParams);
-    const canonicalUrl = `${baseUrl}/ads${paramsStr ? `?${paramsStr}` : ""}`;
+    const canonicalUrl = cleanCategoryUrl(`${baseUrl}/ads${paramsStr ? `?${paramsStr}` : ""}`);
 
     return {
       title,
@@ -134,10 +142,21 @@ export const generateMetadata = async ({ searchParams }) => {
       alternates: {
         canonical: canonicalUrl,
       },
+      robots: hasFacetedFilters(originalSearchParams)
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     };
   } catch (error) {
     console.error("Error fetching MetaData:", error);
-    return null;
+    const originalSearchParams = await searchParams;
+    const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "");
+    const canonicalParams = buildCanonicalParams(originalSearchParams);
+    return {
+      alternates: { canonical: cleanCategoryUrl(`${baseUrl}/ads${canonicalParams ? `?${canonicalParams}` : ""}`) },
+      robots: hasFacetedFilters(originalSearchParams)
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
+    };
   }
 };
 
@@ -186,19 +205,19 @@ const AdsPage = async ({ searchParams }) => {
           name: product?.translated_item?.name || "",
           description: product?.translated_item?.description || "",
           image: product?.image || "",
-          url: `${process.env.NEXT_PUBLIC_WEB_URL}/ad-details/${product?.slug}`,
+          url: `${process.env.NEXT_PUBLIC_WEB_URL}${productSeoPath(product)}`,
           category: {
             "@type": "Thing",
             name: product?.category?.translated_name || "",
           },
-          offers: {
-            "@type": "Offer",
-            price: product.price || undefined,
-            priceCurrency: product?.price ? "USD" : undefined,
-            availability: product?.price
-              ? "https://schema.org/InStock"
-              : "https://schema.org/PreOrder",
-          },
+          ...(product?.price && seoPriceCurrency(product) && {
+            offers: {
+              "@type": "Offer",
+              price: product.price,
+              priceCurrency: seoPriceCurrency(product),
+              availability: "https://schema.org/InStock",
+            },
+          }),
           countryOfOrigin: product?.translated_item?.country || "",
         },
       })),

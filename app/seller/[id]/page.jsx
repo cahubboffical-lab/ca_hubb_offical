@@ -1,3 +1,5 @@
+import { productSeoPath } from "@/lib/seo-product-url";
+import { seoPriceCurrency } from "@/lib/seo-product-currency";
 import StructuredData from "@/components/Layout/StructuredData";
 import Seller from "@/components/PagesComponent/Seller/Seller";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
@@ -19,6 +21,7 @@ export const generateMetadata = async ({ params }) => {
     const title = seller?.name;
     const image = seller?.profile;
     return {
+      alternates: { canonical: `${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/seller/${encodeURIComponent(id)}` },
       title: title ? title : process.env.NEXT_PUBLIC_META_TITLE,
       description: process.env.NEXT_PUBLIC_META_DESCRIPTION,
       openGraph: {
@@ -71,16 +74,18 @@ const SellerPage = async ({ params, searchParams }) => {
             name: product?.translated_item?.name,
             description: product?.translated_item?.description,
             image: product?.image,
-            url: `${process.env.NEXT_PUBLIC_WEB_URL}/ad-details/${product?.slug}`,
+            url: `${process.env.NEXT_PUBLIC_WEB_URL}${productSeoPath(product)}`,
             category: {
               "@type": "Thing",
               name: product?.category?.translated_name,
             },
-            offers: {
-              "@type": "Offer",
-              price: product?.price,
-              priceCurrency: "USD",
-            },
+            ...(product?.price != null && product?.price !== "" && seoPriceCurrency(product) && {
+              offers: {
+                "@type": "Offer",
+                price: product.price,
+                priceCurrency: seoPriceCurrency(product),
+              },
+            }),
             countryOfOrigin: product?.country,
           },
         })),
@@ -89,7 +94,7 @@ const SellerPage = async ({ params, searchParams }) => {
 
   return (
     <>
-      <StructuredData jsonLd={jsonLd} />
+      <StructuredData data={jsonLd} />
       <Seller id={id} searchParams={originalSearchParams} />
     </>
   );

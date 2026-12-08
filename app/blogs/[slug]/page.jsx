@@ -1,16 +1,24 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import StructuredData from "@/components/Layout/StructuredData";
 import BlogDetailPage from "@/components/PagesComponent/BlogDetail/BlogDetailPage";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
 const stripHtml = (html) => {
-  return html.replace(/<[^>]*>/g, ""); // Regular expression to remove HTML tags
+  return String(html || "").replace(/<[^>]*>/g, ""); // Regular expression to remove HTML tags
 };
 
 // Function to format the date correctly (ISO 8601)
-const formatDate = (dateString) => {
-  // Remove microseconds and ensure it follows ISO 8601 format
-  const validDateString = dateString.slice(0, 19) + "Z"; // Remove microseconds and add 'Z' for UTC
-  return validDateString;
+const formatDate = (value) => {
+  if (typeof value !== "string") return undefined;
+  const raw = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const normalized = raw.replace(" ", "T").replace(/\.(\d{3})\d+/, ".$1");
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+  const offset = process.env.SEO_BACKEND_TIMEZONE_OFFSET || "";
+  if (!hasZone && !/^[+-](?:0\d|1[0-4]):[0-5]\d$/.test(offset)) return undefined;
+  const candidate = hasZone ? normalized : `${normalized}${offset}`;
+  const timestamp = new Date(candidate);
+  return Number.isNaN(timestamp.getTime()) ? undefined : timestamp.toISOString();
 };
 
 export const generateMetadata = async ({ params, searchParams }) => {
@@ -52,6 +60,9 @@ export const generateMetadata = async ({ params, searchParams }) => {
         images: data?.image ? [data?.image] : [],
       },
       keywords: data?.translated_tags || process.env.NEXT_PUBLIC_META_kEYWORDS,
+      alternates: {
+        canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/blogs/${encodeURIComponent(slugParams?.slug)}`, langCode),
+      },
     };
   } catch (error) {
     console.error("Error fetching MetaData:", error);
@@ -99,9 +110,9 @@ const BlogPage = async ({ params, searchParams }) => {
           : "No description available", // Strip HTML from description
         url: `${process.env.NEXT_PUBLIC_WEB_URL}/blogs/${singleBlog?.slug}`,
         image: singleBlog?.image,
-        datePublished: singleBlog?.created_at
-          ? formatDate(singleBlog.created_at)
-          : "", // Format date to ISO 8601
+        ...(formatDate(singleBlog?.created_at)
+          ? { datePublished: formatDate(singleBlog.created_at) }
+          : {}), // Never assume a timezone for naive backend timestamps
         keywords: singleBlog?.translated_tags
           ? singleBlog.translated_tags.join(", ")
           : "", // Adding tags as keywords

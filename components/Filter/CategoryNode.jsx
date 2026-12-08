@@ -1,3 +1,6 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
 import { cn } from "@/lib/utils";
 import { BreadcrumbPathData } from "@/redux/reducer/breadCrumbSlice";
 import { t } from "@/utils";
@@ -11,7 +14,7 @@ import { useNavigate } from "../Common/useNavigate";
 const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
   const { navigate } = useNavigate();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const [expanded, setExpanded] = useState(false);
   const [subcategories, setSubcategories] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,7 +22,7 @@ const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
   const [hasMore, setHasMore] = useState(false);
   const breadcrumbPath = useSelector(BreadcrumbPathData);
 
-  const selectedSlug = searchParams.get("category") || "";
+  const selectedSlug = backendCategorySlug(searchParams.get("category") || "");
   const isSelected = category.slug === selectedSlug;
 
   const shouldExpand = useMemo(() => {
@@ -66,15 +69,15 @@ const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
 
   const handleClick = () => {
     const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("category", category.slug);
+    newSearchParams.set("category", publicCategorySlug(category.slug));
     Object.keys(extraDetails || {}).forEach((key) => {
       newSearchParams.delete(key);
     });
 
-    setExtraDetails({})
+    if (typeof setExtraDetails === "function") setExtraDetails({});
 
-    if (pathname.startsWith("/ads")) {
-      window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    if ((pathname.startsWith("/ads") || pathname.startsWith("/search/"))) {
+      window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
     } else {
       navigate(`/ads?${newSearchParams.toString()}`);
     }
@@ -123,6 +126,8 @@ const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
               category={sub}
               selectedSlug={selectedSlug}
               searchParams={searchParams}
+              extraDetails={extraDetails}
+              setExtraDetails={setExtraDetails}
             />
           ))}
 

@@ -1,5 +1,5 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { store } from "../store";
+import { dispatchToStore } from "../store/storeRef";
 
 const initialState = {
   IsLoginModalOpen: false,
@@ -86,15 +86,15 @@ export const getIsShowBankDetails = createSelector(
 );
 
 export const setIsLoginOpen = (value) => {
-  store.dispatch(setIsLoginModalOpen(value));
+  dispatchToStore(setIsLoginModalOpen(value));
 };
 
 export const showBankDetails = () => {
-  store.dispatch(setIsShowBankDetails(true));
+  dispatchToStore(setIsShowBankDetails(true));
 };
 
 export const hideBankDetails = () => {
-  store.dispatch(setIsShowBankDetails(false));
+  dispatchToStore(setIsShowBankDetails(false));
 };
 
 export const getNotification = createSelector(

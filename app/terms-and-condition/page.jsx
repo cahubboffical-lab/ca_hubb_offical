@@ -1,3 +1,4 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import TermsAndCondition from "@/components/PagesComponent/StaticPages/TermsAndCondition";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
@@ -25,6 +26,7 @@ export const generateMetadata = async ({ searchParams }) => {
     const termsAndConditions = data?.data?.[0];
 
     return {
+      alternates: { canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/terms-and-condition`, langCode) },
       title:
         termsAndConditions?.translated_title ||
         process.env.NEXT_PUBLIC_META_TITLE,

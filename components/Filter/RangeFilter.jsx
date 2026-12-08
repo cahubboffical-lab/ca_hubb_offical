@@ -1,3 +1,5 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { useState } from "react";
 import { Slider } from "../ui/slider";
 import { useSelector } from "react-redux";
@@ -8,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { getIsRtl } from "@/redux/reducer/languageSlice";
 
 const RangeFilter = () => {
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const isRTL = useSelector(getIsRtl);
 
   const kmRange = searchParams.get("km_range");
@@ -40,7 +42,7 @@ const RangeFilter = () => {
     }
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.set("km_range", value);
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
     setError("");
   };
 

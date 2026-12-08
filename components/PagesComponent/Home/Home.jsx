@@ -1,4 +1,7 @@
-"use client";
+'use client';
+import CAHubbMobileTapFixV76 from "@/components/Common/CAHubbMobileTapFixV76";
+import CAHubbToolsV30 from "./CAHubbToolsV30";
+import CAHubbSpotlightV32 from "@/components/Common/CAHubbSpotlightV32"; // CAH-V74-MOUNT
 import { useEffect, useState } from "react";
 import AllItems from "./AllItems";
 import FeaturedSections from "./FeaturedSections";
@@ -9,7 +12,12 @@ import { getCityData, getKilometerRange } from "@/redux/reducer/locationSlice";
 import OfferSliderSkeleton from "@/components/PagesComponent/Home/OfferSliderSkeleton";
 import FeaturedSectionsSkeleton from "./FeaturedSectionsSkeleton";
 import PopularCategories from "./PopularCategories";
+import SignatureHero from "./SignatureHero";
 import dynamic from "next/dynamic";
+import LatestNews from "./LatestNews";
+import CommunitySection from "./CommunitySection";
+import HomeServices from "./HomeServices";
+import FuelPrices from "./FuelPrices";
 
 const OfferSlider = dynamic(() => import("./OfferSlider"), {
   ssr: false,
@@ -84,6 +92,10 @@ const Home = () => {
   }, [cityData.lat, cityData.long, KmRange, currentLanguageCode]);
   return (
     <>
+      <div className="ca-elite-home">
+      <CAHubbMobileTapFixV76 />
+      <CAHubbSpotlightV32 />
+      <SignatureHero />
       {IsSliderLoading ? (
         <OfferSliderSkeleton />
       ) : (
@@ -92,6 +104,7 @@ const Home = () => {
           <OfferSlider Slider={Slider} IsLoading={IsSliderLoading} />
         )
       )}
+      <div className="ca-bento-after-hero">
       <PopularCategories />
       {IsFeaturedLoading ? (
         <FeaturedSectionsSkeleton />
@@ -102,7 +115,18 @@ const Home = () => {
           allEmpty={allEmpty}
         />
       )}
-      <AllItems cityData={cityData} KmRange={KmRange} />
+      <HomeServices />
+      <div className="ca-bento-market-row">
+        <AllItems cityData={cityData} KmRange={KmRange} />
+      </div>
+      <div className="ca-v19-fuel-tail">
+        <FuelPrices />
+        <CAHubbToolsV30 />
+      </div>
+      <CommunitySection />
+      
+      </div>
+      </div>
     </>
   );
 };

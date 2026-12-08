@@ -1,3 +1,4 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import ContactUs from "@/components/PagesComponent/Contact/ContactUs";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
@@ -23,6 +24,7 @@ export const generateMetadata = async ({ searchParams }) => {
     const data = await res.json();
     const contactUs = data?.data?.[0];
     return {
+      alternates: { canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/contact-us`, langCode) },
       title: contactUs?.translated_title || process.env.NEXT_PUBLIC_META_TITLE,
       description:
         contactUs?.translated_description ||

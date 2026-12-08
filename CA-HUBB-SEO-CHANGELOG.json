@@ -1,0 +1,16 @@
+{
+  "app/layout.js": {
+    "original_sha256": "2e7267eb2d94402939668c7fc5acfe7e6037d991b84ca5d9b77fca44b4caabe0",
+    "updated_sha256": "702bba706f74c99ea81e7fd6cf529e1d4a40f230eb256e6e17fdc18216a23bb2"
+  },
+  "app/sitemap.js": {
+    "original_sha256": "a2fdb94ef38d033417d514371a33e868623a0452d802d44edfedf6cf27c1eba5",
+    "updated_sha256": "00258fe24366e1b094a38486cba1b5a0c392aa5e0bfc85d34af6abfd66e0c9c2"
+  },
+  "app/robots.js": {
+    "status": "added"
+  },
+  "CA-HUBB-SEO-AUDIT-AND-SETUP.md": {
+    "status": "added"
+  }
+}

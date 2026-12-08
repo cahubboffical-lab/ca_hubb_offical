@@ -1,3 +1,4 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
 import { Fragment } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
@@ -51,7 +52,7 @@ const ExtraDetailsFilter = ({
         newSearchParams.delete(key);
       }
     });
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   return (

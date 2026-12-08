@@ -121,6 +121,12 @@ const HomeHeader = () => {
 
   // 📱 Media Query
   const isLargeScreen = useMediaQuery("(min-width: 992px)");
+  // V12: Reuse the EXISTING location modal from the hero; no new modal or location state.
+  useEffect(() => {
+    const openFromHero = () => setIsLocationModalOpen(true);
+    window.addEventListener("ca-hubb-v11-open-location", openFromHero);
+    return () => window.removeEventListener("ca-hubb-v11-open-location", openFromHero);
+  }, []);
 
   //delete account state
   const [manageDeleteAccount, setManageDeleteAccount] = useState({
@@ -244,28 +250,24 @@ const HomeHeader = () => {
 
   return (
     <>
-      <header className="py-5 border-b">
+      <header className={`py-5 border-b ${pathname === "/" ? "ca-v11-home-header" : ""}`}>
         <nav className="container">
           <div className="space-between">
-            <CustomLink href="/">
-              <CustomImage
-                src={settings?.header_logo}
-                alt="logo"
-                width={195}
-                height={52}
-                className="w-full h-[52px] object-contain ltr:object-left rtl:object-right max-w-[195px]"
-              />
+            <CustomLink href={pathname === "/landing" ? "/landing" : "/"}>
+              <span className="ca-app-header-brand">
+                <img src="/ca-hubb-design/logo-header.png" width="66" height="66" alt="CA HUBB official app logo" className="ca-official-logo" />
+              </span>
             </CustomLink>
             {/* desktop category search select */}
 
             {isLargeScreen && (
-              <div className="flex items-center border leading-none rounded">
+              <div className="ca-v11-header-search flex items-center border leading-none rounded">
                 <Search />
               </div>
             )}
 
             <button
-              className="hidden lg:flex items-center gap-1"
+              className="ca-v11-header-location hidden lg:flex items-center gap-1"
               onClick={() => setIsLocationModalOpen(true)}
             >
               <GrLocation
@@ -283,7 +285,7 @@ const HomeHeader = () => {
               </p>
             </button>
 
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
               {IsLoggedin ? (
                 <ProfileDropdown
                   setIsLogout={setIsLogout}
@@ -324,7 +326,8 @@ const HomeHeader = () => {
                 </span>
               </button>
 
-              <LanguageDropdown />
+              
+              <div hidden aria-hidden="true"><LanguageDropdown /></div>
             </div>
             <HomeMobileMenu
               setIsLocationModalOpen={setIsLocationModalOpen}
@@ -338,7 +341,7 @@ const HomeHeader = () => {
           </div>
 
           {!isLargeScreen && (
-            <div className="flex items-center border leading-none rounded mt-2">
+            <div className="ca-v11-mobile-search flex items-center border leading-none rounded mt-2">
               <Search />
             </div>
           )}

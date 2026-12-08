@@ -1,9 +1,11 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { useSearchParams } from "next/navigation";
 import { Checkbox } from "../ui/checkbox";
 import { t } from "@/utils";
 
 const DatePostedFilter = () => {
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const value = searchParams.get("date_posted") || "";
 
   const datesPostedOptions = [
@@ -42,7 +44,7 @@ const DatePostedFilter = () => {
       // Check: set the filter
       newSearchParams.set("date_posted", optionValue);
     }
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   return (

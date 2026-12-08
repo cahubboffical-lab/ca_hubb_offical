@@ -1,0 +1,19 @@
+CA HUBB V58 - Targeted UI Update
+
+Changes applied to the uploaded V56 complete source:
+1. Added compact four-step instructions below the Car Loan Calculator.
+2. Added compact four-step instructions below the Marla & Kanal Converter.
+3. Unified Quick Links and Explore CA HUBB footer link appearance, removed hover dot indicators, and preserved all link destinations.
+4. Replaced the chatbot's initial welcome message with the exact requested message.
+
+Updated files:
+- components/PagesComponent/Home/CAHubbToolsV30.jsx
+- components/Footer/Footer.jsx
+- components/Common/CAHubbHelpDock.jsx
+- app/globals.css
+
+Run in VS Code PowerShell from the extracted project folder:
+  npm install
+  npm run dev -- -p 3002
+
+Note: npm dependencies are not included. A full Next.js build was not available in the packaging environment; run npm install and npm run build locally to verify the deployment build.

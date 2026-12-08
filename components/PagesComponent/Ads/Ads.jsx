@@ -1,4 +1,9 @@
 "use client";
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
+
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Filter from "../../Filter/Filter";
@@ -41,7 +46,7 @@ import { generateKeywords } from "@/utils/generateKeywords";
 
 const Ads = () => {
   const dispatch = useDispatch();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const newSearchParams = new URLSearchParams(searchParams);
   const BreadcrumbPath = useSelector(BreadcrumbPathData);
 
@@ -58,7 +63,7 @@ const Ads = () => {
   const selectedLocation = useSelector(getSelectedLocation);
 
   const query = searchParams.get("query") || "";
-  const slug = searchParams.get("category") || "";
+  const slug = backendCategorySlug(searchParams.get("category") || "");
   const country = searchParams.get("country") || "";
   const state = searchParams.get("state") || "";
   const city = searchParams.get("city") || "";
@@ -75,7 +80,7 @@ const Ads = () => {
   const date_posted = searchParams.get("date_posted") || "";
   const km_range = searchParams.get("km_range") || "";
   const sortBy = searchParams.get("sort_by") || "new-to-old";
-  const langCode = searchParams.get("lang");
+  const langCode = searchParams.get("lang") || "en";
   const featured_section = searchParams.get("featured_section") || "";
 
   const isMinPrice =
@@ -231,7 +236,7 @@ const Ads = () => {
         const keywords =
           data?.translated_keywords || process.env.NEXT_PUBLIC_META_kEYWORDS;
         const image = data?.image || "";
-        const canonicalUrl = process.env.NEXT_PUBLIC_WEB_URL;
+        const canonicalUrl = seoLanguageUrl(`${process.env.NEXT_PUBLIC_WEB_URL.replace(/\/$/, "")}/ads`, langCode);
         seoData({ title, description, keywords, image, canonicalUrl });
       };
       fetchSeoSettings();
@@ -292,7 +297,7 @@ const Ads = () => {
             generateKeywords(selectedCategory?.translated_description) ||
             process.env.NEXT_PUBLIC_META_kEYWORDS,
           image: selectedCategory?.image,
-          canonicalUrl: `${process.env.NEXT_PUBLIC_WEB_URL}?category=${selectedCategory?.slug}&lang=${langCode}`,
+          canonicalUrl: seoLanguageUrl(`${process.env.NEXT_PUBLIC_WEB_URL.replace(/\/$/, "")}/ads?category=${encodeURIComponent(selectedCategory?.slug)}`, langCode),
         });
       }
       const breadcrumbArray = [
@@ -305,7 +310,7 @@ const Ads = () => {
         ...data.map((item) => ({
           name: item.translated_name,
           key: item.slug,
-          slug: `/ads?category=${item.slug}`,
+          slug: `/ads?category=${encodeURIComponent(publicCategorySlug(item.slug))}`,
         })),
       ];
       dispatch(setBreadcrumbPath(breadcrumbArray));
@@ -406,7 +411,7 @@ const Ads = () => {
 
   const handleSortBy = (value) => {
     newSearchParams.set("sort_by", value);
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleLike = (id) => {
@@ -428,28 +433,28 @@ const Ads = () => {
     newSearchParams.delete("lat");
     newSearchParams.delete("lng");
     newSearchParams.delete("km_range");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearRange = () => {
     newSearchParams.delete("km_range");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearDatePosted = () => {
     newSearchParams.delete("date_posted");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearBudget = () => {
     newSearchParams.delete("min_price");
     newSearchParams.delete("max_price");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearFeaturedSection = () => {
     newSearchParams.delete("featured_section");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearCategory = () => {
@@ -457,7 +462,7 @@ const Ads = () => {
     Object.keys(extraDetails || {})?.forEach((key) => {
       newSearchParams.delete(key);
     });
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearExtraDetail = (keyToRemove) => {
@@ -466,7 +471,7 @@ const Ads = () => {
     setExtraDetails(updatedExtraDetails);
 
     newSearchParams.delete(keyToRemove);
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearAll = () => {
@@ -488,12 +493,12 @@ const Ads = () => {
       newSearchParams.delete(key);
     });
     setExtraDetails({});
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const handleClearQuery = () => {
     newSearchParams.delete("query");
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const postedSince =
@@ -786,7 +791,10 @@ const Ads = () => {
                   )
                 ) : (
                   <div className="col-span-12">
-                    <NoData name={t("ads")} />
+                    <div className="rounded-xl border bg-[#F6F5FA] p-5 text-[#293850]">
+                    <NoData name={t("advertisement")} />
+                    <p className="mt-3 text-sm text-center">No approved listings match the current category, location and filters. Other categories are available from the filter menu.</p>
+                  </div>
                   </div>
                 )}
               </div>

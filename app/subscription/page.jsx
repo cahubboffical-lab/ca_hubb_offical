@@ -1,3 +1,4 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import Subscription from "@/components/PagesComponent/Subscription/Subscription";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
@@ -22,6 +23,7 @@ export const generateMetadata = async ({ searchParams }) => {
     const data = await response.json();
     const subscription = data?.data?.[0];
     return {
+      alternates: { canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/subscription`, langCode) },
       title: subscription?.translated_title || process.env.NEXT_PUBLIC_META_TITLE,
       description:
         subscription?.translated_description ||

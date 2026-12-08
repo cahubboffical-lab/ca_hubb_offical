@@ -1,5 +1,5 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { store } from "../store";
+import { dispatchToStore } from "../store/storeRef";
 
 const initialState = {
   cityData: {
@@ -46,12 +46,12 @@ export const resetCityData = () => {
     long: "",
     formattedAddress: "",
   };
-  store.dispatch(setCityData({ data: initialCityData }));
+  dispatchToStore(setCityData({ data: initialCityData }));
 };
 
 // Action to store location
 export const saveCity = (data) => {
-  store.dispatch(setCityData({ data }));
+  dispatchToStore(setCityData({ data }));
 };
 
 export const getCityData = createSelector(

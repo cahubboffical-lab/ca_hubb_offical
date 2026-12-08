@@ -1,3 +1,5 @@
+'use client';
+
 import ProductCard from "@/components/Common/ProductCard";
 import NoData from "@/components/EmptyStates/NoData";
 import AllItemsSkeleton from "@/components/PagesComponent/Home/AllItemsSkeleton";
@@ -116,7 +118,7 @@ const AllItems = ({ cityData, KmRange }) => {
   return (
     <section className="container mt-12">
       <h5 className="text-xl sm:text-2xl font-medium">
-        {t("allAdvertisements")}
+        All Listings
       </h5>
 
       {/* Location Alert - shows when items are from different location */}
@@ -137,6 +139,7 @@ const AllItems = ({ cityData, KmRange }) => {
               key={item?.id}
               item={item}
               handleLike={handleLikeAllData}
+              showAllFeatures
             />
           ))
         ) : (

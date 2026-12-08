@@ -1,3 +1,5 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { cn } from "@/lib/utils";
 import { getStatesApi } from "@/utils/api";
 import { Loader2, Minus, Plus } from "lucide-react";
@@ -10,7 +12,7 @@ import { useDispatch } from "react-redux";
 
 const CountryNode = ({ country }) => {
   const dispatch = useDispatch();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const [states, setStates] = useState({
     data: [],
     currentPage: 1,
@@ -102,7 +104,7 @@ const CountryNode = ({ country }) => {
     newSearchParams.delete("area");
     newSearchParams.delete("areaId");
     newSearchParams.delete("km_range");
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   const loadMore = async () => {

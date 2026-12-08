@@ -1,3 +1,6 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
 import { cn } from "@/lib/utils";
 import { Loader2, Minus, Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -9,7 +12,7 @@ import useGetCategories from "../Layout/useGetCategories";
 
 const FilterTree = ({ extraDetails, setExtraDetails }) => {
   const { navigate } = useNavigate();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const pathname = usePathname();
 
   const {
@@ -22,7 +25,7 @@ const FilterTree = ({ extraDetails, setExtraDetails }) => {
   } = useGetCategories();
   const hasMore = catCurrentPage < catLastPage;
 
-  const selectedSlug = searchParams.get("category") || "";
+  const selectedSlug = backendCategorySlug(searchParams.get("category") || "");
   const isSelected = !selectedSlug; // "All" category is selected when no category is selected
 
   const [expanded, setExpanded] = useState(true);
@@ -40,8 +43,8 @@ const FilterTree = ({ extraDetails, setExtraDetails }) => {
 
     setExtraDetails({})
 
-    if (pathname.startsWith("/ads")) {
-      window.history.pushState(null, "", `/ads?${params.toString()}`);
+    if ((pathname.startsWith("/ads") || pathname.startsWith("/search/"))) {
+      window.history.pushState(null, "", cleanCategoryUrl(`/ads?${params.toString()}`));
     } else {
       navigate(`/ads?${params.toString()}`);
     }

@@ -147,7 +147,7 @@ const HomeMobileMenu = ({
           <GiHamburgerMenu size={25} className="text-primary" />
         </button>
       </SheetTrigger>
-      <SheetContent className="[&>button:first-child]:hidden] p-0 overflow-y-auto">
+      <SheetContent className="cah-v66-mobile-menu [&>button:first-child]:hidden p-0 overflow-y-auto">
         <SheetHeader className="p-4 border-b border">
           <SheetTitle>
             <CustomImage

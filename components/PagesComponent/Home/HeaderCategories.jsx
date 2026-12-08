@@ -1,3 +1,6 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -19,7 +22,7 @@ const HeaderCategories = ({ cateData }) => {
   const containerRef = useRef(null);
   const measureRef = useRef(null);
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const { navigate } = useNavigate();
 
   const [fitCategoriesCount, setFitCategoriesCount] = useState(3);
@@ -57,35 +60,35 @@ const HeaderCategories = ({ cateData }) => {
 
   // Helper function to build URL with category while preserving existing search params
   const buildCategoryUrl = (categorySlug) => {
-    if (pathname.startsWith("/ads")) {
+    if ((pathname.startsWith("/ads") || pathname.startsWith("/search/"))) {
       // Preserve existing search params and update category
       const newSearchParams = new URLSearchParams(searchParams.toString());
       newSearchParams.delete("lang");
-      newSearchParams.set("category", categorySlug);
-      return `/ads?${newSearchParams.toString()}`;
+      newSearchParams.set("category", publicCategorySlug(categorySlug));
+      return cleanCategoryUrl(`/ads?${newSearchParams.toString()}`);
     } else {
       // Not on ads page, just add category
-      return `/ads?category=${categorySlug}`;
+      return cleanCategoryUrl(`/ads?category=${encodeURIComponent(publicCategorySlug(categorySlug))}`);
     }
   };
 
   const handleCategoryClick = (slug) => {
-    if (pathname.startsWith("/ads")) {
+    if ((pathname.startsWith("/ads") || pathname.startsWith("/search/"))) {
       const newSearchParams = new URLSearchParams(searchParams.toString());
-      newSearchParams.set("category", slug);
+      newSearchParams.set("category", publicCategorySlug(slug));
       const newUrl = `/ads?${newSearchParams.toString()}`;
-      window.history.pushState(null, "", newUrl);
+      window.history.pushState(null, "", cleanCategoryUrl(newUrl));
     } else {
-      navigate(`/ads?category=${slug}`);
+      navigate(`/ads?category=${encodeURIComponent(publicCategorySlug(slug))}`);
     }
   };
 
   const handleOtherCategoryClick = () => {
-    if (pathname.startsWith("/ads")) {
+    if ((pathname.startsWith("/ads") || pathname.startsWith("/search/"))) {
       const newSearchParams = new URLSearchParams(searchParams.toString());
       newSearchParams.delete("category");
       const newUrl = `/ads?${newSearchParams.toString()}`;
-      window.history.pushState(null, "", newUrl);
+      window.history.pushState(null, "", cleanCategoryUrl(newUrl));
     } else {
       navigate(`/ads`);
     }
@@ -109,7 +112,7 @@ const HeaderCategories = ({ cateData }) => {
           ))}
         </div>
 
-        <NavigationMenu>
+        <NavigationMenu className="ca-v33-centered-categories">
           <NavigationMenuList className="rtl:flex-row-reverse">
             {cateData?.slice(0, fitCategoriesCount)?.map((category) => (
               <NavigationMenuItem key={category.id}>
@@ -144,9 +147,17 @@ const HeaderCategories = ({ cateData }) => {
                           </div>
 
                           <div className="w-[80%] p-4">
-                            <div className="flex flex-col flex-wrap w-min gap-8 h-[30vh] max-h-[30vh]">
+                            <div className={
+  category?.subcategories?.some((item) =>
+    /motorcycl|scooter/i.test(
+      String(item?.translated_name || item?.slug || "")
+    )
+  )
+    ? "grid grid-cols-2 gap-x-6 gap-y-4 items-start w-[420px] max-w-full"
+    : "flex flex-col flex-wrap w-min gap-8 h-[30vh] max-h-[30vh]"
+}>
                               {/* <CustomLink
-                                href={`/ads?category=${category.slug}`}
+                                href={cleanCategoryUrl(`/ads?category=${category.slug}`)}
                                 className="font-semibold whitespace-nowrap text-sm hover:text-primary"
                               >
                                 {t("seeAllIn")} {category.translated_name}

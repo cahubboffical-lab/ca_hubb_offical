@@ -1,4 +1,5 @@
 "use client";
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import {
   FacebookIcon,
   FacebookShareButton,
@@ -30,7 +31,7 @@ const ShareDropdown = ({ url, title, headline, companyName, className }) => {
 
   const handleCopyUrl = async () => {
     try {
-      await navigator.clipboard.writeText(url + "?share=true&lang=" + langCode);
+      await navigator.clipboard.writeText(seoLanguageUrl(url + (url.includes("?") ? "&" : "?") + "share=true", langCode));
       toast.success(t("copyToClipboard"));
       setOpen(false);
     } catch (error) {
