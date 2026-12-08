@@ -91,5 +91,5 @@ export default function CAHubbToolsV30() {return <>
   <AreaCard/>
   <CurrencyCard/>
   <ExternalCard title="Vehicle verification" description="Check Punjab vehicle registration details through the official MTMIS service." href="https://mtmis.excise.punjab.gov.pk/" cta="Verify vehicle" icon={ShieldCheck}/>
-  <ExternalCard title="License verification" description="Verify a Punjab driving license using the official DLIMS portal." href="https://dlims.punjab.gov.pk/index.php/verify" cta="Verify license" icon={BadgeCheck}/>
+  <ExternalCard title="License verification" description="Verify a Punjab driving license using the official DLIMS portal." href="https://dlims.punjab.gov.pk/verify" cta="Verify license" icon={BadgeCheck}/>
 </>}
