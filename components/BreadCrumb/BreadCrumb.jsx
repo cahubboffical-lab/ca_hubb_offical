@@ -1,4 +1,7 @@
 "use client";
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import { Fragment } from "react";
 import {
   Breadcrumb,
@@ -15,7 +18,7 @@ import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
 
 const BreadCrumb = ({ title2 }) => {
   const langCode = useSelector(getCurrentLangCode);
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const BreadcrumbPath = useSelector(
     (state) => state.BreadcrumbPath.BreadcrumbPath
   );
@@ -50,19 +53,17 @@ const BreadCrumb = ({ title2 }) => {
                 const newSearchParams = new URLSearchParams(searchParams);
                 newSearchParams.delete("category");
                 newSearchParams.set("lang", langCode);
-                const newUrl = `/ads?${newSearchParams.toString()}`;
-                window.history.pushState(null, "", newUrl);
+                const newUrl = seoLanguageUrl(`/ads?${newSearchParams.toString()}`, langCode);
+                window.history.pushState(null, "", cleanCategoryUrl(newUrl));
               } else {
                 // ✅ ensure lang param is present
                 const newSearchParams = new URLSearchParams(searchParams);
                 newSearchParams.set("lang", langCode);
 
                 // if crumb.slug already has query params, merge them
-                let newUrl = crumb.slug.includes("?")
-                  ? `${crumb.slug}&lang=${langCode}`
-                  : `${crumb.slug}?lang=${langCode}`;
+                let newUrl = seoLanguageUrl(crumb.slug, langCode);
 
-                window.history.pushState(null, "", newUrl);
+                window.history.pushState(null, "", cleanCategoryUrl(newUrl));
               }
             },
           };

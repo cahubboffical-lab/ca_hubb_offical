@@ -1,5 +1,8 @@
 import { Manrope } from "next/font/google";
 import "./globals.css";
+import CAHubbNewsBackV30 from "@/components/Common/CAHubbNewsBackV30";
+import CAHubbSpotlightV32 from "@/components/Common/CAHubbSpotlightV32";
+import CAHubbHelpDock from "@/components/Common/CAHubbHelpDock";
 import { Providers } from "@/redux/store/providers";
 import { Toaster } from "@/components/ui/sonner";
 // import Script from "next/script";
@@ -11,14 +14,29 @@ const manrope = Manrope({
 });
 
 export const generateMetadata = () => {
+  // SEO-only defaults: preserve any titles/descriptions configured in Hostinger.
+  const title = process.env.NEXT_PUBLIC_META_TITLE ||
+    "CA HUBB - Buy & Sell Cars, Mobiles, Property & More in Pakistan";
+  const description = process.env.NEXT_PUBLIC_META_DESCRIPTION ||
+    "Explore cars, mobiles, property, electronics, furniture and more on CA HUBB, Pakistan's online buy-and-sell marketplace.";
+  const siteUrl = process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com";
+
   return {
-    title: process.env.NEXT_PUBLIC_META_TITLE,
-    description: process.env.NEXT_PUBLIC_META_DESCRIPTION,
-    keywords: process.env.NEXT_PUBLIC_META_kEYWORDS,
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    keywords: process.env.NEXT_PUBLIC_META_kEYWORDS || undefined,
     openGraph: {
-      title: process.env.NEXT_PUBLIC_META_TITLE,
-      description: process.env.NEXT_PUBLIC_META_DESCRIPTION,
-      keywords: process.env.NEXT_PUBLIC_META_kEYWORDS,
+      type: "website",
+      siteName: "CA HUBB",
+      title,
+      description,
+      url: siteUrl,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 };
@@ -38,6 +56,9 @@ export default function RootLayout({ children }) {
         <Providers>
           {children}
           <Toaster position="top-center" />
+          <CAHubbNewsBackV30 />
+          <CAHubbSpotlightV32 />
+          <CAHubbHelpDock />
         </Providers>
         {/* <div id="recaptcha-container"></div> */}
       </body>

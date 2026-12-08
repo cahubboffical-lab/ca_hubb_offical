@@ -69,11 +69,10 @@ export function useClientLayoutLogic() {
         setHasFetchedSystemSettings(true);
         // Check if landing page is enabled and redirect to landing page if not visited
         const showLandingPage = Number(data?.data?.show_landing_page) === 1;
-        if (showLandingPage && !isVisitedLandingPage) {
-          setIsRedirectToLanding(true);
-          navigate("/landing");
-          return;
-        }
+        /* CA_HUBB_SEARCH_REDIRECT_FIX
+   Prevent redirecting search and listing pages to
+   /landing, which redirects to homepage.
+*/
       } catch (error) {
         console.error("Error fetching settings:", error);
       } finally {

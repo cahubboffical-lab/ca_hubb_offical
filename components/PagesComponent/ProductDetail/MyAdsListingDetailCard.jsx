@@ -1,3 +1,4 @@
+import { productSeoPath } from "@/lib/seo-product-url";
 import { formatDateMonthYear, t } from "@/utils/index";
 import { FaBriefcase, FaRegCalendarCheck, FaRegHeart } from "react-icons/fa";
 import { IoEyeOutline } from "react-icons/io5";
@@ -23,7 +24,7 @@ const MyAdsListingDetailCard = ({ productDetails }) => {
   const productName =
     productDetails?.translated_item?.name || productDetails?.name;
   // share variables
-  const currentUrl = `${process.env.NEXT_PUBLIC_WEB_URL}/ad-details/${productDetails?.slug}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_WEB_URL}${productSeoPath(productDetails)}`;
   const FbTitle = productName + " | " + CompanyName;
   const headline = `🚀 Discover the perfect deal! Explore "${productName}" from ${CompanyName} and grab it before it's gone. Shop now at`;
   const isEditable =

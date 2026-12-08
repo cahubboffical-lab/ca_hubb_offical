@@ -1,4 +1,6 @@
 "use client";
+import { productSeoPath } from "@/lib/seo-product-url";
+
 import {
   Carousel,
   CarouselContent,
@@ -50,7 +52,7 @@ const OfferSlider = ({ Slider }) => {
                 if (userData && userData?.id === ele?.model?.user_id) {
                   href = `/my-listing/${ele?.model?.slug}`;
                 } else {
-                  href = `/ad-details/${ele?.model?.slug}`;
+                  href = productSeoPath(ele?.model);
                 }
               } else if (ele?.model_type === null) {
                 href = ele?.third_party_link;

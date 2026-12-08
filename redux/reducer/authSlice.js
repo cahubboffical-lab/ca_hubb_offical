@@ -1,5 +1,5 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { store } from "../store";  // Ensure this import path is correct
+import { dispatchToStore } from "../store/storeRef";
 
 const initialState = {
     data: null,
@@ -26,13 +26,13 @@ export const { updateDataSuccess, userUpdateData, userLogout } = authSlice.actio
 export default authSlice.reducer;
 
 export const loadUpdateData = (data) => {
-    store.dispatch(updateDataSuccess(data));
+    dispatchToStore(updateDataSuccess(data));
 };
 export const loadUpdateUserData = (data) => {
-    store.dispatch(userUpdateData({ data }));
+    dispatchToStore(userUpdateData({ data }));
 };
 export const logoutSuccess = () => {
-    store.dispatch(userLogout());
+    dispatchToStore(userLogout());
 };
 
 

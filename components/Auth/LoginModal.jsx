@@ -221,7 +221,7 @@ const LoginModal = ({ IsLoginOpen, setIsRegisterModalOpen }) => {
       <Dialog open={IsLoginOpen} onOpenChange={setIsLoginOpen}>
         <DialogContent
           onInteractOutside={(e) => e.preventDefault()}
-          className="px-[40px] sm:py-[50px] sm:px-[90px]"
+          className="ca-hubb-auth-dialog px-[24px] sm:py-[45px] sm:px-[70px]"
         >
           <DialogHeader>
             <DialogTitle className="text-3xl sm:text-4xl font-light">

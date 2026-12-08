@@ -1,3 +1,5 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { cn } from "@/lib/utils";
 import { setSelectedLocation } from "@/redux/reducer/globalStateSlice";
 import { useSearchParams } from "next/navigation";
@@ -6,7 +8,7 @@ import { useDispatch } from "react-redux";
 
 const AreaNode = ({ area, city, state, country }) => {
   const dispatch = useDispatch();
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
 
   const selectedAreaId = searchParams.get("areaId") || "";
 
@@ -28,7 +30,7 @@ const AreaNode = ({ area, city, state, country }) => {
     newSearchParams.set("state", state?.name);
     newSearchParams.set("city", city?.name);
 
-    window.history.pushState(null, '', `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
   return (

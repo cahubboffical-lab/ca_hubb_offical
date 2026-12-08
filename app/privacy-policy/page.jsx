@@ -1,3 +1,4 @@
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import PrivacyPolicy from "@/components/PagesComponent/StaticPages/PrivacyPolicy";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
@@ -23,6 +24,7 @@ export const generateMetadata = async ({ searchParams }) => {
     const privacyPolicy = data?.data?.[0];
 
     return {
+      alternates: { canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/privacy-policy`, langCode) },
       title:
         privacyPolicy?.translated_title || process.env.NEXT_PUBLIC_META_TITLE,
       description:

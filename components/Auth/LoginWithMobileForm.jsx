@@ -32,7 +32,7 @@ const LoginWithMobileForm = ({
       ...prev,
       number: value,
       countryCode: "+" + (data?.dialCode || ""),
-      regionCode: data?.countryCode.toLowerCase() || "",
+      regionCode: data?.countryCode?.toLowerCase() || "",
     }));
   };
 

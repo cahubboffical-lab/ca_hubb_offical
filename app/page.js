@@ -1,3 +1,7 @@
+import { productSeoPath } from "@/lib/seo-product-url";
+import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
+import { seoLanguageUrl } from "@/lib/seo-language-url";
+import { seoPriceCurrency } from "@/lib/seo-product-currency";
 import Layout from "@/components/Layout/Layout";
 import StructuredData from "@/components/Layout/StructuredData";
 import Home from "@/components/PagesComponent/Home/Home";
@@ -32,6 +36,9 @@ export const generateMetadata = async ({ searchParams }) => {
       },
       keywords:
         home?.translated_keywords || process.env.NEXT_PUBLIC_META_kEYWORDS,
+      alternates: {
+        canonical: seoLanguageUrl(`${(process.env.NEXT_PUBLIC_WEB_URL || "https://cahubb.com").replace(/\/$/, "")}/`, langCode),
+      },
     };
   } catch (error) {
     console.error("Error fetching MetaData:", error);
@@ -142,7 +149,7 @@ export default async function HomePage({ searchParams }) {
           item: {
             "@type": "Thing", // No "Category" type in Schema.org
             name: category?.translated_name,
-            url: `${process.env.NEXT_PUBLIC_WEB_URL}/ads?category=${category?.slug}`,
+            url: `${process.env.NEXT_PUBLIC_WEB_URL}/ads/${encodeURIComponent(publicCategorySlug(category?.slug))}`,
           },
         })),
         ...productItemsData.map((product, index) => ({
@@ -154,13 +161,13 @@ export default async function HomePage({ searchParams }) {
             productID: product?.id,
             description: product?.translated_item?.description,
             image: product?.image,
-            url: `${process.env.NEXT_PUBLIC_WEB_URL}/ad-details/${product?.slug}`,
+            url: `${process.env.NEXT_PUBLIC_WEB_URL}${productSeoPath(product)}`,
             category: product?.category?.translated_name,
-            ...(product?.price && {
+            ...(product?.price && seoPriceCurrency(product) && {
               offers: {
                 "@type": "Offer",
                 price: product?.price,
-                priceCurrency: "USD",
+                priceCurrency: seoPriceCurrency(product),
               },
             }),
             countryOfOrigin: product?.translated_item?.country,
@@ -175,13 +182,13 @@ export default async function HomePage({ searchParams }) {
             productID: item?.id,
             description: item?.translated_item?.description,
             image: item?.image,
-            url: `${process.env.NEXT_PUBLIC_WEB_URL}/ad-details/${item?.slug}`,
+            url: `${process.env.NEXT_PUBLIC_WEB_URL}${productSeoPath(item)}`,
             category: item?.category?.translated_name,
-            ...(item?.price && {
+            ...(item?.price && seoPriceCurrency(item) && {
               offers: {
                 "@type": "Offer",
                 price: item?.price,
-                priceCurrency: "USD",
+                priceCurrency: seoPriceCurrency(item),
               },
             }),
             countryOfOrigin: item?.translated_item?.country,

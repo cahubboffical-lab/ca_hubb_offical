@@ -1,4 +1,5 @@
 "use client";
+import { seoLanguageUrl } from "@/lib/seo-language-url";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,9 +42,8 @@ const LanguageDropdown = () => {
 
   const setDefaultLanguage = async () => {
     try {
-      params.set("lang", settings?.default_language.toLowerCase());
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
-      const language_code = settings?.default_language;
+      const language_code = langCode || settings?.default_language || "en";
+      router.replace(seoLanguageUrl(`${pathname}?${params.toString()}`, language_code), { scroll: false });
       const res = await getLanguageApi.getLanguage({
         language_code,
         type: "web",
@@ -52,7 +52,7 @@ const LanguageDropdown = () => {
         dispatch(setCurrentLanguage(res?.data?.data));
         document.documentElement.lang =
           res?.data?.data?.code?.toLowerCase() ||
-          settings?.default_language.toLowerCase();
+          String(language_code).toLowerCase();
       } else {
         toast.error(res?.data?.message);
       }
@@ -69,7 +69,7 @@ const LanguageDropdown = () => {
     }
 
     // If URL has lang parameter and languages are loaded, check if valid and update if needed
-    if (langCode && languages.length > 0) {
+    if (langCode && languages?.length > 0) {
       const urlLang = languages.find(
         (lang) => lang.code?.toUpperCase() === langCode.toUpperCase()
       );
@@ -87,9 +87,11 @@ const LanguageDropdown = () => {
       setDefaultLanguage();
       return;
     }
-    if (!langCode) {
-      params.set("lang", currentLangCode);
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    if (!langCode && currentLangCode?.toLowerCase() !== "en" && languages?.some(l => l.code?.toLowerCase() === "en")) {
+      getLanguageData(languages.find(l => l.code?.toLowerCase() === "en").code);
+    }
+    if (langCode?.toLowerCase() === "en") {
+      router.replace(seoLanguageUrl(`${pathname}?${params.toString()}`, "en"), { scroll: false });
     }
   }, [langCode]);
 
@@ -166,12 +168,10 @@ const LanguageDropdown = () => {
 
   const handleLanguageSelect = (id) => {
     const lang = languages?.find((item) => item.id === Number(id));
-    if (CurrentLanguage.id === lang.id) {
+    if (!lang || CurrentLanguage.id === lang.id) {
       return;
     }
-    params.set("lang", lang.code.toLowerCase()); // Store language code
-    // Push new URL with lang param
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    router.push(seoLanguageUrl(`${pathname}?${params.toString()}`, lang.code), { scroll: false });
     getLanguageData(lang?.code);
   };
   return (

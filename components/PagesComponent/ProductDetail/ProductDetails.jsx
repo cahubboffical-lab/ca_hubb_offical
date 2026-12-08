@@ -183,8 +183,13 @@ const ProductDetails = ({ slug }) => {
                     />
                   )}
 
-                  {filteredFields.length > 0 && (
+                  {filteredFields.length > 0 ? (
                     <ProductFeature filteredFields={filteredFields} />
+                  ) : (
+                    <section className="rounded-xl border bg-[#F6F5FA] p-4" aria-label="Listing specifications">
+                      <h2 className="font-semibold text-[#293850]">Listing specifications</h2>
+                      <p className="mt-2 text-sm text-[#293850]">The seller has not provided additional specifications for this listing.</p>
+                    </section>
                   )}
                   <ProductDescription productDetails={productDetails} />
                 </div>

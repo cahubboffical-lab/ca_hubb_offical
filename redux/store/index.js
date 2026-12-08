@@ -8,6 +8,7 @@ import CurrentLanguageReducer from '../reducer/languageSlice'
 import locationReducer from '../reducer/locationSlice';
 import globalStateReducer from '../reducer/globalStateSlice';
 import authReducer from '../reducer/authSlice'
+import { registerStore } from './storeRef';
 
 const persistConfig = {
   key: 'root',
@@ -36,5 +37,7 @@ export const store = configureStore({
     }),
   ],
 });
+
+registerStore(store);
 
 export const persistor = persistStore(store);

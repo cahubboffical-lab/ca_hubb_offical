@@ -231,9 +231,9 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: var(--primary) !important;
+  background: #09223D !important;
   border-radius: 10px !important;
-  background: var(--primary) !important;
+  background: #09223D !important;
   border-radius: 10px !important;
 }
 
@@ -272,3 +272,3524 @@ input[type="number"]::-webkit-outer-spin-button {
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+/* CA HUBB v3: website-wide app branding; existing layout and behavior retained. */
+.ca-hubb-shell {
+  --ca-navy: #293850;
+  --ca-dark: #0F172A;
+  --ca-gold: #C9A227;
+  --ca-bg: #F6F5FA;
+  --primary: #293850;
+}
+.ca-hubb-shell > header,
+.ca-hubb-shell header {
+  background-color: #ffffff;
+  border-bottom-color: #e5e7eb;
+  box-shadow: 0 2px 12px rgba(15,23,42,.045);
+}
+.ca-hubb-shell .ca-app-header-brand {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: #0F172A;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  font-size: 21px;
+  white-space: nowrap;
+}
+.ca-hubb-shell .ca-app-header-brand img { object-fit: contain; width: 44px; height: 44px; }
+.ca-hubb-shell > footer,
+.ca-hubb-shell footer { background: #0F172A !important; color: #fff; }
+.ca-hubb-shell footer a:hover { color: #C9A227; }
+.ca-hubb-shell .text-primary { color: #293850; }
+.ca-hubb-shell .bg-primary { background-color: #293850; }
+.ca-hubb-shell .border-primary { border-color: #293850; }
+.ca-hubb-news { margin-top: 36px; margin-bottom: 42px; }
+.ca-hubb-news-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
+.ca-hubb-news-heading h2 { font-size:clamp(20px,2vw,27px); font-weight:800; color:#293850; }
+.ca-hubb-news-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+.ca-hubb-news-card { display:flex;gap:14px;min-width:0;padding:14px;background:white;border:1px solid #e7e9ef;border-radius:16px;text-decoration:none;box-shadow:0 3px 14px rgba(15,23,42,.04); }
+.ca-hubb-news-card img { width:84px;height:84px;object-fit:cover;border-radius:12px;flex-shrink:0; }
+.ca-hubb-news-card h3 { font-size:14px;font-weight:700;color:#0F172A;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+.ca-hubb-news-card time { font-size:12px;color:#737b8c;display:block;margin-top:9px; }
+@media(max-width:900px) { .ca-hubb-news-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .ca-hubb-news-grid { grid-template-columns:1fr; } .ca-hubb-shell .ca-app-header-brand { font-size:18px; } }
+
+/* CA HUBB V6 — scope: official logo, service tiles, authentication and fuel panel only. */
+.ca-hubb-shell .ca-app-header-brand img.ca-official-logo {width:66px;height:53px;object-fit:contain;object-position:left center;border-radius:8px;}
+.ca-hubb-shell .ca-footer-official-logo {width:98px;height:98px;object-fit:contain;border-radius:14px;background:#fff;display:block;}
+.ca-hubb-auth-dialog {--primary:#293850;--primary-color:#293850;border-radius:18px;border:1px solid #e6e9f0;color:#0F172A;max-height:90dvh;overflow-y:auto;}
+.ca-hubb-auth-dialog .text-primary,.ca-hubb-auth-dialog a {color:#293850;}
+.ca-hubb-auth-dialog .bg-primary,.ca-hubb-auth-dialog button[type="submit"] {background-color:#293850;color:white;}
+.ca-hubb-auth-dialog button[type="submit"]:hover {background-color:#192a46;}
+.ca-hubb-auth-dialog input:focus {border-color:#293850;outline-color:#293850;}
+.ca-hubb-auth-dialog button:focus-visible {outline:2px solid #C9A227;outline-offset:2px;}
+.ca-service-section {margin-top:36px;margin-bottom:32px;}
+.ca-service-shell {padding:22px;background:#eef0f3;border:1px solid #e7e9ef;border-radius:22px;}
+.ca-service-shell h2,.ca-fuel-box h2 {font-size:clamp(21px,2vw,28px);font-weight:750;color:#0F172A;margin:0 0 20px;}
+.ca-service-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;}
+.ca-service-card {display:flex;min-height:145px;flex-direction:column;justify-content:space-between;gap:12px;border:1px solid #e6e9ee;border-radius:16px;padding:16px;background:white;color:#101827;text-decoration:none;transition:border-color .2s,transform .2s;}
+.ca-service-card:hover {border-color:#C9A227;transform:translateY(-2px);}
+.ca-service-card img {display:block;width:100%;height:72px;object-fit:contain;object-position:right center;}
+.ca-service-copy {display:flex;flex-direction:column;gap:4px;}
+.ca-service-copy strong {font-size:17px;font-weight:750;line-height:1.3;}
+.ca-service-copy span {font-size:13px;color:#77808e;}
+.ca-service-featured {grid-row:span 2;min-height:300px;}
+.ca-service-featured .ca-service-copy strong {font-size:25px;}
+.ca-service-featured img {height:170px;}
+.ca-service-note {font-size:12px;color:#64748b;margin-top:15px;}
+.ca-fuel-section {margin-top:36px;margin-bottom:52px;}
+.ca-fuel-box {background:#fff;border:1px solid #e6e9ee;border-radius:20px;padding:26px;max-width:100%;}
+.ca-fuel-box h2 {margin-bottom:4px;}
+.ca-fuel-update {font-size:13px;color:#737b8c;margin-bottom:20px;}
+.ca-fuel-table {width:100%;margin-top:18px;}
+.ca-fuel-row {display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:13px 15px;border-bottom:1px solid #f2f2f5;}
+.ca-fuel-row:last-child {border-bottom:0;}
+.ca-fuel-row strong {color:#0F172A;font-size:18px;}
+.ca-fuel-head {background:#F6F5FA;border-radius:9px;border:0;font-weight:700;}
+.ca-fuel-retry {background:#293850;color:white;padding:9px 18px;border-radius:9px;margin-top:10px;}
+@media (max-width:850px){.ca-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.ca-service-featured{grid-row:span 2;}}
+@media (max-width:480px){.ca-service-shell{padding:14px;}.ca-service-grid{gap:9px;}.ca-service-card{padding:12px;min-height:126px;}.ca-service-copy strong{font-size:14px;}.ca-service-featured .ca-service-copy strong{font-size:19px;}.ca-service-featured{min-height:265px;}.ca-service-featured img{height:130px;}.ca-fuel-box{padding:17px;}.ca-fuel-row{padding:12px 6px;}.ca-fuel-row strong{font-size:15px;}.ca-hubb-auth-dialog{padding:22px;}}
+@media (prefers-reduced-motion:reduce){.ca-service-card{transition:none}.ca-service-card:hover{transform:none}}
+/* CA HUBB V7 — app-inspired services, scoped to avoid unrelated components */
+.ca-v7-section{margin-top:28px;margin-bottom:30px}.ca-v7-panel{background:#eceef1;border-radius:26px;padding:24px 24px 20px;color:#111827}.ca-v7-panel h2{font-size:clamp(22px,2.2vw,29px);font-weight:750;margin:0 0 18px;color:#090d18}.ca-v7-first-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:280px}.ca-v7-right-stack{display:grid;grid-template-rows:1fr 1fr;gap:16px;min-width:0}.ca-v7-tile{background:white;border-radius:20px;padding:18px;display:flex;position:relative;min-width:0;min-height:132px;flex-direction:column;justify-content:space-between;color:#0c111b;border:1px solid transparent;text-decoration:none;overflow:hidden;transition:border-color .2s,transform .2s}.ca-v7-tile:hover{border-color:#c9a227;transform:translateY(-2px)}.ca-v7-tile-copy{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;max-width:75%}.ca-v7-tile-copy strong{font-weight:700;font-size:clamp(15px,1.65vw,22px);line-height:1.25}.ca-v7-tile-copy small{font-size:13px;color:#949494;line-height:1.4}.ca-v7-tile img{width:110px;height:78px;object-fit:contain;align-self:flex-end;position:relative;z-index:0}.ca-v7-featured .ca-v7-tile-copy strong{font-size:clamp(24px,2.4vw,35px);max-width:220px}.ca-v7-featured .ca-v7-tile-copy small{font-size:15px}.ca-v7-featured img{width:min(65%,240px);height:140px}.ca-v7-other-services{display:flex;gap:15px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;margin-top:16px;padding-bottom:5px}.ca-v7-other-services .ca-v7-tile{flex:0 0 calc((100% - 45px)/4);min-height:170px;scroll-snap-align:start}.ca-v7-other-services .ca-v7-tile img{height:90px}.ca-v7-detail-main{min-height:100vh;background:#f6f5fa;color:#0f172a}.ca-v7-detail-nav{background:white;display:flex;align-items:center;gap:18px;padding:17px max(22px,calc((100vw - 1100px)/2));border-bottom:1px solid #e9e9ee}.ca-v7-detail-nav h1{font-size:clamp(20px,2.3vw,27px);font-weight:600;margin:0}.ca-v7-back{background:transparent;border:0;cursor:pointer;padding:8px;display:grid;place-items:center;color:#111}.ca-v7-detail-body{max-width:980px;margin:auto;padding:30px 22px 100px}.ca-v7-hero{display:grid;grid-template-columns:minmax(0,1fr) 195px;column-gap:18px;background:#ececf1;padding:30px;border-radius:26px}.ca-v7-hero h2{font-size:30px;font-weight:750;margin:0 0 18px}.ca-v7-hero h3{font-size:clamp(21px,2.6vw,29px);font-weight:500;line-height:1.35;margin:0 0 16px}.ca-v7-hero p{color:#787b85;line-height:1.6;font-size:16px}.ca-v7-hero-art{background:white;border-radius:20px;height:180px;display:grid;place-items:center;padding:15px}.ca-v7-hero-art img{width:100%;height:100%;object-fit:contain}.ca-v7-points{grid-column:1/-1;list-style:none;margin:23px 0 0;padding:0;display:grid;gap:12px}.ca-v7-points li{display:flex;align-items:center;gap:13px;font-size:17px}.ca-v7-points li span{display:grid;place-items:center;border-radius:50%;background:#4bb783;color:white;width:23px;height:23px;flex:0 0 23px}.ca-v7-unavailable{grid-column:1/-1;background:#293850!important;color:#fff!important;padding:16px;border-radius:13px;text-align:center;margin:24px 0 0;font-size:15px!important}.ca-v7-detail-section{margin-top:34px}.ca-v7-detail-section h2{font-size:27px;font-weight:750;margin-bottom:18px}.ca-v7-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ca-v7-package{background:white;border-radius:18px;padding:23px;border:1px solid #ececf0}.ca-v7-package-heading{display:flex;justify-content:space-between;gap:10px;align-items:center}.ca-v7-package-heading strong{font-size:21px}.ca-v7-package-heading span{background:#f1f2f5;border-radius:18px;padding:7px 12px;font-weight:700;white-space:nowrap}.ca-v7-package ul{padding-left:20px;line-height:1.8}.ca-v7-service-disclaimer{font-size:13px;color:#64748b;margin-top:17px}.ca-v7-steps{background:white;border-radius:18px;padding:25px 25px 25px 48px;line-height:1.8}.ca-v7-detail-home{margin-top:34px}.ca-v7-detail-home a{color:#293850;text-decoration:underline}@media(max-width:750px){.ca-v7-panel{padding:19px 17px}.ca-v7-first-row{gap:11px;min-height:240px}.ca-v7-right-stack{gap:11px}.ca-v7-tile{border-radius:16px;padding:13px;min-height:112px}.ca-v7-featured .ca-v7-tile-copy strong{font-size:clamp(22px,6vw,30px)}.ca-v7-featured img{height:115px}.ca-v7-other-services{gap:11px;margin-top:12px}.ca-v7-other-services .ca-v7-tile{flex-basis:43%;min-height:150px}.ca-v7-tile-copy{max-width:100%}.ca-v7-tile-copy strong{font-size:clamp(14px,3.7vw,18px)}.ca-v7-other-services .ca-v7-tile img{height:70px;width:90px}.ca-v7-detail-nav{padding:14px 20px}.ca-v7-detail-body{padding:20px 18px 100px}.ca-v7-hero{grid-template-columns:minmax(0,1fr) 100px;gap:12px;padding:18px;border-radius:22px}.ca-v7-hero h2{font-size:25px}.ca-v7-hero h3{font-size:20px}.ca-v7-hero-art{height:110px;padding:8px}.ca-v7-packages{grid-template-columns:1fr}}@media(max-width:420px){.ca-v7-section{margin-top:18px}.ca-v7-panel{padding:16px 12px;border-radius:22px}.ca-v7-panel h2{font-size:19px;margin-bottom:14px}.ca-v7-first-row{grid-template-columns:1fr 1fr;gap:9px;min-height:245px}.ca-v7-right-stack{gap:9px}.ca-v7-tile{padding:11px;min-height:113px}.ca-v7-featured img{width:100%;height:104px}.ca-v7-featured .ca-v7-tile-copy strong{font-size:21px}.ca-v7-featured .ca-v7-tile-copy small{font-size:12px}.ca-v7-tile-copy strong{font-size:13px}.ca-v7-tile-copy small{font-size:11px}.ca-v7-tile img{height:52px;width:80px}.ca-v7-other-services .ca-v7-tile{flex-basis:44%;min-height:132px}.ca-v7-hero{grid-template-columns:1fr 85px;padding:15px}.ca-v7-hero h2{font-size:22px}.ca-v7-hero h3{font-size:18px}.ca-v7-hero p{font-size:14px}.ca-v7-points li{font-size:14px}}@media(prefers-reduced-motion:reduce){.ca-v7-tile{transition:none}}
+
+/* CA HUBB V9 — exact component-scoped, responsive service showcase refinement.
+   Keep this block AFTER V7/V8 service CSS. Does not alter service navigation/data. */
+.ca-v7-section {
+  margin-block: 22px 28px;
+}
+.ca-v7-panel {
+  box-sizing: border-box;
+  max-width: 1020px;
+  margin-inline: auto;
+  padding: 18px 20px 19px;
+  border-radius: 24px;
+  background: #eeeff1;
+}
+.ca-v7-panel h2 {
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.28;
+  margin: 0 0 15px;
+  color: #101522;
+}
+.ca-v7-first-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  height: 235px;
+  min-height: 0;
+  gap: 12px;
+}
+.ca-v7-right-stack {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.ca-v7-panel .ca-v7-tile {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid transparent;
+  border-radius: 19px;
+  padding: 14px 16px;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 5px;
+}
+.ca-v7-panel .ca-v7-tile-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  gap: 3px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.ca-v7-panel .ca-v7-tile-copy strong {
+  font-size: 16px;
+  line-height: 1.22;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+.ca-v7-panel .ca-v7-tile-copy small {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #8c8c91;
+  overflow-wrap: break-word;
+}
+.ca-v7-panel .ca-v7-tile img {
+  display: block;
+  align-self: flex-end;
+  width: 105px;
+  height: 58px;
+  max-width: 55%;
+  flex-shrink: 1;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.ca-v7-panel .ca-v7-featured {
+  padding: 18px;
+}
+.ca-v7-panel .ca-v7-featured .ca-v7-tile-copy strong {
+  font-size: clamp(22px, 2.5vw, 29px);
+  line-height: 1.13;
+  max-width: 190px;
+}
+.ca-v7-panel .ca-v7-featured .ca-v7-tile-copy small {
+  font-size: 13px;
+}
+.ca-v7-panel .ca-v7-featured img {
+  width: 185px;
+  height: 108px;
+  max-width: 70%;
+}
+.ca-v7-other-services {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  margin-top: 12px;
+  padding-bottom: 4px;
+}
+.ca-v7-other-services .ca-v7-tile {
+  flex: 0 0 calc((100% - 36px) / 4);
+  height: 135px;
+  scroll-snap-align: start;
+}
+.ca-v7-other-services .ca-v7-tile img {
+  height: 61px;
+  width: 105px;
+}
+@media (max-width: 850px) {
+  .ca-v7-panel { max-width: 720px; padding: 17px; }
+  .ca-v7-first-row { height: 230px; }
+  .ca-v7-other-services .ca-v7-tile { flex-basis: calc((100% - 24px) / 3); }
+}
+@media (max-width: 600px) {
+  .ca-v7-section { margin-block: 18px 25px; }
+  .ca-v7-panel { padding: 15px 12px 16px; border-radius: 23px; }
+  .ca-v7-panel h2 { font-size: clamp(19px, 4.8vw, 22px); margin-bottom: 13px; }
+  .ca-v7-first-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); height: 235px; gap: 9px; }
+  .ca-v7-right-stack { gap: 9px; }
+  .ca-v7-panel .ca-v7-tile { border-radius: 17px; padding: 11px; gap: 3px; }
+  .ca-v7-panel .ca-v7-tile-copy strong { font-size: clamp(12px, 3.45vw, 15px); line-height: 1.2; }
+  .ca-v7-panel .ca-v7-tile-copy small { font-size: clamp(10px, 2.7vw, 12px); line-height: 1.2; }
+  .ca-v7-panel .ca-v7-tile img { height: 43px; width: 75px; max-width: 66%; }
+  .ca-v7-panel .ca-v7-featured { padding: 14px 12px; }
+  .ca-v7-panel .ca-v7-featured .ca-v7-tile-copy strong { font-size: clamp(21px, 5.7vw, 26px); line-height: 1.12; max-width: 160px; }
+  .ca-v7-panel .ca-v7-featured .ca-v7-tile-copy small { font-size: clamp(11px, 3.2vw, 13px); }
+  .ca-v7-panel .ca-v7-featured img { width: 90%; max-width: 95%; height: 95px; }
+  .ca-v7-other-services { gap: 10px; margin-top: 11px; padding-bottom: 5px; }
+  .ca-v7-other-services .ca-v7-tile { flex: 0 0 46%; height: 132px; padding: 11px; }
+  .ca-v7-other-services .ca-v7-tile img { width: 82px; height: 61px; max-width: 65%; }
+}
+@media (max-width: 360px) {
+  .ca-v7-first-row { height: 220px; }
+  .ca-v7-panel .ca-v7-featured .ca-v7-tile-copy strong { font-size: 20px; }
+  .ca-v7-panel .ca-v7-featured img { height: 77px; }
+  .ca-v7-other-services .ca-v7-tile { flex-basis: 49%; height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-v7-panel .ca-v7-tile { transition: none; }
+}
+
+/* CA HUBB SIGNATURE V10 | purely visual refinement; existing pages / APIs untouched */
+:root { --ca-elite-navy: #101d35; --ca-elite-gold: #d6a633; --ca-elite-paper: #f5f7fa; }
+/* Global header and official real CA HUBB logo */
+header:has(.ca-app-header-brand) { background: #fff; border-bottom: 1px solid #e8edf3; box-shadow: 0 4px 18px rgba(16,29,53,.035); }
+header:has(.ca-app-header-brand) nav.container { max-width: 1380px; }
+.ca-app-header-brand { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ca-app-header-brand .ca-official-logo { width: 92px !important; height: 61px !important; object-fit: contain; background: transparent; }
+header:has(.ca-app-header-brand) .bg-primary { background: var(--ca-elite-navy) !important; }
+header:has(.ca-app-header-brand) button:hover { color: #bc8920; }
+.ca-footer-official-logo { width: 130px !important; height: 94px !important; object-fit: contain; background: transparent; filter: brightness(0) invert(1); }
+footer:has(.ca-footer-official-logo) { background: #101d35 !important; }
+footer:has(.ca-footer-official-logo) a:hover { color: #ecc15d; }
+/* Homepage only, preserving all original component trees */
+.ca-elite-home { color: #101d35; }
+.ca-elite-home section.container { max-width: 1310px; }
+.ca-elite-hero { margin-top: 20px; margin-bottom: 23px; }
+.ca-elite-hero-inner { min-height: 315px; display: grid; grid-template-columns: 1.1fr .9fr; overflow: hidden; border-radius: 23px; background: linear-gradient(119deg,#101d35 0%,#1f3656 62%,#344c66 100%); color: #fff; position: relative; isolation: isolate; }
+.ca-elite-hero-inner::before { content: ''; position: absolute; width: 360px; height: 360px; border-radius: 50%; background: rgba(214,166,51,.09); right: 5%; top: -70%; }
+.ca-elite-hero-copy { padding: 39px 16px 37px 47px; position: relative; z-index: 2; }
+.ca-elite-eyebrow { color: #eac56a; font-weight: 750; font-size: 11px; letter-spacing: .13em; margin: 0 0 9px; }
+.ca-elite-hero h1 { font-size: clamp(28px,3.35vw,49px); letter-spacing: -.045em; font-weight: 800; line-height: 1.14; color: #fff; max-width: 630px; }
+.ca-elite-hero h1 span { color: #e8bd54; }
+.ca-elite-hero-sub { margin-top: 12px; font-size: 15px; line-height: 1.65; max-width: 480px; color: #d9e2ee; }
+.ca-elite-hero-search { display: flex; align-items: center; gap: 12px; max-width: 620px; margin-top: 22px; border-radius: 12px; background: #fff; padding: 7px 7px 7px 16px; color: #526174; box-shadow: 0 10px 30px rgba(0,0,0,.1); }
+.ca-elite-hero-search input { flex: 1; min-width: 0; border: 0; outline: none; height: 34px; font-size: 13px; color: #101d35; background: transparent; }
+.ca-elite-hero-search button { padding: 11px 20px; border-radius: 9px; color: #141a22; background: #e0b347; font-size: 12px; font-weight: 750; transition: background .2s; }
+.ca-elite-hero-search button:hover { background: #f0c96a; }
+.ca-elite-hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 15px; font-size: 12px; font-weight: 650; }
+.ca-elite-hero-links a { color: #eff5ff; text-decoration: underline; text-underline-offset: 4px; }
+.ca-elite-hero-links a:hover { color: #f0c96a; }
+.ca-elite-hero-visual { display: flex; align-items: center; justify-content: center; padding: 25px 35px 20px 0; min-width: 0; z-index: 1; }
+.ca-elite-hero-visual img { width: 100%; max-width: 500px; height: 235px; object-fit: cover; object-position: center; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.21); }
+/* Balanced marketplace category and product presentation */
+.ca-elite-home section.container > div.space-between h5, .ca-elite-home section.container > h5 { font-weight: 790 !important; letter-spacing: -.027em; color: #13233b; }
+.ca-elite-home section.container.mt-12 { margin-top: 32px !important; }
+.ca-elite-home .ca-v7-panel { background: #f2f4f7; border: 1px solid #e8edf2; box-shadow: none; }
+.ca-elite-home .ca-v7-tile { transition: transform .18s ease, box-shadow .18s ease; }
+.ca-elite-home .ca-v7-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(16,29,53,.07); }
+.ca-elite-home .ca-v7-section { margin-top: 27px; }
+.ca-elite-home a:focus-visible, .ca-elite-hero button:focus-visible, .ca-elite-hero input:focus-visible { outline: 3px solid #d6a633; outline-offset: 2px; }
+@media (max-width: 991px) {
+ .ca-app-header-brand .ca-official-logo { width: 73px !important; height: 50px !important; }
+ .ca-elite-hero-inner { min-height: 0; grid-template-columns: 1fr; }
+ .ca-elite-hero-copy { padding: 31px 25px 27px; }
+ .ca-elite-hero-visual { display: none; }
+ .ca-elite-hero h1 { font-size: clamp(29px,5vw,39px); }
+}
+@media (max-width: 600px) {
+ .ca-elite-hero { margin-top: 12px; margin-bottom: 15px; }
+ .ca-elite-hero-inner { border-radius: 17px; }
+ .ca-elite-hero-copy { padding: 25px 20px 24px; }
+ .ca-elite-eyebrow { font-size: 10px; letter-spacing: .075em; }
+ .ca-elite-hero h1 { font-size: 30px; }
+ .ca-elite-hero-sub { font-size: 12px; line-height: 1.55; }
+ .ca-elite-hero-search { margin-top: 19px; gap: 8px; padding: 5px 5px 5px 11px; }
+ .ca-elite-hero-search input { font-size: 12px; }
+ .ca-elite-hero-search button { padding: 11px 13px; }
+ .ca-elite-home section.container.mt-12 { margin-top: 23px !important; }
+ .ca-footer-official-logo { width: 104px !important; height: 74px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .ca-elite-home .ca-v7-tile { transition: none; } }
+
+/* CA HUBB V13 COMPACT HERO â€” restore original hero dimensions, maintain V12 functions */
+@media (min-width:992px) {
+  header.ca-v11-home-header .ca-v11-header-search,
+  header.ca-v11-home-header .ca-v11-header-location { display:none !important; }
+}
+@media (max-width:991px) {
+  header.ca-v11-home-header .ca-v11-mobile-search { display:none !important; }
+}
+/* Keep real transparent official logo visible on navy footer */
+.ca-footer-official-logo { filter:none !important; background:transparent !important; object-fit:contain !important; object-position:left center !important; }
+.ca-app-header-brand .ca-official-logo { filter:none !important; background:transparent !important; }
+/* Restore small elegant V10 banner: NEVER full-height right photo */
+.ca-elite-hero-inner { min-height:315px !important; height:auto !important; display:grid !important; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) !important; overflow:hidden !important; border-radius:23px !important; background:linear-gradient(119deg,#101d35 0%,#1f3656 62%,#344c66 100%) !important; }
+.ca-elite-hero-copy { padding:39px 16px 37px 47px !important; }
+.ca-elite-hero-visual { display:flex !important; align-items:center !important; justify-content:center !important; position:relative !important; padding:25px 35px 20px 0 !important; overflow:visible !important; opacity:1 !important; }
+.ca-elite-hero-visual::before { content:none !important; }
+.ca-elite-hero-visual img { display:block !important; width:100% !important; max-width:500px !important; height:235px !important; min-height:0 !important; max-height:235px !important; object-fit:cover !important; object-position:center 57% !important; border-radius:18px !important; box-shadow:0 20px 50px rgba(0,0,0,.21) !important; }
+.ca-elite-hero-links { gap:10px 18px; }
+.ca-v11-location-action { display:inline-flex; align-items:center; max-width:230px; gap:6px; border:1px solid rgba(240,246,255,.38); border-radius:8px; padding:8px 11px; font-size:12px; font-weight:650; color:#fff; background:rgba(255,255,255,.08); }
+.ca-v11-location-action:hover { background:rgba(255,255,255,.17); color:#ffdc84; }
+.ca-v11-location-action span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ca-v11-location-action:focus-visible { outline:2px solid #d6a633; outline-offset:3px; }
+/* Homepage header: reduce wasted vertical whitespace only (do not hide links or buttons). */
+header.ca-v11-home-header { padding-top:9px !important; padding-bottom:9px !important; }
+header.ca-v11-home-header .ca-app-header-brand .ca-official-logo { height:47px !important; width:84px !important; }
+@media (max-width:991px) {
+  .ca-elite-hero-inner { min-height:0 !important; height:auto !important; grid-template-columns:1fr !important; }
+  .ca-elite-hero-copy { padding:31px 25px 27px !important; }
+  .ca-elite-hero-visual { display:none !important; }
+  header.ca-v11-home-header { padding-top:7px !important; padding-bottom:7px !important; }
+}
+@media (max-width:600px) {
+  .ca-elite-hero-inner { border-radius:17px !important; }
+  .ca-elite-hero-copy { padding:25px 20px 24px !important; }
+  .ca-elite-hero-links { gap:9px 12px; font-size:12px; }
+  .ca-v11-location-action { max-width:100%; }
+}
+
+/* CA HUBB V14 — below-hero bento UI only. No navbar, hero, footer or app-global selectors. */
+.ca-elite-home .ca-bento-after-hero {
+  --bento-navy:#10223d;
+  --bento-gold:#d6a633;
+  --bento-line:#e7eaf0;
+  --bento-ink:#13243e;
+  color:var(--bento-ink);
+  padding-bottom:32px;
+}
+.ca-bento-after-hero > section.container {margin-top:32px;}
+.ca-bento-after-hero h2,
+.ca-bento-after-hero > section.container .space-between h5,
+.ca-bento-market-row > section h5 {
+  color:var(--bento-navy);font-weight:800;letter-spacing:-.025em;
+  font-size:clamp(21px,2vw,29px);line-height:1.22;
+}
+/* Original API category carousel stays intact: change only tile appearance. */
+.ca-bento-after-hero > section:has(> .space-between > h5) > .space-between {margin-bottom:4px;}
+.ca-bento-after-hero > section:has(> .space-between > h5) .carousel-item,
+.ca-bento-after-hero > section:has(> .space-between > h5) [data-slot="carousel-item"] {min-width:0;}
+.ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 {
+  min-height:158px;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:16px 9px 13px;background:#fff;border:1px solid var(--bento-line);
+  border-radius:19px;box-shadow:0 7px 24px rgba(16,34,61,.045);
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4:hover {
+  border-color:rgba(214,166,51,.75);box-shadow:0 14px 34px rgba(16,34,61,.12);transform:translateY(-3px);
+}
+.ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 > div.border.rounded-full {
+  width:96px;height:91px;max-width:100%;padding:6px;border:0;border-radius:15px;
+  background:#f5f7fa;display:grid;place-items:center;
+}
+.ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 img {
+  width:100%;height:100%;object-fit:contain;border-radius:10px;
+}
+.ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 p {
+  font-size:13px;line-height:1.3;font-weight:700;min-height:34px;
+  color:var(--bento-ink);overflow-wrap:break-word;
+}
+/* Services: keep every service and its existing link; upgrade to a premium bento grouping. */
+.ca-bento-after-hero .ca-v7-section {margin-top:38px;margin-bottom:18px;}
+.ca-bento-after-hero .ca-v7-panel {
+  max-width:100%;padding:25px;border-radius:25px;
+  background:linear-gradient(155deg,#f7f9fc,#eef2f8);
+  border:1px solid #e7ebf2;box-shadow:0 12px 35px rgba(16,34,61,.055);
+}
+.ca-bento-after-hero .ca-v7-panel h2 {margin-bottom:19px;color:var(--bento-navy);font-weight:800;letter-spacing:-.025em;}
+.ca-bento-after-hero .ca-v7-first-row {grid-template-columns:1.05fr 1fr;min-height:225px;height:225px;gap:13px;}
+.ca-bento-after-hero .ca-v7-right-stack {gap:13px;}
+.ca-bento-after-hero .ca-v7-tile {
+  background:#fff;border:1px solid #e7eaf0;border-radius:18px;
+  box-shadow:0 6px 18px rgba(16,34,61,.045);
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.ca-bento-after-hero .ca-v7-tile:hover {
+  transform:translateY(-3px);border-color:var(--bento-gold);
+  box-shadow:0 15px 30px rgba(16,34,61,.12);
+}
+.ca-bento-after-hero .ca-v7-featured {
+  background:linear-gradient(112deg,#112743,#1e4265);border-color:transparent;color:#fff;
+}
+.ca-bento-after-hero .ca-v7-featured .ca-v7-tile-copy strong,
+.ca-bento-after-hero .ca-v7-featured .ca-v7-tile-copy small {color:#fff;}
+.ca-bento-after-hero .ca-v7-featured .ca-v7-tile-copy small {opacity:.78;}
+.ca-bento-after-hero .ca-v7-featured img {height:130px;width:min(65%,240px);object-fit:contain;}
+.ca-bento-after-hero .ca-v7-other-services {margin-top:13px;gap:12px;scroll-padding-inline:2px;}
+.ca-bento-after-hero .ca-v7-other-services .ca-v7-tile {flex-basis:calc((100% - 36px)/4);height:130px;min-height:130px;}
+.ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img {height:57px;}
+/* Three independent, API-connected components in a responsive bento row. */
+.ca-bento-after-hero .ca-bento-market-row {
+  max-width:1280px;margin:34px auto 0;padding:0 16px;
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.95fr);
+  gap:17px;align-items:stretch;
+}
+.ca-bento-market-row > section {
+  min-width:0;width:100%;max-width:none;margin:0!important;padding:20px!important;
+  background:#fff;border:1px solid var(--bento-line);border-radius:23px;
+  box-shadow:0 10px 30px rgba(16,34,61,.045);
+}
+.ca-bento-market-row > section > h5,
+.ca-bento-market-row > section .ca-hubb-news-heading h2,
+.ca-bento-market-row .ca-fuel-box h2 {
+  font-size:clamp(20px,1.65vw,25px);font-weight:800;letter-spacing:-.025em;color:var(--bento-navy);
+}
+/* Listing component retains its API, filters, favorites and Load More button. */
+.ca-bento-market-row > section:first-child > .grid {
+  display:grid;grid-template-columns:minmax(0,1fr)!important;margin-top:16px;gap:13px;
+}
+.ca-bento-market-row > section:first-child > .grid > * {min-width:0;max-width:100%;}
+.ca-bento-market-row > section:first-child > .grid > *:is(a,article,div) {border-radius:15px;}
+.ca-bento-market-row > section:first-child img {object-fit:cover;}
+/* News: narrow editorial list instead of squeezing three article cards into one row. */
+.ca-bento-market-row .ca-hubb-news-heading {margin-bottom:14px;}
+.ca-bento-market-row .ca-hubb-news-grid {grid-template-columns:minmax(0,1fr)!important;gap:10px;}
+.ca-bento-market-row .ca-hubb-news-card {
+  gap:10px;padding:10px;border-radius:15px;box-shadow:none;
+  transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+.ca-bento-market-row .ca-hubb-news-card:hover {border-color:var(--bento-gold);box-shadow:0 8px 18px rgba(16,34,61,.08);transform:translateY(-2px);}
+.ca-bento-market-row .ca-hubb-news-card img {width:78px;height:74px;object-fit:cover;border-radius:11px;}
+.ca-bento-market-row .ca-hubb-news-card h3 {font-size:12px;line-height:1.42;}
+.ca-bento-market-row .ca-hubb-news-card time {font-size:11px;margin-top:5px;}
+/* Real fuel-price API, all five original rows; no invented prices. */
+.ca-bento-market-row .ca-fuel-box {padding:0;max-width:none;border:0;background:transparent;box-shadow:none;}
+.ca-bento-market-row .ca-fuel-table {margin-top:16px;}
+.ca-bento-market-row .ca-fuel-row {padding:13px 8px;gap:7px;font-size:12px;}
+.ca-bento-market-row .ca-fuel-row strong {font-size:13px;white-space:nowrap;color:var(--bento-navy);}
+.ca-bento-market-row .ca-fuel-head {background:#f3f6fa;border-radius:10px;font-size:11px;}
+@media (min-width:1100px) {
+  .ca-bento-market-row .ca-fuel-row:not(.ca-fuel-head) strong {background:#fff5d9;padding:7px 8px;border-radius:9px;}
+}
+@media (max-width:1150px) {
+  .ca-bento-after-hero .ca-bento-market-row {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .ca-bento-market-row > section:last-child {grid-column:1/-1;}
+  .ca-bento-market-row .ca-fuel-row strong {font-size:15px;}
+}
+@media (max-width:700px) {
+  .ca-bento-after-hero > section.container {margin-top:23px;}
+  .ca-bento-after-hero .ca-v7-panel {padding:16px 12px;border-radius:21px;}
+  .ca-bento-after-hero .ca-v7-first-row {grid-template-columns:1fr 1fr;height:224px;min-height:224px;gap:9px;}
+  .ca-bento-after-hero .ca-v7-right-stack {gap:9px;}
+  .ca-bento-after-hero .ca-v7-tile {padding:11px;}
+  .ca-bento-after-hero .ca-v7-featured img {height:92px;width:95%;}
+  .ca-bento-after-hero .ca-v7-other-services {gap:9px;}
+  .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile {flex-basis:46%;height:128px;min-height:128px;}
+  .ca-bento-after-hero .ca-bento-market-row {grid-template-columns:minmax(0,1fr);margin-top:26px;padding:0 12px;gap:13px;}
+  .ca-bento-market-row > section:last-child {grid-column:auto;}
+  .ca-bento-market-row > section {padding:17px!important;}
+  .ca-bento-market-row > section:first-child > .grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media (max-width:420px) {
+  .ca-bento-market-row > section:first-child > .grid {grid-template-columns:minmax(0,1fr)!important;}
+  .ca-bento-after-hero .ca-v7-first-row {height:218px;min-height:218px;}
+  .ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 {min-height:140px;padding:12px 6px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .ca-bento-after-hero .ca-v7-panel,
+    .ca-bento-after-hero .ca-bento-market-row > section {
+      animation:caBentoReveal .65s both ease-out;
+      animation-timeline:view();animation-range:entry 5% cover 24%;
+    }
+    @keyframes caBentoReveal {from {opacity:.5;transform:translateY(18px);} to {opacity:1;transform:translateY(0);}}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ca-bento-after-hero .ca-v7-tile,
+  .ca-bento-market-row .ca-hubb-news-card,
+  .ca-bento-after-hero > section:has(> .space-between > h5) a.flex.flex-col.gap-4 {transition:none!important;animation:none!important;transform:none!important;}
+}
+
+/* CA HUBB V15 Equal Market Cards & Reveal - below hero only.
+   Additive overrides for V14; no navbar/hero/footer rules. */
+@media (min-width:1151px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+  }
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  min-height: 520px;
+  padding: 20px !important;
+  border-radius: 22px;
+  overflow: visible;
+  transition: box-shadow .3s ease, border-color .3s ease, transform .3s ease;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:hover {
+  border-color: rgba(214,166,51,.52);
+  box-shadow: 0 18px 44px rgba(16,34,61,.105);
+  transform: translateY(-3px);
+}
+/* Keep the real listing photo visible without letting it consume the whole column. */
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid {
+  grid-template-columns: minmax(0,1fr) !important;
+  width:100%;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > * {
+  width:100%;
+  min-width:0;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid img {
+  max-height: 255px;
+  object-fit: contain;
+  background: #f7f8fa;
+}
+/* Tidy news and fuel without changing their original data or links. */
+.ca-elite-home .ca-bento-market-row .ca-hubb-news-grid { width:100%; }
+.ca-elite-home .ca-bento-market-row .ca-hubb-news-card { min-width:0; }
+.ca-elite-home .ca-bento-market-row .ca-fuel-row { min-width:0; }
+.ca-elite-home .ca-bento-market-row .ca-fuel-row strong { white-space:nowrap; }
+/* Tablet: two equal columns, fuel full width; mobile: one column. */
+@media (min-width:701px) and (max-width:1150px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:last-child {grid-column:1 / -1;}
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section { min-height:480px; }
+}
+@media (max-width:700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row { grid-template-columns:minmax(0,1fr); }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+    height:auto;
+    min-height:0;
+    padding:17px !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:last-child {grid-column:auto;}
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid img {max-height:300px;}
+}
+/* Progressive scroll-triggered entrance; older browsers show everything normally. */
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+      animation-name: caBentoV15Reveal;
+      animation-duration: .8s;
+      animation-timing-function: cubic-bezier(.2,.75,.2,1);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:nth-child(2) {
+      animation-range: entry 2% cover 31%;
+    }
+    .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:nth-child(3) {
+      animation-range: entry 4% cover 34%;
+    }
+    @keyframes caBentoV15Reveal {
+      from { opacity:.15; translate:0 24px; filter:blur(3px); }
+      to   { opacity:1; translate:0 0; filter:blur(0); }
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+    animation:none !important; transition:none !important;
+    transform:none !important; opacity:1 !important; filter:none !important;
+  }
+}
+
+/* CA HUBB V16 EXACT EQUAL CARDS - only below-hero marketplace row */
+@media (min-width: 1151px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 590px !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    align-self: stretch !important;
+  }
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+  }
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+
+/* CA HUBB V17 POPULAR CATEGORIES GRID - BELOW HERO ONLY */
+/* Inspired by reference screenshot: no heavy outer card, square icon tiles,
+   labels below, and multiple rows. Keeps original API category images/links. */
+.ca-elite-home .ca-bento-after-hero .ca-popular-categories {
+  margin-top: 29px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 23px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-heading h5 {
+  font-size: clamp(21px, 2vw, 27px);
+  color: #10223d;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 24px;
+  align-items: start;
+  justify-items: center;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item {
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a.flex.flex-col.gap-4 {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 9px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  transform: none;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a.flex.flex-col.gap-4:hover {
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a.flex.flex-col.gap-4 > div.border.rounded-full {
+  width: 90px;
+  height: 90px;
+  max-width: 100%;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: #f0f3f5;
+  transition: background .22s ease, border-color .22s ease, transform .22s ease;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a:hover > div.border.rounded-full,
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a:focus-visible > div.border.rounded-full {
+  background: #fff8e8;
+  border-color: #d6a633;
+  transform: translateY(-3px);
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item img {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: contain;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item p {
+  color: #10223d;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  min-height: 35px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-load-wrap {
+  text-align: center;
+  margin-top: 24px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  color: #10223d;
+  background: #fff;
+  border: 1px solid #d6a633;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-load-more:hover { background: #fff8e8; }
+.ca-elite-home .ca-bento-after-hero .ca-popular-load-more:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 1199px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px 12px; }
+}
+@media (max-width: 900px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 10px; }
+}
+@media (max-width: 600px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a.flex.flex-col.gap-4 > div.border.rounded-full { width: 76px; height: 76px; }
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a > div.border.rounded-full { transition: none; }
+}
+
+
+/* CA HUBB V18 COMMUNITY + SERVICES + CATEGORY CLEANUP */
+.ca-popular-grid-item[data-category-slug*="computer"] img,
+.ca-popular-grid-item[data-category-name*="computer"] img,
+.ca-popular-grid-item[data-category-name*="network"] img,
+.ca-popular-grid-item[data-category-slug*="network"] img,
+.ca-popular-grid-item[data-category-name*="home appliance"] img,
+.ca-popular-grid-item[data-category-name*="appliance"] img,
+.ca-popular-grid-item[data-category-slug*="appliance"] img {
+  mix-blend-mode: multiply;
+  filter: contrast(1.06) saturate(1.02);
+}
+
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile,
+.ca-v7-right-stack .ca-v7-tile,
+.ca-v7-other-services .ca-v7-tile {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile .ca-v7-tile-copy,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile .ca-v7-tile-copy,
+.ca-v7-right-stack .ca-v7-tile .ca-v7-tile-copy,
+.ca-v7-other-services .ca-v7-tile .ca-v7-tile-copy {
+  max-width: none;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile img,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img,
+.ca-v7-right-stack .ca-v7-tile img,
+.ca-v7-other-services .ca-v7-tile img {
+  width: 92px;
+  height: 66px;
+  object-fit: contain;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-featured,
+.ca-v7-featured {
+  position: relative;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-featured img,
+.ca-v7-featured img {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+}
+
+.ca-community {
+  margin-top: 42px;
+  margin-bottom: 34px;
+}
+.ca-community-heading {
+  margin-bottom: 18px;
+}
+.ca-community-heading h2 {
+  font-size: clamp(26px, 2.3vw, 42px);
+  line-height: 1.12;
+  font-weight: 500;
+  color: #222;
+  margin: 0;
+}
+.ca-community-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0,1fr);
+  gap: 28px;
+  align-items: start;
+}
+.ca-community-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ca-community-panel-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #2a2a2a;
+}
+.ca-community-panel-head a {
+  color: #373737;
+  text-decoration: none;
+  font-size: .95rem;
+}
+.ca-community-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ca-community-news-item {
+  display: grid;
+  grid-template-columns: 60px minmax(0,1fr);
+  gap: 14px;
+  align-items: start;
+  text-decoration: none;
+  color: inherit;
+}
+.ca-community-news-item img,
+.ca-community-thumb-placeholder {
+  width: 60px;
+  height: 56px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #eef1f5;
+  display: block;
+}
+.ca-community-news-copy h4 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: #444;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ca-community-news-meta {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #787878;
+}
+.ca-community-blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 24px;
+}
+.ca-community-blog-card {
+  text-decoration: none;
+  color: inherit;
+}
+.ca-community-blog-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+  background: #eef1f5;
+}
+.ca-community-blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 8px 0 6px;
+  color: #6f8a76;
+  font-size: 14px;
+}
+.ca-community-blog-card h4 {
+  margin: 0;
+  font-size: clamp(20px, 1.45vw, 32px);
+  line-height: 1.26;
+  font-weight: 500;
+  color: #333;
+}
+.ca-community-blog-card p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #666;
+}
+.ca-community-readmore {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 15px;
+  color: #5a8d69;
+  font-weight: 600;
+}
+.ca-community-status {
+  padding: 18px 0;
+  font-size: 14px;
+  color: #777;
+}
+.ca-community-blogs-loading {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1100px) {
+  .ca-community-blog-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+@media (max-width: 860px) {
+  .ca-community-layout {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}
+@media (max-width: 640px) {
+  .ca-community-blog-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .ca-community-heading h2 {
+    font-size: 34px;
+  }
+  .ca-community-news-item {
+    grid-template-columns: 72px minmax(0,1fr);
+  }
+  .ca-community-news-item img,
+  .ca-community-thumb-placeholder {
+    width: 72px;
+    height: 64px;
+  }
+  .ca-v7-right-stack .ca-v7-tile,
+  .ca-v7-other-services .ca-v7-tile,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .ca-v7-right-stack .ca-v7-tile img,
+  .ca-v7-other-services .ca-v7-tile img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img {
+    justify-self: end;
+    margin-top: 10px;
+  }
+}
+
+/* CA HUBB V19: FIX COMMUNITY LAYOUT, HORIZONTAL REAL PRODUCT CARDS, FUEL AT END. */
+/* All selectors deliberately constrained to the home page below its hero. */
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1280px;
+  padding: 0 16px;
+  margin: 32px auto 0;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section {
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 22px 24px !important;
+  background: #fff;
+  border: 1px solid #e7ebf1;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(16, 34, 61, .045);
+  opacity: 1;
+  filter: none;
+}
+/* Display the actual listing cards as horizontal media+details, not a tall phone photo. */
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  width: 100% !important;
+  max-width: 100%;
+  margin-top: 16px;
+  gap: 16px;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  display: grid !important;
+  grid-template-columns: minmax(190px, 32%) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  gap: 8px 22px !important;
+  align-items: start;
+  padding: 12px !important;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  color: #13243e;
+  box-shadow: none;
+  background: #fff;
+  transition: border-color .28s ease, box-shadow .28s ease;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a:hover {
+  border-color: #d6a633;
+  box-shadow: 0 12px 26px rgba(16,34,61,.09);
+  transform: none;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .relative {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  height: 245px;
+  background: #f5f7fa;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .relative > img,
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .relative img {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > :not(.relative) {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .space-between {
+  grid-row: 1;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .space-between p:first-child {
+  color: #10223d;
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .mt-1.flex.flex-wrap {
+  grid-row: 4;
+  display: flex;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 8px;
+  border-radius: 10px;
+  background: #f7f8fb;
+  padding: 12px;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .mt-1.flex.flex-wrap::before {
+  content: "Highlights";
+  flex-basis: 100%;
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: #10223d;
+  font-weight: 750;
+}
+.ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .mt-1.flex.flex-wrap > span {
+  background: #fff;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+/* Community is a sibling of the listing card and has the full content width. */
+.ca-elite-home .ca-bento-after-hero > .ca-community {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin: 44px auto 0 !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-layout {
+  display: grid !important;
+  grid-template-columns: minmax(240px, .8fr) minmax(0, 2.5fr) !important;
+  align-items: start;
+  gap: 28px;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel {
+  min-width: 0;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid {
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  gap: 18px;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card {
+  min-width: 0;
+  display: block;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card h4 {
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.4;
+  margin: 8px 0;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-meta {
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+/* Fuel is the final section, aligned to the end rather than squeezed into a three-card row. */
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin: 34px auto 36px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .ca-fuel-section {
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box {
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid #e3e8ef;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(16,34,61,.045);
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  font-size: 13px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-row strong {
+  font-size: 14px;
+  color: #10223d;
+  white-space: nowrap;
+}
+/* Shared existing HomeHeader used on all non-landing pages: only normalize visual spacing. */
+header:has(.ca-app-header-brand) { background: #fff; }
+header:has(.ca-app-header-brand) nav.container { max-width: 1280px; }
+header:has(.ca-app-header-brand) .ca-app-header-brand img { object-fit: contain; }
+@media (max-width: 1000px) {
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .relative {
+    grid-column: 1;
+    grid-row: auto;
+    height: 220px;
+  }
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > :not(.relative) {
+    grid-column: 1;
+  }
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .space-between,
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a > .mt-1.flex.flex-wrap {
+    grid-row: auto;
+  }
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail {
+    justify-content: stretch;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .ca-fuel-section {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-elite-home .ca-bento-market-row > section:first-child > .grid > a {
+    transition: none !important;
+  }
+}
+
+/* === CA HUBB V22 PROFESSIONAL ACCOUNT + CATEGORY ICON UPDATE START === */
+.cah-account-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+}
+.cah-account-kicker{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(11,41,69,.08);
+  color:#0b2945;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.cah-account-subtitle{
+  max-width:720px;
+  margin-top:10px;
+  color:#667085;
+  font-size:15px;
+  line-height:1.75;
+}
+.cah-account-dashboard{
+  border:1px solid #e6edf5;
+  border-radius:28px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);
+  box-shadow:0 18px 48px rgba(15,23,42,.08);
+}
+.cah-account-sidebar{
+  background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%);
+  border-right:1px solid #e7eef7;
+}
+html[dir="rtl"] .cah-account-sidebar{
+  border-right:none;
+  border-left:1px solid #e7eef7;
+}
+.cah-account-sidebar .profileActiveTab{
+  background:#0b2945;
+  color:#fff;
+  border-radius:999px;
+  box-shadow:0 12px 28px rgba(11,41,69,.18);
+}
+.cah-account-sidebar a,
+.cah-account-sidebar button{
+  border-radius:16px;
+  transition:all .25s ease;
+}
+.cah-account-sidebar a:hover,
+.cah-account-sidebar button:hover{
+  background:#f4f8fc;
+}
+.cah-account-content{
+  background:#fff;
+  min-height:100%;
+}
+
+.cah-notifications-page{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.cah-notifications-hero{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:24px 26px;
+  border:1px solid #e8eef5;
+  border-radius:24px;
+  background:linear-gradient(135deg,#0b2945 0%,#123d63 68%,#d6aa45 180%);
+  color:#fff;
+}
+.cah-notifications-kicker{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.16);
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.cah-notifications-hero h2{
+  margin:10px 0 8px;
+  font-size:32px;
+  line-height:1.1;
+  font-weight:800;
+  color:#fff;
+}
+.cah-notifications-hero p{
+  max-width:640px;
+  color:rgba(255,255,255,.84);
+  font-size:15px;
+  line-height:1.75;
+}
+.cah-notifications-counter{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+  font-weight:700;
+  white-space:nowrap;
+}
+.cah-notifications-table-card{
+  border:1px solid #e8eef5;
+  border-radius:24px;
+  overflow:hidden;
+  background:#fff;
+  box-shadow:0 16px 40px rgba(15,23,42,.05);
+}
+.cah-notifications-table-card tbody tr{
+  transition:background .2s ease;
+}
+.cah-notifications-table-card tbody tr:hover{
+  background:#f9fbff;
+}
+.cah-notifications-empty-card{
+  border:1px dashed #d7e2ef;
+  border-radius:24px;
+  background:linear-gradient(180deg,#fbfdff 0%,#ffffff 100%);
+  padding:18px;
+  min-height:420px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.cah-notifications-empty-card > div{
+  width:100%;
+}
+
+.ca-popular-category-card{
+  align-items:center;
+}
+.ca-popular-category-icon-wrap{
+  width:100%;
+  border:1px solid #e5ebf3;
+  border-radius:999px;
+  padding:10px;
+  background:#fff;
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+  transition:transform .2s ease, box-shadow .2s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.ca-popular-category-card:hover .ca-popular-category-icon-wrap{
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px rgba(15,23,42,.10);
+}
+.ca-popular-category-image{
+  width:96px !important;
+  height:96px !important;
+  aspect-ratio:1/1;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+  background:transparent !important;
+}
+
+@media (max-width: 991px){
+  .cah-account-dashboard{
+    border-radius:22px;
+  }
+  .cah-account-content{
+    padding:18px 14px;
+  }
+  .cah-notifications-hero{
+    flex-direction:column;
+    align-items:flex-start;
+    padding:22px 18px;
+  }
+  .cah-notifications-hero h2{
+    font-size:26px;
+  }
+  .cah-notifications-counter{
+    width:100%;
+    justify-content:center;
+  }
+}
+@media (max-width: 640px){
+  .cah-account-subtitle{
+    font-size:14px;
+  }
+  .cah-notifications-empty-card{
+    min-height:340px;
+    padding:12px;
+  }
+  .ca-popular-category-image{
+    width:84px !important;
+    height:84px !important;
+  }
+}
+/* === CA HUBB V22 PROFESSIONAL ACCOUNT + CATEGORY ICON UPDATE END === */
+
+/* CA HUBB V25 SCOPED UI - NO @apply, NO HEADER/HERO GLOBAL MODIFICATIONS */
+/* Non-home pages only: hide the desktop search & Add Location controls,
+   keeping account, post-ad, language, category nav, and all JS functionality. */
+html.ca-hubb-inner-v25 header nav[class~="container"] > [class~="space-between"] > div[class~="flex"][class~="items-center"][class~="border"][class~="leading-none"][class~="rounded"],
+html.ca-hubb-inner-v25 header nav[class~="container"] > [class~="space-between"] > button[class~="hidden"],
+html.ca-hubb-inner-v25 header nav[class~="container"] > div[class~="flex"][class~="items-center"][class~="border"][class~="leading-none"][class~="rounded"][class~="mt-2"] {
+  display: none !important;
+}
+/* Square tiles: undo V22 round icon background without touching other cards. */
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a.ca-popular-category-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item .ca-popular-category-icon-wrap {
+  width: 90px !important;
+  height: 90px !important;
+  max-width: 100% !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  background: #f0f3f5 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item .ca-popular-category-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+}
+/* Visual blend for API-hosted home-appliances icon: not pixel alpha removal. */
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item[data-category-name*="appliance"] .ca-popular-category-image,
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item:has(a[href*="appliance"]) .ca-popular-category-image {
+  mix-blend-mode: multiply !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item p {
+  color: #10223d !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+/* Mobile service image: move up from clipped bottom and avoid covering copy. */
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 9px 9px 58px !important;
+    overflow: hidden !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile-copy,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile-copy {
+    position: relative !important;
+    z-index: 2 !important;
+    max-width: 100% !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img {
+    position: absolute !important;
+    top: auto !important;
+    bottom: 7px !important;
+    right: 7px !important;
+    left: auto !important;
+    width: min(75%, 86px) !important;
+    height: 50px !important;
+    max-height: 50px !important;
+    object-fit: contain !important;
+    object-position: right center !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-featured img {
+    top: auto !important;
+    bottom: 9px !important;
+    right: 9px !important;
+    width: min(76%, 170px) !important;
+    height: 74px !important;
+    max-height: 74px !important;
+    object-fit: contain !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile {
+    min-height: 148px !important;
+  }
+}
+@media (max-width: 600px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item .ca-popular-category-icon-wrap {
+    width: 76px !important;
+    height: 76px !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item p {font-size:12px !important;}
+}
+
+/* CA HUBB V26 NAVBAR COMPACT START */
+/* Scope: the top header's direct navigation content only. The Hero is NOT targeted. */
+/* Hide desktop top-bar Search box (not Hero search). */
+header nav[class~="container"] > [class~="space-between"] > div[class~="flex"][class~="items-center"][class~="border"][class~="leading-none"][class~="rounded"] {
+  display: none !important;
+}
+/* Hide desktop top-bar Add Location button (not Hero location action). */
+header nav[class~="container"] > [class~="space-between"] > button[class~="hidden"][class~="items-center"][class~="gap-1"] {
+  display: none !important;
+}
+/* Hide responsive search row directly below top header navigation. */
+header nav[class~="container"] > div[class~="flex"][class~="items-center"][class~="border"][class~="leading-none"][class~="rounded"][class~="mt-2"] {
+  display: none !important;
+}
+/* Compact the primary header without changing category navigation or Hero spacing. */
+header[class~="py-5"][class~="border-b"] {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+header[class~="py-5"][class~="border-b"] nav[class~="container"] > [class~="space-between"] {
+  min-height: 0 !important;
+}
+/* CA HUBB V26 NAVBAR COMPACT END */
+
+/* CA HUBB V27 SCOPED FIXES START - NO TAILWIND @apply */
+/* Restore compact multi-card listing layout (V19 had forced a giant single row). */
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] {
+  display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:18px !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a {
+  display:flex !important;flex-direction:column !important;gap:9px !important;min-width:0 !important;
+  padding:12px !important;max-width:100% !important;align-items:stretch !important;
+  border:1px solid #e5eaf0 !important;border-radius:14px !important;background:#fff !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > [class~="relative"] {
+  display:block !important;flex:none !important;width:100% !important;height:auto !important;
+  aspect-ratio:4/3 !important;grid-column:auto !important;grid-row:auto !important;overflow:hidden !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > [class~="relative"] img {
+  width:100% !important;height:100% !important;max-height:none !important;object-fit:cover !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > :not([class~="relative"]) {
+  grid-column:auto !important;grid-row:auto !important;width:auto !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a [class~="flex-wrap"]::before {content:none !important;display:none !important;}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a [class~="flex-wrap"] {
+  background:transparent !important;padding:0 !important;gap:5px !important;
+}
+/* Separate full-width stacked community panels, Blogs first and News second. */
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-layout {
+  display:flex !important;flex-direction:column !important;gap:22px !important;width:100% !important;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel {
+  width:100% !important;max-width:none !important;min-width:0 !important;padding:22px !important;
+  background:#fff !important;border:1px solid #e4eaf1 !important;border-radius:18px !important;
+  box-shadow:0 8px 26px rgba(13,31,49,.045) !important;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel {order:1 !important;}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel {order:2 !important;}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-list {
+  display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:16px !important;
+}
+/* Floating support dock: isolated from existing header, hero and forms. */
+.cah-v27-dock{position:fixed;bottom:24px;right:20px;z-index:80;font-family:inherit;color:#0c2742}
+.cah-v27-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.cah-v27-actions>a,.cah-v27-actions>button{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:0;box-shadow:0 8px 22px #001c3460;cursor:pointer}
+.cah-v27-whatsapp{background:#18ab61}.cah-v27-unconfigured{background:#586b76}.cah-v27-chat-toggle{background:#092840}
+.cah-v27-chat{width:min(365px,calc(100vw - 30px));height:min(520px,calc(100dvh - 145px));margin-bottom:12px;background:#fff;border:1px solid #dfe6ed;border-radius:18px;box-shadow:0 18px 60px #00152940;display:flex;flex-direction:column;overflow:hidden}
+.cah-v27-chat-head{background:#0c2c45;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:750}
+.cah-v27-chat-head span{display:flex;align-items:center;gap:8px}.cah-v27-chat-head button{background:transparent;border:0;color:#fff;cursor:pointer}
+.cah-v27-chat-note{font-size:11px;color:#536475;background:#f5f8fb;margin:0;padding:9px 14px}
+.cah-v27-chat-messages{padding:14px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.cah-v27-msg{max-width:93%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.55}
+.cah-v27-msg p{margin:0}.cah-v27-msg.bot{align-self:flex-start;background:#f0f4f8}.cah-v27-msg.user{align-self:flex-end;background:#dfefff}
+.cah-v27-msg a{color:#14578e;font-weight:700;display:inline-flex;gap:5px;align-items:center;margin-top:6px}
+.cah-v27-quick{padding:9px 12px;display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid #edf0f5}
+.cah-v27-quick button{font-size:11px;background:#f4f7fa;border:1px solid #dbe5ef;border-radius:16px;padding:5px 8px;cursor:pointer}
+.cah-v27-form{display:flex;gap:7px;padding:10px;border-top:1px solid #eef1f5}.cah-v27-form input{flex:1;min-width:0;border:1px solid #d7e1ea;border-radius:9px;padding:9px;font-size:13px}
+.cah-v27-form button{width:38px;border:0;border-radius:9px;background:#0b304b;color:#fff;display:flex;align-items:center;justify-content:center}.cah-v27-form button:disabled{opacity:.45}
+@media(max-width:1100px){.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
+@media(max-width:760px){.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-list{grid-template-columns:1fr !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel{padding:15px !important}.cah-v27-dock{bottom:75px;right:12px}}
+/* CA HUBB V27 SCOPED FIXES END */
+
+/* CA HUBB V28 BEGIN. No @apply or Tailwind utility selectors. */
+/* Restore original clean All Listings section, without a giant outer card. */
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row { padding:0 16px !important; margin:36px auto 0 !important; }
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child {
+  padding:0 !important; margin:0 !important; background:transparent !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] {
+  display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:16px !important; margin-top:20px !important; align-items:stretch !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a {
+  display:flex !important; flex-direction:column !important; padding:8px !important;
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+  gap:9px !important; border:1px solid #d9e0e7 !important; border-radius:17px !important;
+  background:#fff !important; box-shadow:none !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > [class~="relative"] {
+  width:100% !important; height:auto !important; aspect-ratio:1 / 1 !important;
+  flex:none !important; overflow:hidden !important; border-radius:10px !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > [class~="relative"] img {
+  width:100% !important; height:100% !important; object-fit:cover !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a > [class~="space-between"] p:first-child {
+  font-size:17px !important; font-weight:750 !important; word-break:normal !important;
+  overflow-wrap:normal !important; white-space:nowrap !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a [class~="flex-wrap"] {
+  display:flex !important; flex-wrap:wrap !important; background:transparent !important;
+  padding:0 !important; gap:5px !important; margin-top:0 !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a [class~="flex-wrap"]::before { display:none !important; content:none !important; }
+.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"] > a [class~="flex-wrap"] > :nth-child(n+4) { display:none !important; }
+/* Only the Home Appliances iron is processed by the isolated image component. */
+.cah-v28-iron { object-fit:contain !important; background:transparent !important; }
+/* CA HUBB official app showcase above footer. */
+.cah-v28-app-promo { background:#fff; color:#102b44; padding:48px 18px 32px; }
+.cah-v28-app-container { width:100%; max-width:1260px; margin:auto; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(160px,.55fr) minmax(220px,.8fr); align-items:center; gap:40px; }
+.cah-v28-app-eyebrow { font-size:12px; font-weight:800; color:#d19b36; letter-spacing:.12em; margin-bottom:12px; }
+.cah-v28-app-copy h2 {font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.14;margin:0 0 14px;}
+.cah-v28-app-copy>p:not(.cah-v28-app-eyebrow){font-size:15px;line-height:1.7;max-width:480px;color:#526578;}
+.cah-v28-app-badges{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px;min-height:47px;}
+.cah-v28-app-badges a{display:inline-flex;height:47px;max-width:148px;align-items:center;}
+.cah-v28-app-badges img{object-fit:contain;max-width:100%;max-height:47px;width:auto;height:auto;}
+.cah-v28-app-pending{font-size:12px;color:#667588;max-width:340px;}
+.cah-v28-app-middle{text-align:center;}
+.cah-v28-app-mark{font-size:33px;font-weight:900;letter-spacing:-.05em;color:#082943;}
+.cah-v28-app-mark span{font-size:18px;letter-spacing:.02em;color:#d0a43b;display:block;margin-top:-8px;}
+.cah-v28-app-middle p{font-size:15px;font-weight:750;line-height:1.4;margin:18px 0 7px;}
+.cah-v28-app-middle small{font-size:11px;color:#738294;}
+.cah-v28-app-phones{height:235px;position:relative;overflow:visible;}
+.cah-v28-phone{position:absolute;width:124px;height:218px;border:5px solid #263343;border-radius:21px;background:#f8fbfe;box-shadow:0 15px 25px #0e274a27;overflow:hidden;padding:24px 8px 8px;}
+.cah-v28-phone-front{top:4px;left:40%;transform:rotate(8deg);}
+.cah-v28-phone-back{top:12px;left:10%;transform:rotate(-9deg);}
+.cah-v28-phone-top{position:absolute;left:34px;top:4px;width:48px;height:9px;border-radius:0 0 8px 8px;background:#263343;}
+.cah-v28-phone-brand{font-size:9px;font-weight:900;color:#072a46;margin-bottom:8px;}
+.cah-v28-phone-heading{font-size:9px;font-weight:750;line-height:1.2;margin-bottom:9px;}
+.cah-v28-phone-search{height:15px;border:1px solid #d7e1ec;border-radius:7px;background:#fff;margin-bottom:10px;}
+.cah-v28-phone-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.cah-v28-phone-pills i{width:34px;height:15px;background:#e3ebf1;border-radius:5px;}
+.cah-v28-phone-photo{height:66px;border-radius:9px;background:linear-gradient(145deg,#e3ecf4,#a8bacc);margin-bottom:7px;}
+.cah-v28-phone-photo.short{height:38px;background:linear-gradient(145deg,#f9e3bc,#d9ac6a);}
+/* Avoid oversized empty margin from previous orange footer download banner. */
+footer:has(.cah-v28-app-promo){margin-top:44px !important;}
+@media(max-width:1050px){.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}.cah-v28-app-container{grid-template-columns:1.25fr .7fr;gap:18px}.cah-v28-app-middle{display:none}}
+@media(max-width:730px){.ca-elite-home .ca-bento-after-hero .ca-bento-market-row > section:first-child > [class~="grid"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.cah-v28-app-container{grid-template-columns:1fr;text-align:left}.cah-v28-app-phones{height:176px;max-width:310px;margin:auto}.cah-v28-phone{transform:scale(.75) !important;transform-origin:top left}.cah-v28-phone-front{left:50%}.cah-v28-phone-back{left:21%}}
+/* CA HUBB V28 END */
+
+/* CA HUBB V29 FLOATING SUPPORT COLOR START */
+/* Both icons match the existing CA HUBB chatbot navy. No global button rules. */
+.cah-v27-dock .cah-v27-actions > .cah-v27-whatsapp,
+.cah-v27-dock .cah-v27-actions > .cah-v27-whatsapp.cah-v27-unconfigured,
+.cah-v27-dock .cah-v27-actions > .cah-v27-chat-toggle {
+  background-color:#092840 !important;
+  color:#fff !important;
+}
+/* The iron remains the same item; only its processed background can be transparent. */
+.cah-v28-iron { background: transparent !important; object-fit: contain !important; }
+/* CA HUBB V29 FLOATING SUPPORT COLOR END */
+
+/* CA HUBB V30 SCOPED TOOLS AND COMMUNITY: NO @apply OR UTILITY-CLASS SELECTORS */
+[data-cah-v30-news-back="hidden"]{display:none !important;}
+/* Keep the existing FuelPrices component and put five functional utilities beside it. */
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail{
+  width:100% !important;max-width:1280px !important;display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:14px !important;
+  align-items:stretch !important;justify-content:initial !important;padding:0 16px !important;
+  margin:32px auto 38px !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .ca-fuel-section{
+  width:100% !important;max-width:none !important;min-width:0 !important;
+  height:100% !important;margin:0 !important;padding:0 !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box{
+  height:100% !important;padding:17px !important;border-radius:16px !important;
+  box-shadow:0 8px 25px rgba(16,34,61,.04) !important;
+}
+.cah-v30-tool{box-sizing:border-box;min-width:0;background:#fff;border:1px solid #e1e7ee;
+  border-radius:16px;padding:17px;display:flex;flex-direction:column;gap:11px;
+  box-shadow:0 8px 25px rgba(16,34,61,.04);color:#112c43;}
+.cah-v30-tool h3{font-size:15px;line-height:1.4;font-weight:750;margin:0;display:flex;align-items:center;gap:9px;color:#092b48;}
+.cah-v30-tool h3 svg{color:#c2943d;flex:none}
+.cah-v30-title-row{display:flex;align-items:center;justify-content:space-between}
+.cah-v30-title-row>button{border:1px solid #dce4ec;background:#f5f7fa;padding:5px;border-radius:9px;cursor:pointer}
+.cah-v30-tool input,.cah-v30-tool select{font:inherit;width:100%;box-sizing:border-box;min-width:0;border:1px solid #d6e0ea;
+  color:#14334c;border-radius:9px;padding:9px 10px;font-size:13px;background:#fff;outline-offset:2px}
+.cah-v30-form{display:flex;flex-direction:column;gap:8px}
+.cah-v30-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cah-v30-form>button,.cah-v30-external>a{display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#0a2942;border:0;border-radius:9px;min-height:37px;padding:9px 12px;color:#fff;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer}
+.cah-v30-unit-row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:5px}
+.cah-v30-unit-row select{font-size:11px;padding:9px 4px}
+.cah-v30-swap{border:0;background:#eef3f8;color:#153851;border-radius:8px;padding:8px 4px;cursor:pointer}
+.cah-v30-output{padding:11px;border-radius:10px;background:#f1f5f9;color:#092840;display:flex;flex-direction:column;gap:5px}
+.cah-v30-output strong{font-size:15px}.cah-v30-output small{font-size:11px}
+.cah-v30-rates{display:flex;flex-direction:column}.cah-v30-rates>div{display:flex;justify-content:space-between;gap:9px;border-bottom:1px solid #edf1f5;padding:8px 0;font-size:12px}
+.cah-v30-rates strong{font-variant-numeric:tabular-nums}.cah-v30-alert{font-size:12px;color:#a43c35;margin:0}.cah-v30-muted{font-size:12px;color:#657689}
+.cah-v30-footnote{font-size:10px;line-height:1.5;color:#718296;margin-top:auto}
+.cah-v30-external>p{font-size:13px;line-height:1.6;color:#5e7081;margin:4px 0 14px}.cah-v30-external>a{margin-top:auto}
+/* Professional Blogs and News, preserving existing API data, links and their order. */
+.ca-elite-home .ca-bento-after-hero > .ca-community {margin-top:45px !important;}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-heading h2 {font-size:clamp(24px,3vw,34px) !important;font-weight:800 !important;color:#0c2c47 !important;letter-spacing:-.025em}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-layout{display:flex !important;flex-direction:column !important;gap:24px !important}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel{
+  width:100% !important;min-width:0 !important;max-width:none !important;padding:24px !important;
+  background:linear-gradient(160deg,#fff,#f9fbfd) !important;border:1px solid #dce6ef !important;
+  border-radius:20px !important;box-shadow:0 12px 34px rgba(13,43,67,.065) !important;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel{order:1 !important}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel{order:2 !important}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px;padding-bottom:13px;border-bottom:1px solid #e9eef4}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-panel-head h3{font-size:23px !important;font-weight:800 !important;color:#0e304d !important;margin:0}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-panel-head a{border:1px solid #d9e3eb;border-radius:20px;padding:7px 13px !important;color:#163e59 !important;font-size:12px;font-weight:750;background:#fff;text-decoration:none}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-list{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:18px !important}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item{box-sizing:border-box;min-width:0;background:#fff;border:1px solid #e4eaf0;border-radius:15px;padding:12px !important;box-shadow:0 4px 16px rgba(11,43,71,.035);transition:box-shadow .2s ease,transform .2s ease;text-decoration:none}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card:hover,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item:hover{transform:translateY(-2px);box-shadow:0 10px 23px rgba(11,43,71,.11)}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-image{width:100% !important;height:180px !important;object-fit:cover !important;border-radius:10px !important;margin-bottom:9px}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item{display:flex !important;align-items:flex-start !important;gap:12px !important}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item>img{width:98px !important;height:86px !important;object-fit:cover !important;border-radius:10px !important;flex:none}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-copy h4{font-size:14px !important;line-height:1.48 !important;color:#17344e !important;font-weight:750 !important;margin:0 0 9px !important}
+@media(max-width:950px){.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid,.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-list{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media(max-width:620px){.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail{grid-template-columns:1fr !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel{padding:15px !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-grid,.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-list{grid-template-columns:1fr !important}.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item>img{width:86px !important;height:75px !important}}
+/* CA HUBB V30 END */
+
+/* CA HUBB V31 START: scoped alignment and motion enhancements; no Tailwind @apply */
+/* Match verification CTA vertical position without changing links or behavior. */
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-external {
+  display:grid !important;
+  grid-template-rows:minmax(28px,auto) minmax(75px,1fr) 38px minmax(42px,auto);
+  align-content:stretch;
+  row-gap:11px;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-external > h3 {align-self:start;}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-external > p {align-self:start;margin:4px 0 0 !important;}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-external > a {
+  margin:0 !important; height:38px; min-height:38px; align-self:start;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-external > .cah-v30-footnote {align-self:end;margin:0;}
+/* Hover: utility cards and the fuel panel. */
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool,
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box {
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease !important;
+  will-change:auto;
+}
+@media (hover:hover) and (pointer:fine) {
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool:hover,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box:hover {
+    transform:translateY(-5px) !important;
+    box-shadow:0 19px 40px rgba(8,39,63,.13) !important;
+    border-color:#bad0df !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .cah-v30-external > a:hover,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .cah-v30-form > button:hover {
+    filter:brightness(1.15);
+  }
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel:hover {
+    transform:translateY(-3px) !important;
+    box-shadow:0 22px 47px rgba(10,45,75,.12) !important;
+    border-color:#bad0df !important;
+  }
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item:hover {
+    transform:translateY(-6px) !important;
+    box-shadow:0 16px 34px rgba(10,45,75,.14) !important;
+    border-color:#c5d8e6 !important;
+  }
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel {
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease !important;
+}
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+.ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item {
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease !important;
+}
+/* Progressive-enhancement: reveal as cards enter viewport (modern Chromium).
+   Unsupported browsers simply display the content normally. */
+@keyframes cahV31Reveal {from{opacity:.55;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool,
+    .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .ca-fuel-section,
+    .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+    .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item {
+      animation-name:cahV31Reveal;
+      animation-duration:1s;
+      animation-fill-mode:both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 85%;
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel {
+    animation:none !important;transition:none !important;
+  }
+}
+/* CA HUBB V31 END */
+
+/* Explicitly label existing Fuel Prices as source-verification required; do not claim static values are real-time. */
+.ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .ca-fuel-section .ca-fuel-box {position:relative;}
+
+/* CA HUBB V32 START - spotlight on 6 tools and Blogs/News ONLY. No @apply. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden;
+    --cah-v32-x: 50%;
+    --cah-v32-y: 50%;
+    transition: transform .3s cubic-bezier(.22,.8,.2,1), border-color .3s ease, box-shadow .3s ease !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool::before,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--cah-v32-x) var(--cah-v32-y), rgba(65,169,219,.17), rgba(104,187,227,.055) 45%, transparent 75%);
+    transition: opacity .26s ease;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool:hover,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card:hover,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item:hover {
+    transform: translateY(-5px) !important;
+    border-color: #8dbed6 !important;
+    box-shadow: 0 0 0 1px rgba(53,147,198,.22), 0 16px 35px rgba(8,48,80,.14), 0 0 24px rgba(56,158,213,.10) !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool:hover::before,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box:hover::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel:hover::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel:hover::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card:hover::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item:hover::before {
+    opacity: 1;
+  }
+  /* Keep text, links, inputs and content above the decorative light. */
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool > *,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box > *,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel > *,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel > *,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card > *,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+/* Iron: preserve the ORIGINAL remotely served iron, visually blend light photo
+   background into tile. This is NOT a transparent source-image replacement. */
+.ca-elite-home .ca-bento-after-hero .cah-v28-iron,
+.ca-elite-home .ca-bento-after-hero .cah-v29-iron {
+  mix-blend-mode: multiply !important;
+  background: transparent !important;
+}
+/* CA HUBB V32 END */
+
+/* CA HUBB V33: inner header alignment, centered category bar, Hero search focus, lower service tiles. No @apply. */
+html.ca-hubb-inner-v25 header.ca-v11-home-header {
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+}
+/* Nav category component receives one explicit class, so no Tailwind utility selectors are used. */
+.ca-v33-centered-categories { margin-left:auto !important; margin-right:auto !important; }
+.ca-v33-centered-categories > div { justify-content:center !important; }
+/* The orange outline was an input focus indicator, not a separate textbox.
+   Retain a soft accessible keyboard-only outline for the whole search bar. */
+.ca-elite-hero-search input#ca-elite-search-query:focus,
+.ca-elite-hero-search input#ca-elite-search-query:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.ca-elite-hero-search:focus-within { box-shadow: 0 0 0 2px rgba(255,255,255,.24) !important; }
+/* Microphone stays alongside the existing search button. Search box and submit behavior unchanged. */
+.ca-elite-hero-search .ca-v33-mic {
+  flex: 0 0 37px !important;
+  width: 37px !important;
+  min-width: 37px !important;
+  height: 37px !important;
+  padding: 0 !important;
+  margin: 0 4px 0 1px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(11,45,74,.18) !important;
+  border-radius: 10px !important;
+  background: #eef5fb !important;
+  color: #092840 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+.ca-elite-hero-search .ca-v33-mic:hover { background: #dcecf7 !important; }
+.ca-elite-hero-search .ca-v33-mic:focus-visible { outline: 2px solid #e3ab3b !important; outline-offset: 2px; }
+.ca-elite-hero-search .ca-v33-mic[data-listening="true"] { color: #b91c1c !important; background: #fff0f0 !important; }
+.ca-elite-hero-search .ca-v33-mic svg { width:19px; height:19px; }
+.ca-elite-hero-search .ca-v33-mic[disabled] { opacity:.7; }
+/* Four lower Explore CA HUBB Services tiles only. Preserve card order/links and top three cards. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services {
+  gap: 16px !important;
+  padding: 2px !important;
+  align-items: stretch !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+  flex: 1 0 calc((100% - 48px)/4) !important;
+  box-sizing: border-box !important;
+  min-width:0 !important;
+  min-height: 130px !important;
+  border: 1px solid #dce5f0 !important;
+  border-radius: 17px !important;
+  padding: 16px !important;
+  outline: none;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover { border-color:#b5cadc !important; }
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible { outline:2px solid #e3ab3b !important; outline-offset:2px; }
+@media (max-width: 991px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile { flex-basis:calc((100% - 16px)/2) !important; }
+}
+@media (max-width: 420px) {
+  .ca-elite-hero-search .ca-v33-mic { width:32px !important; min-width:32px !important; flex-basis:32px !important; }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services {gap:10px !important;}
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {flex-basis:calc((100% - 10px)/2) !important; padding:12px !important;}
+}
+/* END CA HUBB V33 */
+
+/* CA HUBB V34 START - limited to lower services and existing footer app promo. No @apply. */
+/* Preserve top three services completely. Add a small gap around ONLY the four lower cards. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services {
+  margin-top: 12px !important;
+  column-gap: 15px !important;
+  row-gap: 15px !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+  transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+}
+/* Keep existing amber selection/highlight visible instead of resetting it on interaction. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile[aria-current="page"] {
+  border-color: #e9a829 !important;
+}
+/* Replace fake phone artwork with real screenshots from CA HUBB's verified Google Play listing. */
+.cah-v34-app-promo { padding: 34px 18px 34px !important; background:#fff; }
+.cah-v34-app-container { grid-template-columns:minmax(0,1.15fr) minmax(350px,.85fr) !important; gap:30px !important; align-items:center; }
+.cah-v34-app-badges { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:18px; }
+.cah-v34-app-badges > a,
+.cah-v34-app-badges > span { display:inline-flex; align-items:center; justify-content:center; height:45px; border-radius:5px; overflow:hidden; }
+.cah-v34-app-badges a:hover { transform:translateY(-2px); }
+.cah-v34-app-badges img { max-height:45px; height:45px; width:auto; max-width:145px; object-fit:contain; }
+.cah-v34-store-unavailable { opacity:.42; cursor:not-allowed; filter:grayscale(1); }
+.cah-v34-appgallery { box-sizing:border-box; padding:4px 9px; gap:7px; min-width:130px; background:#111; color:#fff; text-decoration:none; }
+.cah-v34-gallery-symbol { font-size:22px; color:#f63d47; line-height:1; }
+.cah-v34-appgallery small,.cah-v34-appgallery strong {display:block;font-size:9px;line-height:1.2;color:#fff;}
+.cah-v34-appgallery strong {font-size:16px;letter-spacing:-.025em;}
+.cah-v34-app-note {font-size:11px;color:#718092;display:block;margin-top:10px;}
+.cah-v34-app-side { display:flex;justify-content:flex-end;align-items:center;gap:14px;min-width:0; }
+.cah-v34-play-link {flex:0 0 auto;color:#123754;text-decoration:none;font-size:11px;line-height:1.3;}
+.cah-v34-play-link span,.cah-v34-play-link strong {display:block;}
+.cah-v34-play-link strong {font-size:14px;}
+.cah-v34-real-phones {position:relative;flex:0 0 250px;height:242px;}
+.cah-v34-phone {position:absolute;width:116px;height:232px;overflow:hidden;background:white;border:5px solid #233749;border-radius:19px;box-shadow:0 16px 25px rgba(21,45,63,.15);}
+.cah-v34-phone img {width:100%;height:100%;display:block;object-fit:fill;}
+.cah-v34-phone-notch {position:absolute;z-index:2;top:3px;left:50%;transform:translateX(-50%);width:38px;height:6px;background:#233749;border-radius:0 0 6px 6px;}
+.cah-v34-behind {top:8px;left:9px;transform:rotate(-9deg);}
+.cah-v34-front {top:0;right:9px;transform:rotate(7deg);}
+@media(max-width:860px){.cah-v34-app-container{grid-template-columns:1fr !important;}.cah-v34-app-side{justify-content:center;}.cah-v34-real-phones{flex-basis:250px;}}
+@media(max-width:480px){.cah-v34-app-promo{padding:28px 16px !important;}.cah-v34-app-side{gap:8px}.cah-v34-play-link{display:none}.ca-elite-home .ca-bento-after-hero .ca-v7-other-services{row-gap:12px !important;column-gap:12px !important;}}
+/* CA HUBB V34 END */
+
+
+/* CA HUBB V35: only app QR section and footer columns */
+.cah-v35-scan-area { display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap; }
+.cah-v35-qr-link { display:block;width:144px;height:144px;background:#fff;padding:5px;border:1px solid #d9e5ed;border-radius:12px;box-shadow:0 8px 25px rgba(8,43,67,.1); }
+.cah-v35-qr-link img { width:100%;height:100%;object-fit:contain; }
+.cah-v35-scan-copy { display:flex;flex-direction:column;gap:5px;color:#123650; }
+.cah-v35-scan-copy span { font-size:13px;color:#587184; }
+.cah-v35-scan-copy a { font-size:13px;color:#0b638b;text-decoration:underline; }
+.cah-v35-footer-socials {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.cah-v35-footer-socials a {display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;transition:background .2s ease}
+.cah-v35-footer-socials a:hover {background:rgba(255,255,255,.22)}
+.cah-v35-explore h3 {margin-bottom:24px}
+.cah-v35-explore nav a {display:block; margin-bottom:14px;color:rgba(255,255,255,.7);text-decoration:none;font-size:14px}
+.cah-v35-explore nav a:hover {color:#fff}
+@media (max-width: 767px) {.cah-v35-scan-area {flex-direction:row;justify-content:flex-start}.cah-v35-explore {padding-top:22px;border-top:1px dashed rgba(255,255,255,.25)}}
+
+/* CA HUBB V36 - scoped app promo layout only */
+.cah-v36-play-badge {display:inline-flex;align-items:center;margin-top:20px;text-decoration:none;}
+.cah-v36-play-badge img {display:block;width:142px;height:auto;max-height:54px;object-fit:contain;}
+.cah-v36-app-right {display:flex;justify-content:flex-end;align-items:center;gap:30px;min-width:0;flex-wrap:wrap;}
+.cah-v36-qr-wrap {display:flex;flex-direction:column;gap:9px;align-items:center;flex-shrink:0;color:#123650;font-size:13px;}
+.cah-v36-qr-wrap .cah-v35-qr-link {width:144px;height:144px;}
+.cah-v36-app-right .cah-v34-real-phones {flex-shrink:0;}
+.cah-v36-footer-socials {display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;}
+.cah-v36-footer-socials .footerSocialLinks {display:inline-flex;align-items:center;justify-content:center;}
+@media(max-width:1000px){.cah-v36-app-right {justify-content:center;gap:18px;}}
+@media(max-width:520px){.cah-v36-app-right {gap:12px;}.cah-v36-qr-wrap .cah-v35-qr-link{width:112px;height:112px;}}
+
+/* CA HUBB V37 - ONLY app promo layout and social links, no @apply */
+.cah-v37-app-promo .cah-v37-grid {display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(220px,.8fr) minmax(215px,.85fr)!important;align-items:center;column-gap:24px;row-gap:20px;}
+.cah-v37-copy {min-width:0;}
+.cah-v37-google-badge {display:inline-flex;margin-top:14px;align-items:center;text-decoration:none;}
+.cah-v37-google-badge img {width:142px;height:auto;max-height:52px;object-fit:contain;}
+.cah-v37-qr-block {display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;}
+.cah-v37-qr-link {display:block;flex:none;width:126px;height:126px;}
+.cah-v37-qr-link img {display:block;width:100%;height:100%;object-fit:contain;}
+.cah-v37-qr-explain {display:flex;flex-direction:column;gap:0;align-items:flex-start;color:#15364c;font-size:13px;line-height:1.4;white-space:nowrap;}
+.cah-v37-qr-explain svg {margin-bottom:-5px;max-width:100%;}
+.cah-v37-phones {justify-self:end;min-width:0;}
+.cah-v37-socials {display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;align-items:center;}
+.cah-v37-socials a {width:39px;height:39px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.13);transition:background .2s,transform .2s;}
+.cah-v37-socials a:hover {background:#e4aa43;transform:translateY(-2px);}
+@media(max-width:1000px) {.cah-v37-app-promo .cah-v37-grid {grid-template-columns:1fr 1fr!important;}.cah-v37-copy {grid-column:1/-1;}.cah-v37-phones{justify-self:center;}}
+@media(max-width:640px) {.cah-v37-app-promo .cah-v37-grid {grid-template-columns:1fr!important;}.cah-v37-copy {grid-column:auto;}.cah-v37-qr-block {justify-content:flex-start;}.cah-v37-phones {justify-self:center;}.cah-v37-qr-link {width:112px;height:112px;}}
+
+/* CA HUBB V38 - promo alignment + TikTok social, no @apply */
+.cah-v38-app-promo .cah-v38-grid{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(520px,.95fr)!important;align-items:center;column-gap:18px;row-gap:18px;}
+.cah-v38-copy{min-width:0;}
+.cah-v38-google-badge{display:inline-flex;align-items:center;text-decoration:none;margin-top:14px;}
+.cah-v38-google-badge img{width:142px;height:auto;max-height:52px;object-fit:contain;}
+.cah-v38-visual{display:flex;align-items:center;justify-content:flex-end;gap:18px;min-width:0;}
+.cah-v38-qr-block{display:flex;align-items:center;gap:12px;flex:none;}
+.cah-v38-qr-link{display:block;flex:none;width:132px;height:132px;}
+.cah-v38-qr-link img{display:block;width:100%;height:100%;object-fit:contain;}
+.cah-v38-qr-explain{display:flex;flex-direction:column;align-items:flex-start;gap:0;color:#15364c;font-size:13px;line-height:1.4;white-space:nowrap;}
+.cah-v38-qr-explain svg{margin-bottom:-6px;}
+.cah-v38-phones{display:flex;align-items:flex-end;justify-content:flex-start;gap:10px;min-width:240px;}
+.cah-v38-phones .cah-v34-phone{transform:none!important;}
+.cah-v38-phones .cah-v34-behind{margin-right:-20px;}
+.cah-v38-socials{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;align-items:center;}
+.cah-v38-socials a{width:39px;height:39px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.13);transition:background .2s,transform .2s;}
+.cah-v38-socials a:hover{background:#e4aa43;transform:translateY(-2px);}
+.cah-v38-socials svg{display:block;}
+@media(max-width:1100px){.cah-v38-app-promo .cah-v38-grid{grid-template-columns:1fr!important;}.cah-v38-visual{justify-content:flex-start;}}
+@media(max-width:640px){.cah-v38-visual{flex-direction:column;align-items:flex-start;gap:16px;}.cah-v38-qr-block{justify-content:flex-start;}.cah-v38-phones{min-width:0;gap:8px;}.cah-v38-qr-link{width:116px;height:116px;}}
+
+/* CA HUBB V39 - QR phone positioning fix; CSS only, no @apply */
+/* V38 used absolutely positioned phone artwork without a positioned parent.
+   Keep both phones anchored inside the promotional section next to the QR. */
+.cah-v38-app-promo .cah-v38-phones {
+  position: relative !important;
+  display: block !important;
+  width: 250px !important;
+  min-width: 250px !important;
+  height: 242px !important;
+  flex: 0 0 250px !important;
+  isolation: isolate;
+  justify-self: auto;
+}
+.cah-v38-app-promo .cah-v38-phones > .cah-v34-phone {
+  position: absolute !important;
+  width: 116px;
+  height: 232px;
+  margin: 0 !important;
+}
+.cah-v38-app-promo .cah-v38-phones > .cah-v34-behind {
+  top: 8px !important;
+  left: 9px !important;
+  right: auto !important;
+  transform: rotate(-9deg) !important;
+  z-index: 1;
+}
+.cah-v38-app-promo .cah-v38-phones > .cah-v34-front {
+  top: 0 !important;
+  left: auto !important;
+  right: 9px !important;
+  transform: rotate(7deg) !important;
+  z-index: 2;
+}
+@media (max-width: 640px) {
+  .cah-v38-app-promo .cah-v38-phones {
+    align-self: center;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* CA HUBB V40 - footer links alignment, matching hover, QR arrow pointing toward QR. NO @apply. */
+/* Match Quick Links and Explore CA HUBB in vertical alignment and column inset. */
+footer div:has(> nav[class~="space-y-4"]) {
+  padding-inline-start: 32px !important;
+}
+footer .cah-v35-explore {
+  padding-inline-start: 32px !important;
+  padding-top: 0 !important;
+  align-self: start;
+}
+footer .cah-v35-explore > h3 {
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 28px !important;
+}
+footer .cah-v35-explore nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+footer .cah-v35-explore nav a {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  width: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  font-weight: 400 !important;
+  opacity: .65;
+  color: #fff !important;
+  text-decoration: none;
+  transition: opacity .3s ease, color .3s ease, transform .3s ease !important;
+}
+footer .cah-v35-explore nav a::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary-color, #e8aa42);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity .3s ease;
+}
+footer .cah-v35-explore nav a:hover,
+footer .cah-v35-explore nav a:focus-visible {
+  opacity: 1;
+  color: var(--primary-color, #e8aa42) !important;
+  transform: translateX(16px);
+}
+footer .cah-v35-explore nav a:hover::before,
+footer .cah-v35-explore nav a:focus-visible::before {
+  opacity: 1;
+}
+/* The arrow artwork originally pointed right, toward the label. Flip horizontally so its tip points at the QR. */
+.cah-v37-qr-explain svg,
+.cah-v38-qr-explain svg {
+  transform: scaleX(-1) !important;
+  transform-origin: center !important;
+}
+/* New TikTok uses the same existing social icon style as Instagram and Facebook. */
+.cah-v37-socials a[aria-label="CA HUBB TikTok"],
+.cah-v38-socials a[aria-label="CA HUBB TikTok"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 1023px) {
+  footer div:has(> nav[class~="space-y-4"]),
+  footer .cah-v35-explore {
+    padding-inline-start: 0 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .cah-v35-explore nav a {transition: none !important;}
+}
+
+
+/* CA HUBB V41 FOOTER SPACING ONLY */
+@media (min-width:1024px) {
+footer div:has(> nav[class~='space-y-4']) { padding-inline-start:44px !important; }
+footer .cah-v35-explore { padding-inline-start:44px !important; }
+}
+
+/* CA HUBB V42 EXPLORE DOTTED DIVIDER */
+@media (min-width:1024px) {
+footer .cah-v35-explore { position:relative !important; padding-inline-start:44px !important; }
+footer .cah-v35-explore::before { content:''; position:absolute; left:0; top:0; bottom:0; border-left:2px dashed rgba(255,255,255,0.38); pointer-events:none; }
+}
+
+/* CA HUBB V45 LOWER SERVICES BORDER REPAIR ONLY; no @apply */
+/* The top three service cards are intentionally not targeted. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services {
+  margin-top: 16px !important;
+  padding: 3px !important;
+  gap: 15px !important;
+  overflow: visible !important;
+  align-items: stretch !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+  box-sizing: border-box !important;
+  position: relative;
+  min-width: 0;
+  border: 1px solid #dce5f0 !important;
+  border-radius: 17px !important;
+  background-clip: padding-box;
+  outline-offset: 2px;
+  overflow: hidden;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile[aria-current="page"] {
+  border-color: #eba82b !important;
+  box-shadow: inset 0 0 0 1px #eba82b, 0 7px 18px rgba(18,49,77,.07) !important;
+}
+@media (max-width: 640px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services { margin-top: 12px !important; gap: 10px !important; padding: 2px !important; }
+}
+
+/* CA HUBB V46 MATCH UPPER BORDER */
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile[aria-current='page'] {
+ border:1px solid #f2a329 !important;
+ box-shadow:0 5px 14px rgba(18,49,77,.06) !important;
+ outline:none !important;
+}
+
+/* CA HUBB V47 scoped service forms only */
+.cah-v47-hero-action{display:block;background:#253952;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none;font-weight:650;grid-column:1/-1;}
+.cah-v47-hero-action:hover{background:#092f49;color:#fff}
+.cah-service-request{background:#fff;border:1px solid #e3eaf0;border-radius:22px;padding:25px;margin:32px 0;scroll-margin-top:100px;box-shadow:0 14px 35px rgba(12,38,59,.05)}
+.cah-request-top{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:22px}.cah-request-top h2{font-size:24px;font-weight:750;color:#0b2c44;margin:4px 0 8px}.cah-request-top p:not(.cah-request-label){font-size:14px;color:#64748b}.cah-request-label{color:#c48316;font-size:11px;font-weight:750;letter-spacing:1.4px}.cah-request-count{background:#eef3f7;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:13px}
+.cah-request-progress{display:flex;gap:8px;margin:0 0 22px}.cah-request-progress span{flex:1;background:#eff3f7;color:#6b7c89;padding:12px;border-radius:12px;text-align:center;font-size:13px}.cah-request-progress span.active{background:#092f49;color:white}.cah-request-progress span.done{background:#e6f5ee;color:#14664e}
+.cah-request-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cah-form-field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;font-size:14px;font-weight:600;color:#233b50}.cah-form-field em{color:#c14e39;font-style:normal}.cah-form-field input,.cah-form-field select{padding:12px 13px;border:1px solid #ccd8e3;border-radius:10px;outline:none;background:#fff;color:#142d44;min-width:0;font-size:14px}.cah-form-field input:focus,.cah-form-field select:focus{border-color:#dc982e;box-shadow:0 0 0 3px rgba(220,152,46,.12)}.cah-form-field small{font-size:11px;color:#768696}
+.cah-form-choice{margin:4px 0 20px;border:0;padding:0}.cah-form-choice legend{font-size:14px;font-weight:650;margin-bottom:8px;color:#213b4c}.cah-form-choice>div{display:flex;flex-wrap:wrap;gap:9px}.cah-form-choice button{border:1px solid #dbe4ea;border-radius:24px;padding:9px 16px;background:#fff;color:#234053}.cah-form-choice button.selected{background:#143e5b;color:#fff;border-color:#143e5b}
+.cah-form-error{color:#b52c24;font-size:13px;margin:10px 0}.cah-form-actions{display:flex;gap:12px;margin-top:13px}.cah-form-actions button{border-radius:11px;padding:13px 22px;font-weight:650}.cah-form-actions .primary{background:#253952;color:#fff;flex:1}.cah-form-actions .primary:hover{background:#092f49}.cah-form-actions .secondary{border:1px solid #cfdce5;background:#fff;color:#17354b}.cah-form-disclaimer{color:#687d8a;font-size:12px;line-height:1.65;margin-top:14px}.cah-package-pick{margin-top:14px;padding:10px 16px;border-radius:9px;background:#eff4f8;color:#092f49;font-weight:700}.cah-package-pick[aria-pressed=true]{background:#def5e7;color:#14634e}
+@media(max-width:650px){.cah-service-request{padding:16px;border-radius:16px}.cah-request-grid{grid-template-columns:1fr}.cah-request-top h2{font-size:20px}.cah-request-progress span{font-size:11px;padding:9px 3px}}
+
+.cah-request-review{background:#f6f9fb;border:1px solid #e2e9ef;border-radius:12px;padding:16px;display:grid;gap:8px;color:#244155}.cah-request-review p{margin:0;font-size:14px}
+
+
+
+/* CA HUBB V49 - LOWER CATEGORY INNER TILES + SERVICE HOVER BORDERS ONLY */
+/* Only categories 10, 11 and 12: add an inner square behind existing images. */
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item:nth-child(n+10) .ca-popular-category-icon-wrap {
+  position: relative !important;
+  isolation: isolate;
+  display: grid !important;
+  place-items: center !important;
+  width: 90px !important;
+  height: 90px !important;
+  padding: 8px !important;
+  border-radius: 11px !important;
+  background: #f0f3f5 !important;
+  overflow: hidden !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item:nth-child(n+10) .ca-popular-category-icon-wrap::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 8px !important;
+  z-index: 0 !important;
+  border-radius: 7px !important;
+  background: #e4e9ec !important;
+  pointer-events: none !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-popular-grid-item:nth-child(n+10) .ca-popular-category-image {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+/* Normal: original subtle borders. NO permanent navy or white border. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+  border: 1px solid #dce5f0 !important;
+  outline: none !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured {
+  border: 1px solid transparent !important;
+  outline: none !important;
+}
+/* On hover/focus only: navy on white cards, white on dark card. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible {
+  border: 1px solid #092d49 !important;
+  box-shadow: 0 6px 14px rgba(9,45,73,.07) !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:focus-visible {
+  border: 1px solid #fff !important;
+  box-shadow: 0 5px 14px rgba(18,49,77,.06) !important;
+}
+@media(max-width:600px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item:nth-child(n+10) .ca-popular-category-icon-wrap {
+    width: 76px !important;
+    height: 76px !important;
+  }
+}
+/* END CA HUBB V49 */
+
+/* CA HUBB V50 LIGHT BLUE SERVICE HOVER ONLY */
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover {
+  border: 1px solid #8ec9ed !important;
+}
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active {
+  border: 1px solid #54b8f2 !important;
+}
+/* END CA HUBB V50 */
+
+/* CA HUBB V51 MODERATE BLUE HOVER ALL SERVICES ONLY */
+/* All seven service cards: normal borders preserved; hover = medium blue. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:hover,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:hover {
+  border: 1px solid #619fc9 !important;
+}
+/* Focus and click: a little brighter/more defined than hover, not navy. */
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:active,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible,
+.ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active {
+  border: 1px solid #398bc5 !important;
+}
+/* END CA HUBB V51 */
+
+/* CA HUBB V53 - Responsive service detail spacing and car finance comparison ONLY */
+/* Each service's intro, art, checklist and action occupy their own grid rows. */
+.ca-v7-detail-main .ca-v7-hero {
+  align-items: start;
+  row-gap: 0;
+  min-width: 0;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-hero-intro { min-width: 0; }
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points {
+  grid-column: 1 / -1;
+  margin: 24px 0 0 !important;
+  padding: 0 !important;
+  display: grid;
+  gap: 12px;
+  position: static !important;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 24px;
+  line-height: 1.5;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points li span { flex-shrink: 0; }
+.ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action {
+  position: static !important;
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto !important;
+  min-height: 50px;
+  margin: 24px 0 0 !important;
+  padding: 13px 18px !important;
+  line-height: 1.4;
+  white-space: normal;
+  box-sizing: border-box;
+  text-align: center;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable { margin-top: 24px; }
+/* Finance comparison, no invented banks, rates or processing guarantees. */
+.ca-v7-detail-main .cah-v53-finance-panel { margin-top: 36px; }
+.ca-v7-detail-main .cah-v53-finance-panel h2 {
+  font-size: clamp(21px, 2.5vw, 29px);
+  line-height: 1.3;
+  font-weight: 750;
+  color: #092d49;
+  margin: 0 0 18px;
+}
+.ca-v7-detail-main .cah-v53-finance-table-wrap {
+  border: 1px solid #e0e6ee;
+  border-radius: 16px;
+  overflow-x: auto;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+.ca-v7-detail-main .cah-v53-finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 450px;
+  text-align: left;
+}
+.ca-v7-detail-main .cah-v53-finance-table th {
+  padding: 16px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #f0f3f7;
+  color: #132f47;
+}
+.ca-v7-detail-main .cah-v53-finance-table td {
+  padding: 22px 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #52677a;
+  border-top: 1px solid #e0e6ee;
+}
+.ca-v7-detail-main .cah-v53-finance-note { font-size: 13px; color: #65798b; margin: 12px 0 0; line-height: 1.6; }
+@media (max-width: 650px) {
+  .ca-v7-detail-main .ca-v7-hero {
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 0 !important;
+    padding: 20px !important;
+  }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-art {
+    width: 100%;
+    max-width: 200px;
+    height: 160px;
+    margin: 16px 0 0;
+  }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-points { margin-top: 20px !important; gap: 12px; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-points li { font-size: 15px; }
+  .ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action { margin-top: 22px !important; }
+  .ca-v7-detail-main .cah-v53-finance-panel { margin-top: 28px; }
+}
+/* END CA HUBB V53 */
+
+/* CA HUBB V54 SERVICE DETAIL BUTTONS ONLY START */
+/* Preserve existing service card layout; give checklist and action separate grid rows. */
+.ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action {
+  grid-column: 1 / -1 !important;
+  justify-self: start !important;
+  align-self: start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(100%, 260px) !important;
+  max-width: 100% !important;
+  min-height: 46px !important;
+  height: auto !important;
+  margin: 24px 0 0 !important;
+  padding: 12px 20px !important;
+  border-radius: 10px !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+  position: static !important;
+  text-decoration: none;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points {
+  position: static !important;
+  grid-column: 1 / -1;
+  margin-bottom: 0 !important;
+}
+@media (max-width: 650px) {
+  .ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action {
+    width: min(100%, 260px) !important;
+    margin-top: 22px !important;
+  }
+}
+/* CA HUBB V54 SERVICE DETAIL BUTTONS ONLY END */
+
+
+/* CA HUBB V55: service detail checklist and button alignment only */
+.ca-v7-detail-main .ca-v7-hero {
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  row-gap: 0 !important;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-hero-intro { grid-column: 1; grid-row: 1; }
+.ca-v7-detail-main .ca-v7-hero .ca-v7-hero-art { grid-column: 2; grid-row: 1; }
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points {
+  grid-column: 1 / -1 !important;
+  grid-row: 2;
+  margin: 12px 0 0 !important;
+  gap: 8px !important;
+  align-content: start;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-points li {
+  min-height: 0;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action {
+  grid-column: 1 / -1 !important;
+  grid-row: 3;
+  margin: 12px 0 0 !important;
+  justify-self: start !important;
+  width: min(100%, 260px) !important;
+}
+.ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: start;
+  width: min(100%, 260px);
+  margin: 12px 0 0 !important;
+  box-sizing: border-box;
+}
+@media (max-width: 650px) {
+  .ca-v7-detail-main .ca-v7-hero { grid-template-columns: 1fr !important; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-intro { grid-column: 1; grid-row: 1; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-art { grid-column: 1; grid-row: 2; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-points { grid-column: 1; grid-row: 3; margin-top: 12px !important; }
+  .ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action,
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable { grid-column: 1; grid-row: 4; margin-top: 12px !important; }
+}
+.ca-fuel-box .ca-fuel-source { font-size: 11px; line-height: 1.5; color: #778190; margin: 12px 0 0; }
+.ca-fuel-box .ca-fuel-hint { display: block; font-size: 10px; font-weight: 400; color: #89919b; line-height: 1.3; margin-top: 3px; }
+/* END V55 */
+
+
+/* CA HUBB V56 - Fill the actual empty LEFT space alongside the service image.
+   The previous layout reserved the entire image row before rendering the ticks.
+   This grid keeps the image on the RIGHT while the intro, checks and button
+   occupy their own compact rows on the LEFT. No absolute positioning. */
+@media (min-width: 651px) {
+  .ca-v7-detail-main .ca-v7-hero {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 195px !important;
+    grid-template-rows: auto auto auto !important;
+    grid-template-areas: "intro art" "points art" "action art" !important;
+    align-content: start !important;
+    align-items: start !important;
+    column-gap: 22px !important;
+    row-gap: 0 !important;
+  }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-intro { grid-area: intro !important; grid-column: 1 !important; grid-row: 1 !important; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-art { grid-area: art !important; grid-column: 2 !important; grid-row: 1 / 4 !important; align-self: start !important; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-points {
+    grid-area: points !important; grid-column: 1 !important; grid-row: 2 !important;
+    margin: 12px 0 0 !important; padding: 0 !important; gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action,
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable {
+    grid-area: action !important; grid-column: 1 !important; grid-row: 3 !important;
+    justify-self: start !important; width: min(100%, 260px) !important;
+    margin: 12px 0 0 !important;
+  }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable { min-height: 46px; }
+}
+@media (max-width: 650px) {
+  /* Mobile stacks to prevent image/text overlap at narrow widths. */
+  .ca-v7-detail-main .ca-v7-hero {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto auto auto auto !important;
+    align-items: start !important; gap: 0 !important;
+  }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-intro { grid-column: 1 !important; grid-row: 1 !important; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-hero-art { grid-column: 1 !important; grid-row: 2 !important; }
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-points { grid-column: 1 !important; grid-row: 3 !important; margin: 12px 0 0 !important; }
+  .ca-v7-detail-main .ca-v7-hero .cah-v47-hero-action,
+  .ca-v7-detail-main .ca-v7-hero .ca-v7-unavailable {
+    grid-column: 1 !important; grid-row: 4 !important;
+    justify-self: start !important; width: min(100%, 260px) !important; margin: 12px 0 0 !important;
+  }
+}
+/* END CA HUBB V56 */
+
+
+/* CA HUBB V58: compact, readable guides within the two calculator cards only. */
+.cah-v30-tool > .cah-v58-guide {
+  margin: 3px 0 0;
+  padding: 13px 14px;
+  border: 1px solid #e5edf4;
+  border-radius: 11px;
+  background: #f5f9fc;
+  color: #173a54;
+}
+.cah-v58-guide h4 {
+  margin: 0 0 5px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 750;
+  color: #092b48;
+}
+.cah-v58-guide p {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5b7184;
+}
+.cah-v58-guide ol {
+  margin: 0;
+  padding: 0 0 0 19px;
+  list-style: decimal outside;
+  display: grid;
+  gap: 6px;
+}
+.cah-v58-guide li {
+  margin: 0;
+  padding-left: 2px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.cah-v58-guide li::marker { color: #c38b2f; font-weight: 750; }
+.cah-v58-guide strong { font-weight: 700; }
+/* Footnote remains below the guide; no change to form controls or results. */
+.cah-v30-tool:has(> .cah-v58-guide) > .cah-v30-footnote { margin-top: auto; }
+
+/* CA HUBB V58: Quick Links and Explore CA HUBB use the same clean link treatment. */
+footer .cah-v58-footer-link,
+footer .cah-v35-explore nav a.cah-v58-footer-link {
+  position: relative;
+  display: block !important;
+  width: fit-content;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  color: rgba(255,255,255,.65) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+  text-decoration: none !important;
+  transform: none !important;
+  transition: color .22s ease !important;
+}
+footer .cah-v58-footer-link span { color: inherit !important; opacity: 1 !important; margin: 0 !important; transform: none !important; }
+footer .cah-v35-explore nav a.cah-v58-footer-link::before,
+footer .cah-v58-footer-link::before,
+footer .cah-v58-footer-link::after {
+  content: none !important;
+  display: none !important;
+}
+footer .cah-v58-footer-link:hover,
+footer .cah-v58-footer-link:focus-visible,
+footer .cah-v35-explore nav a.cah-v58-footer-link:hover,
+footer .cah-v35-explore nav a.cah-v58-footer-link:focus-visible {
+  color: var(--primary-color, #e8aa42) !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .cah-v58-footer-link { transition: none !important; }
+}
+
+/* CA HUBB V59: force the help guides visible without affecting calculation. */
+.ca-elite-home .cah-v30-tool .cah-v58-guide {
+  display: block !important; flex: 0 0 auto !important;
+  visibility: visible !important; opacity: 1 !important;
+  max-height: none !important; overflow: visible !important;
+  background: #f5f9fc !important; border: 1px solid #dce8f1 !important;
+  border-radius: 10px !important; padding: 12px 14px !important;
+  margin-top: 8px !important;
+}
+.ca-elite-home .cah-v30-tool .cah-v58-guide h4 {color:#092b48 !important;}
+footer .cah-v35-explore nav a.cah-v58-footer-link::before,
+footer .cah-v35-explore nav a.cah-v58-footer-link::after,
+footer .cah-v58-footer-link::before,
+footer .cah-v58-footer-link::after {content:none !important;display:none !important;}
+footer .cah-v35-explore nav a.cah-v58-footer-link:hover,
+footer .cah-v35-explore nav a.cah-v58-footer-link:focus-visible,
+footer .cah-v58-footer-link:hover,footer .cah-v58-footer-link:focus-visible {color:#e8aa42 !important;transform:none !important;opacity:1 !important;}
+
+/* CA HUBB V60 — footer only: match Quick Links to Explore CA HUBB spacing. */
+footer .cah-v60-quick-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+footer .cah-v60-quick-links > a.cah-v58-footer-link {
+  display: inline-flex !important;
+  align-items: center;
+  width: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  font-weight: 400 !important;
+}
+footer .cah-v60-whatsapp-contact { align-items: center; }
+footer .cah-v60-whatsapp-contact .footerContactIcons { flex: 0 0 48px; }
+footer .cah-v60-whatsapp-number { display: inline-flex; align-items: center; line-height: 24px; }
+
+/* CA HUBB V62: ONLY homepage categories, homepage service images and support labels. */
+@media (min-width: 601px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item .ca-popular-category-icon-wrap {
+    width: 100px !important;
+    height: 100px !important;
+  }
+}
+@media (max-width: 600px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item .ca-popular-category-icon-wrap {
+    width: 82px !important;
+    height: 82px !important;
+  }
+}
+/* More visible illustrations, still contained within their original cards. */
+@media (min-width: 701px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile img {
+    width: 145px !important;
+    height: 94px !important;
+    max-width: 36% !important;
+    object-fit: contain !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img {
+    width: 125px !important;
+    height: 100px !important;
+    max-width: 49% !important;
+    object-fit: contain !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row .ca-v7-featured img {
+    width: min(73%, 315px) !important;
+    height: 185px !important;
+    max-height: 68% !important;
+    object-fit: contain !important;
+  }
+}
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack .ca-v7-tile img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services .ca-v7-tile img {
+    width: min(83%, 108px) !important;
+    height: 57px !important;
+    max-height: 57px !important;
+    object-fit: contain !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row .ca-v7-featured img {
+    width: min(84%, 190px) !important;
+    height: 90px !important;
+    max-height: 90px !important;
+    object-fit: contain !important;
+  }
+}
+/* Floating labels remain outside the existing 50px circles and never block clicks. */
+.cah-v27-dock .cah-v27-actions { position: relative; }
+.cah-v62-typing-label {
+  position: absolute;
+  right: 61px;
+  min-width: 0;
+  width: max-content;
+  max-width: min(270px, calc(100vw - 100px));
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0 12px;
+  border: 1px solid rgba(15, 55, 84, .10);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 30, 60, .12);
+  color: #0a2c45;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+.cah-v62-whatsapp-label { top: 7px; }
+.cah-v62-chat-label { top: 67px; }
+.cah-v62-caret { display: inline-block; flex: 0 0 1px; width: 1px; height: 15px; margin-left: 2px; background: #0a2c45; animation: cah-v62-blink .8s step-end infinite; }
+@keyframes cah-v62-blink { 50% { opacity: 0; } }
+@media (max-width: 480px) {
+  .cah-v62-typing-label { font-size: 11px; height: 32px; max-width: calc(100vw - 105px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cah-v62-caret { animation: none; }
+}
+/* END CA HUBB V62 */
+
+
+/* CA HUBB V63 - HOME SERVICES IMAGE FIX ONLY.
+   Existing tile dimensions, labels, links, color and hover behavior preserved.
+   Homepage-only tightly cropped, lightweight assets; detail images unchanged. */
+@media (min-width: 701px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile > img {
+    position: absolute !important;
+    width: 115px !important;
+    max-width: 25% !important;
+    height: 82px !important;
+    max-height: calc(100% - 18px) !important;
+    top: 50% !important;
+    bottom: auto !important;
+    right: 14px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    margin: 0 !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile > img {
+    position: absolute !important;
+    width: 94px !important;
+    max-width: 33% !important;
+    height: 82px !important;
+    max-height: calc(100% - 18px) !important;
+    top: 50% !important;
+    bottom: auto !important;
+    right: 12px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    margin: 0 !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile > .ca-v7-tile-copy,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile > .ca-v7-tile-copy {
+    position: relative !important;
+    z-index: 1 !important;
+    max-width: 65% !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured > img {
+    width: min(54%, 255px) !important;
+    height: 145px !important;
+    max-height: 62% !important;
+    object-fit: contain !important;
+  }
+}
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile > img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile > img {
+    right: 9px !important;
+    bottom: 9px !important;
+    top: auto !important;
+    width: min(75%, 95px) !important;
+    height: 53px !important;
+    max-height: 53px !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+  }
+}
+/* END V63 */
+
+/* CA HUBB V64 - homepage logo only; preserve total header height and clear top/bottom space. */
+header.ca-v11-home-header { padding-top: 6px !important; padding-bottom: 6px !important; }
+header.ca-v11-home-header .ca-app-header-brand .ca-official-logo { width: 92px !important; height: 53px !important; object-fit: contain !important; }
+@media (max-width: 991px) {
+  header.ca-v11-home-header { padding-top: 4px !important; padding-bottom: 4px !important; }
+}
+/* END CA HUBB V64 */
+
+
+/* CA HUBB V65 MOBILE RESPONSIVE FIX START */
+/* Mobile-only: preserve desktop layout, links, content, assets and APIs. */
+@media (max-width: 700px) {
+  /* Stop the page itself from sliding horizontally; internal widgets remain usable. */
+  html, body { max-width: 100%; overflow-x: clip; }
+  .ca-elite-home, .ca-elite-home .ca-bento-after-hero {
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+  .ca-elite-home .ca-elite-hero,
+  .ca-elite-home .ca-v7-section,
+  .ca-elite-home .ca-v7-panel {
+    width: 100%; max-width: 100%; min-width: 0;
+    box-sizing: border-box;
+  }
+  /* Existing search/voice/search-submit behavior unchanged; fit controls in viewport. */
+  .ca-elite-home .ca-elite-hero-copy { min-width: 0; }
+  .ca-elite-home .ca-elite-hero-search {
+    box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
+    gap: 6px; padding: 5px 6px 5px 10px;
+  }
+  .ca-elite-home .ca-elite-hero-search input#ca-elite-search-query {
+    min-width: 0 !important; width: 0; flex: 1 1 0%;
+    font-size: 12px;
+  }
+  .ca-elite-home .ca-elite-hero-search > svg { flex: 0 0 17px; width: 17px; }
+  .ca-elite-home .ca-elite-hero-search .ca-v33-mic {
+    flex: 0 0 34px !important; width: 34px !important;
+    min-width: 34px !important; margin: 0 !important;
+  }
+  .ca-elite-home .ca-elite-hero-search button[type="submit"] {
+    flex: 0 0 auto; white-space: nowrap; padding: 10px 10px;
+  }
+  /* Service cards: no horizontal swipe/viewport overflow on phones. */
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row {
+    display: grid; grid-template-columns: minmax(0,1fr) !important;
+    height: auto !important; min-height: 0 !important; gap: 10px !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row > .ca-v7-featured {
+    min-height: 195px; height: auto;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: auto !important; gap: 10px !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile {
+    min-width: 0; min-height: 133px; height: auto;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important;
+    width: 100%; max-width: 100%; min-width: 0;
+    overflow-x: visible !important; scroll-snap-type: none !important;
+    box-sizing: border-box;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile {
+    flex: none !important; width: auto !important; min-width: 0 !important;
+    max-width: 100% !important; height: 135px !important;
+    min-height: 135px !important; box-sizing: border-box !important;
+    scroll-snap-align: none !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile > img,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile > img {
+    max-width: 62% !important;
+    object-fit: contain !important;
+  }
+  /* Touch phones have no hover: show the existing blue interaction feedback on press/focus. */
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row .ca-v7-tile:active,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-first-row .ca-v7-tile:focus-visible,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:active,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile:focus-visible,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:active,
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile:focus-visible {
+    border-color: #398bc5 !important;
+    box-shadow: 0 0 0 1px rgba(57,139,197,.35), 0 5px 14px rgba(18,49,77,.08) !important;
+    -webkit-tap-highlight-color: rgba(57,139,197,.12);
+  }
+  /* Support prompts stay inside phone viewport, without affecting icon clicks. */
+  .cah-v27-dock { max-width: calc(100vw - 12px); }
+  .cah-v27-dock .cah-v62-typing-label {
+    box-sizing: border-box; right: 60px;
+    max-width: calc(100vw - 100px); min-width: 0;
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack { grid-template-columns: minmax(0,1fr); }
+  .ca-elite-home .ca-bento-after-hero .ca-v7-right-stack > .ca-v7-tile { min-height: 110px; }
+  .ca-elite-home .ca-elite-hero-search button[type="submit"] { padding-inline: 8px; }
+}
+/* CA HUBB V65 MOBILE RESPONSIVE FIX END */
+
+/* CA HUBB V66: mobile navigation drawer visual alignment ONLY */
+@media (max-width: 991px) {
+  .cah-v66-mobile-menu {
+    width: min(350px, 88vw) !important;
+    max-width: 100vw !important;
+    background: #fff !important;
+    color: #0c2742 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    z-index: 101 !important;
+    box-sizing: border-box !important;
+  }
+  .cah-v66-mobile-menu > div,
+  .cah-v66-mobile-menu [role="tablist"] { min-width: 0 !important; }
+  .cah-v66-mobile-menu [role="tablist"] {
+    background: #edf3f8 !important;
+    padding: 4px !important;
+    height: auto !important;
+    gap: 4px !important;
+  }
+  .cah-v66-mobile-menu [role="tab"] {
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    color: #163550 !important;
+    border-radius: 6px !important;
+    padding: 9px 7px !important;
+  }
+  .cah-v66-mobile-menu [role="tab"][data-state="active"] {
+    background: #0b2d49 !important;
+    color: #fff !important;
+  }
+  .cah-v66-mobile-menu button.bg-primary {
+    background: #0b2d49 !important;
+    color: #fff !important;
+  }
+  .cah-v66-mobile-menu .flex.items-center.justify-between { min-width: 0 !important; }
+  .cah-v66-mobile-menu a, .cah-v66-mobile-menu button { -webkit-tap-highlight-color: rgba(12,55,90,.15); }
+  .cah-v66-mobile-menu a:active, .cah-v66-mobile-menu a:focus-visible,
+  .cah-v66-mobile-menu button:focus-visible { color: #156b9b; outline-offset: 2px; }
+  /* Floating widgets should never cover the mobile menu. */
+  body:has(.cah-v66-mobile-menu[data-state="open"]) .cah-v27-dock {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item,
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item a {
+    min-width: 0 !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-popular-grid-item {
+    overflow-wrap: anywhere !important;
+  }
+  .cah-v27-dock .cah-v62-typing-label:empty { display: none !important; }
+}
+/* END CA HUBB V66 */
+
+/* CA HUBB V67 — Mobile touch equivalent of the existing V32 desktop spotlight.
+   Presentation only. Desktop hover, card content, links and data are unchanged. */
+@media (hover: none), (pointer: coarse) {
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item {
+    position: relative !important;
+    isolation: isolate;
+    --cah-v32-x: 50%;
+    --cah-v32-y: 50%;
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease !important;
+    -webkit-tap-highlight-color: rgba(65,169,219,.14);
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool::before,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card::before,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--cah-v32-x) var(--cah-v32-y), rgba(65,169,219,.17), rgba(104,187,227,.055) 45%, transparent 75%);
+    transition: opacity .23s ease;
+  }
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail > .cah-v30-tool.cah-v67-touched,
+  .ca-elite-home .ca-bento-after-hero .ca-v19-fuel-tail .ca-fuel-box.cah-v67-touched,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blogs-panel.cah-v67-touched,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-panel.cah-v67-touched,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-blog-card.cah-v67-touched,
+  .ca-elite-home .ca-bento-after-hero > .ca-community .ca-community-news-item.cah-v67-touched {
+    border-color: #8dbed6 !important;
+    box-shadow: 0 0 0 1px rgba(53,147,198,.22), 0 10px 24px rgba(8,48,80,.13), 0 0 24px rgba(56,158,213,.10) !important;
+  }
+  .ca-elite-home .ca-bento-after-hero .cah-v67-touched::before { opacity: 1 !important; }
+  .ca-elite-home .ca-bento-after-hero .cah-v67-touched > * { position:relative; z-index:1; }
+}
+/* CA HUBB V67 END */
+
+/* CA HUBB V68 — reliable mobile tap effect for six utility/fuel cards and news/blogs. */
+@media (hover: none), (pointer: coarse) {
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item) {
+    position: relative !important;
+    isolation: isolate;
+    --cah-v32-x: 50%; --cah-v32-y: 50%;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(320px circle at var(--cah-v32-x) var(--cah-v32-y),rgba(44,157,221,.32),rgba(44,157,221,.12) 55%,transparent 85%);
+    transition: opacity .18s ease;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v68-touched {
+    background-color: #e5f5fd !important;
+    border-color: #298ccd !important;
+    box-shadow: 0 0 0 2px rgba(41,140,205,.32),0 9px 28px rgba(15,93,145,.16) !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v68-touched::after { opacity: 1 !important; }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v68-touched > * { position:relative; z-index:1; }
+}
+/* END CA HUBB V68 */
+
+/* CA HUBB V69 — touch-only spotlight; desktop hover rules unchanged. */
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item) {
+    position: relative !important;
+    isolation: isolate;
+    --cah-v32-x: 50%; --cah-v32-y: 50%;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v69-mobile-active,
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item):active {
+    background-color: #e6f5fd !important;
+    border-color: #51a3d5 !important;
+    box-shadow: 0 0 0 2px rgba(53,147,198,.24), 0 12px 28px rgba(8,48,80,.15) !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v69-mobile-active::before,
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item):active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 1 !important;
+    background: radial-gradient(360px circle at var(--cah-v32-x) var(--cah-v32-y),rgba(65,169,219,.20),rgba(104,187,227,.07) 45%,transparent 75%);
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v69-mobile-active > * {position: relative; z-index: 1;}
+}
+/* END CA HUBB V69 */
+
+/* V70: mobile-only card tap highlight. No desktop style modification. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v70-mobile-highlight {
+    background-color: #d8effe !important;
+    border-color: #238ac7 !important;
+    box-shadow: 0 0 0 3px rgba(35,138,199,.34), 0 13px 30px rgba(8,48,80,.17) !important;
+    position: relative !important;
+    isolation: isolate;
+    transition: background-color .12s ease, box-shadow .12s ease, border-color .12s ease !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box, .ca-community-blogs-panel, .ca-community-news-panel, .ca-community-blog-card, .ca-community-news-item).cah-v70-mobile-highlight::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    border-radius: inherit !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    background: radial-gradient(400px circle at var(--cah-v70-x,50%) var(--cah-v70-y,50%),rgba(72,167,225,.28),transparent 75%) !important;
+  }
+}
+/* END V70 */
+
+/* CA HUBB V71: selected card on touch devices. Desktop visuals stay unchanged. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box,
+    .ca-community-blogs-panel, .ca-community-news-panel,
+    .ca-community-blog-card, .ca-community-news-item).cah-v71-selected {
+    background: #def0fc !important;
+    border-color: #238ac7 !important;
+    box-shadow: 0 0 0 3px rgba(31, 145, 207, .36), 0 12px 28px rgba(11, 75, 126, .16) !important;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease !important;
+  }
+}
+/* END CA HUBB V71 */
+
+/* CA HUBB V72: same blue spotlight treatment on mobile tap; desktop hover untouched. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box,
+      .ca-community-blogs-panel, .ca-community-news-panel,
+      .ca-community-blog-card, .ca-community-news-item).cah-v72-selected {
+    position: relative !important;
+    isolation: isolate;
+    transform: translateY(-3px) !important;
+    border-color: #8dbed6 !important;
+    background-color: #e9f6fd !important;
+    box-shadow: 0 0 0 2px rgba(53,147,198,.24), 0 16px 35px rgba(8,48,80,.14), 0 0 24px rgba(56,158,213,.10) !important;
+    transition: transform .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .22s ease !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box,
+      .ca-community-blogs-panel, .ca-community-news-panel,
+      .ca-community-blog-card, .ca-community-news-item).cah-v72-selected::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: inherit !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    background: radial-gradient(360px circle at 50% 50%, rgba(65,169,219,.17), rgba(104,187,227,.055) 45%, transparent 75%) !important;
+  }
+  :is(.ca-v19-fuel-tail .cah-v30-tool, .ca-v19-fuel-tail .ca-fuel-box,
+      .ca-community-blogs-panel, .ca-community-news-panel,
+      .ca-community-blog-card, .ca-community-news-item).cah-v72-selected > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+/* END CA HUBB V72 */
+/* CAH-V73-START: touch equivalent of desktop V32 blue spotlight; mobile only. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item)[data-cah-v73-selected="true"] {
+    position: relative !important;
+    isolation: isolate !important;
+    border-color: #8dbed6 !important;
+    background-color: #e9f6fd !important;
+    box-shadow: 0 0 0 2px rgba(53,147,198,.27),0 16px 35px rgba(8,48,80,.15),0 0 24px rgba(56,158,213,.15) !important;
+    transform: translateY(-3px) !important;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease !important;
+  }
+  :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item)[data-cah-v73-selected="true"]::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: inherit !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    background: radial-gradient(360px circle at 50% 50%, rgba(65,169,219,.19),rgba(104,187,227,.07) 45%,transparent 75%) !important;
+  }
+  :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item)[data-cah-v73-selected="true"] > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+/* CAH-V73-END */
+/* CAH-V74-MOBILE: same blue spotlight appearance as desktop on selected mobile cards. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  .ca-elite-home :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item).cah-v74-active {
+    position: relative !important;
+    isolation: isolate !important;
+    border-color: #8dbed6 !important;
+    background-color: #edf8ff !important;
+    box-shadow: 0 0 0 1px rgba(53,147,198,.22),0 16px 35px rgba(8,48,80,.14),0 0 24px rgba(56,158,213,.10) !important;
+    transform: translateY(-3px) !important;
+  }
+  .ca-elite-home :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item).cah-v74-active::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: inherit !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+    background: radial-gradient(360px circle at var(--cah-v32-x,50%) var(--cah-v32-y,50%),rgba(65,169,219,.19),rgba(104,187,227,.06) 45%,transparent 75%) !important;
+  }
+  .ca-elite-home :is(.cah-v30-tool,.ca-fuel-box,.ca-community-blogs-panel,.ca-community-news-panel,.ca-community-blog-card,.ca-community-news-item).cah-v74-active > * {position:relative;z-index:1;}
+}
+/* END CAH-V74-MOBILE */
+/* CA HUBB V79 TABLET FIX */
+@media (min-width: 481px) and (max-width: 1023px) { .ca-service-shell { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; } .ca-service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; min-width: 0; } .ca-service-card { min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; } .ca-service-featured { grid-column: 1 / -1; } .ca-service-card img { max-width: 100%; object-fit: contain; } }
+
+/* CA HUBB V80 IPAD SERVICES FIX */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .ca-service-shell {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .ca-service-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .ca-service-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    box-sizing: border-box;
+  }
+
+  .ca-service-grid > .ca-service-featured {
+    grid-column: 1 / -1 !important;
+  }
+
+  .ca-service-grid .ca-service-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .ca-service-grid img {
+    max-width: 100% !important;
+    object-fit: contain;
+  }
+}
+/* CA HUBB V81 IPAD LAYOUT FIX */
+@media (min-width: 600px) and (max-width: 1023px) {
+
+  .ca-service-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .ca-service-shell [class*="grid"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .ca-service-shell .ca-service-grid > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+
+  .ca-service-shell .ca-service-featured {
+    grid-column: 1 / -1 !important;
+  }
+
+  .ca-service-shell .ca-service-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .ca-service-shell img {
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+}
+/* CA HUBB V82 TABLET FOUR CARDS FIX */
+@media (min-width:700px) and (max-width:900px) {
+  .ca-service-shell {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    height:auto !important;
+    box-sizing:border-box !important;
+  }
+
+  .ca-service-shell :has(> .ca-service-card:nth-child(3)) {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    height:auto !important;
+    box-sizing:border-box !important;
+  }
+
+  .ca-service-shell :has(> .ca-service-card:nth-child(3)) > .ca-service-card {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    grid-column:auto !important;
+    grid-row:auto !important;
+    box-sizing:border-box !important;
+  }
+}
+/* CA HUBB V83 TABLET SERVICE CARD FIX */
+@media (min-width:700px) and (max-width:900px) {
+  .ca-service-shell {
+    max-width:100% !important;
+    min-width:0 !important;
+    height:auto !important;
+    box-sizing:border-box !important;
+  }
+
+  .ca-service-shell > * {
+    min-width:0;
+    max-width:100%;
+  }
+
+  .ca-service-shell .ca-service-grid {
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+
+  .ca-service-shell .ca-service-grid > * {
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+
+  .ca-service-shell :is(div,section):has(
+    > .ca-service-card:nth-child(4)
+  ) {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-auto-flow:row !important;
+    gap:12px !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    height:auto !important;
+  }
+
+  .ca-service-shell :is(div,section):has(
+    > .ca-service-card:nth-child(4)
+  ) > .ca-service-card {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    grid-column:auto !important;
+    grid-row:auto !important;
+    box-sizing:border-box !important;
+  }
+}
+/* CA HUBB V84 VERIFIED TABLET SERVICES GRID */
+/* Real component: HomeServices.jsx */
+/* Desktop and phone layouts remain unchanged. */
+
+@media (min-width:700px) and (max-width:1023px),
+       (min-width:1024px) and (max-width:1368px) and (pointer:coarse) {
+
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services,
+  .ca-v7-section .ca-v7-other-services {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-columns: auto !important;
+
+    gap: 14px !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    padding: 2px !important;
+    margin-top: 14px !important;
+
+    align-items: stretch !important;
+    justify-items: stretch !important;
+
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .ca-elite-home .ca-bento-after-hero .ca-v7-other-services > .ca-v7-tile,
+  .ca-v7-section .ca-v7-other-services > .ca-v7-tile {
+    display: flex !important;
+
+    grid-column: auto !important;
+    grid-row: auto !important;
+
+    flex: none !important;
+    flex-basis: auto !important;
+    flex-grow: 0 !important;
+    flex-shrink: 1 !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+
+    min-height: 130px !important;
+  }
+
+  .ca-v7-section,
+  .ca-v7-section .ca-v7-panel {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .ca-v7-section .ca-v7-other-services .ca-v7-tile-copy {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .ca-v7-section .ca-v7-other-services img {
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+}
+/* END CA HUBB V84 */

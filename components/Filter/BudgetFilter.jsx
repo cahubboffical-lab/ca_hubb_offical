@@ -1,3 +1,5 @@
+import { cleanCategoryUrl } from "@/lib/seo-clean-category";
+import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { useState } from "react";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -5,7 +7,7 @@ import { t } from "@/utils";
 import { useSearchParams } from "next/navigation";
 
 const BudgetFilter = () => {
-  const searchParams = useSearchParams();
+  const searchParams = useCategorySearchParams();
   const [budget, setBudget] = useState({
     minPrice: searchParams.get("min_price") || "",
     maxPrice: searchParams.get("max_price") || "",
@@ -17,7 +19,7 @@ const BudgetFilter = () => {
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.set("min_price", minPrice);
     newSearchParams.set("max_price", maxPrice);
-    window.history.pushState(null, "", `/ads?${newSearchParams.toString()}`);
+    window.history.pushState(null, "", cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 
 
