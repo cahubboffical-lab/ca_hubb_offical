@@ -215,10 +215,7 @@ const Profile = () => {
   if (isPending) {
     return (
       <div className="flex justify-center items-center h-full">
-        <div className="relative w-12 h-12">
-          <div className="absolute w-12 h-12 bg-primary rounded-full animate-ping"></div>
-          <div className="absolute w-12 h-12 bg-primary rounded-full animate-ping delay-1000"></div>
-        </div>
+        <div className="cah-brand-loader-v2" role="status" aria-label="Loading CA HUBB"><img src="/ca-hubb-design/logo-header.png" width="82" height="96" alt="" /></div>
       </div>
     );
   }

@@ -17,6 +17,7 @@ import dynamic from "next/dynamic";
 import LatestNews from "./LatestNews";
 import CommunitySection from "./CommunitySection";
 import HomeServices from "./HomeServices";
+import FeaturedAds from "./FeaturedAds";
 import FuelPrices from "./FuelPrices";
 
 const OfferSlider = dynamic(() => import("./OfferSlider"), {
@@ -116,6 +117,7 @@ const Home = () => {
         />
       )}
       <HomeServices />
+      <FeaturedAds sections={featuredData} loading={IsFeaturedLoading} />
       <div className="ca-bento-market-row">
         <AllItems cityData={cityData} KmRange={KmRange} />
       </div>
