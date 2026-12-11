@@ -1,7 +1,8 @@
 "use client";
 import { readNewsPage } from './newsPagination';
 
-import newsStyles from './NewsPagination.module.css';
+import newsStyles from './CommunityNews.module.css';
+import { CalendarDays } from 'lucide-react';
 
 import { newsPath } from "@/lib/seo-news-url";
 import { seoLanguageUrl } from "@/lib/seo-language-url";
@@ -30,6 +31,16 @@ const newsTitle = (item, lang) => {
   const match = String(html || "").match(/<(?:h1|h2|h3|title)[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|title)>/i);
   const firstP = String(html || "").match(/<p[^>]*>([\s\S]*?)<\/p>/i);
   return cleanText(match?.[1] || firstP?.[1] || html).slice(0, 110);
+};
+
+const newsExcerpt = (item, lang) => {
+  const html = lang === "ur" && item?.urdu_html ? item.urdu_html : item?.english_html;
+  const title = newsTitle(item, lang);
+  const paragraphs = String(html || "").matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi);
+  const body = Array.from(paragraphs, match => cleanText(match[1]))
+    .filter(text => text && !text.startsWith(title) && !title.startsWith(text))
+    .join(" ");
+  return body;
 };
 
 const blogExcerpt = (blog) =>
@@ -65,7 +76,7 @@ export default function CommunitySection({newsOnly=false} = {}) {
     let cancelled = false;
     setNewsLoading(true);
     const controller=new AbortController();
-    readNewsPage(1,5,lang,controller.signal).then(({rows})=>{if(!cancelled)setNews(rows);}).catch(()=>{if(!cancelled)setNews([]);}).finally(()=>{if(!cancelled)setNewsLoading(false);});
+    readNewsPage(1,6,lang,controller.signal).then(({rows})=>{if(!cancelled)setNews(rows);}).catch(()=>{if(!cancelled)setNews([]);}).finally(()=>{if(!cancelled)setNewsLoading(false);});
 
     return () => {
       cancelled = true; controller.abort();
@@ -94,19 +105,31 @@ export default function CommunitySection({newsOnly=false} = {}) {
     };
   }, [lang]);
 
-  const renderNewsItem = (item, featured = false) => (
-    <Link
-      key={item.id}
-      href={seoLanguageUrl(newsPath(item), lang)}
-      className={`ca-community-news-item ${featured ? "cah-news-lead" : "cah-news-side"}`}
-    >
-      {item.cover_image ? <img className={featured ? "cah-news-lead-image" : ""} src={item.cover_image} alt="" loading="lazy" /> : <span className={`ca-community-thumb-placeholder ${featured ? "cah-news-lead-image" : ""}`} />}
-      <span className="ca-community-news-copy">
-        <h4>{newsTitle(item, lang)}</h4>
-        <span className="ca-community-news-meta">{formatDate(item.created_at)}</span>
-      </span>
-    </Link>
+  const uniqueNews = news.filter((item, index, rows) =>
+    item?.id != null && rows.findIndex(row => row?.id === item.id) === index
   );
+  const columns = uniqueNews.length >= 4
+    ? [[uniqueNews[0]], uniqueNews.slice(1, uniqueNews.length === 4 ? 2 : 3), uniqueNews.slice(uniqueNews.length === 4 ? 2 : 3)]
+    : uniqueNews.length > 1 ? [[uniqueNews[0]], uniqueNews.slice(1)]
+    : uniqueNews.length ? [uniqueNews] : [];
+
+  const renderNewsItem = (item, variant = "side") => {
+    const excerpt = newsExcerpt(item, lang);
+    const date = item.created_at && !Number.isNaN(new Date(item.created_at).getTime())
+      ? formatDate(item.created_at) : "";
+    return (
+      <Link key={item.id} href={seoLanguageUrl(newsPath(item), lang)}
+        className={`${newsStyles.article} ${newsStyles[variant]}`}>
+        {item.cover_image ? <img className={newsStyles.image} src={item.cover_image} alt="" loading="lazy" />
+          : <span className={`${newsStyles.image} ${newsStyles.placeholder}`} aria-hidden="true" />}
+        <div className={newsStyles.copy}>
+          <h4>{newsTitle(item, lang)}</h4>
+          {excerpt && <p className={newsStyles.excerpt}>{excerpt}</p>}
+          {date && <span className={newsStyles.date}><CalendarDays size={14} aria-hidden="true" />{date}</span>}
+        </div>
+      </Link>
+    );
+  };
 
   return (
     <section className={`container ca-community ${newsOnly ? "cah-news-only" : ""}`} aria-label={newsOnly ? "Latest News" : "Our Community"}>
@@ -117,17 +140,22 @@ export default function CommunitySection({newsOnly=false} = {}) {
       <div className="ca-community-layout" style={newsOnly?{display:"block"}:undefined}>
         <div className="ca-community-news-panel">
           <div className="ca-community-panel-head">
-            <h3>News</h3>
-            <Link href={seoLanguageUrl(`/news`, lang)}>View All</Link>
+            <h3>Latest News</h3>
+            <Link href={seoLanguageUrl(`/news`, lang)}>View More</Link>
           </div>
 
-          <div className={`ca-community-news-list ${newsStyles.previewGrid} cah-news-columns`}>
+          <div className={newsStyles.grid} data-columns={columns.length || 1}>
             {newsLoading && <p className="ca-community-status">Loading latest news...</p>}
-            {!newsLoading && news.length === 0 && (
+            {!newsLoading && uniqueNews.length === 0 && (
               <p className="ca-community-status">No news available right now.</p>
             )}
-            {!newsLoading && news.length > 0 && <div className="cah-news-featured-column">{renderNewsItem(news[0], true)}</div>}
-            {!newsLoading && news.length > 1 && <div className="cah-news-side-column">{news.slice(1, 5).map(item => renderNewsItem(item))}</div>}
+            {!newsLoading && columns.map((column, columnIndex) => (
+              <div className={newsStyles.column} key={columnIndex}>
+                {column.map((item, index) => renderNewsItem(item,
+                  columnIndex === 0 ? "lead" : columnIndex === 1 && columns.length === 3 && index === 0 ? "secondary" : "side"
+                ))}
+              </div>
+            ))}
           </div>
           
         </div>
