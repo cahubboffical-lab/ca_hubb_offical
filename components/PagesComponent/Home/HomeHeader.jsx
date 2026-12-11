@@ -39,6 +39,7 @@ import { useNavigate } from "@/components/Common/useNavigate.jsx";
 import { usePathname } from "next/navigation.js";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import HeaderCategories from "./HeaderCategories.jsx";
+import MotorsNav from "@/components/PagesComponent/Services/MotorsNav";
 import { deleteUser, getAuth } from "firebase/auth";
 import DeleteAccountVerifyOtpModal from "@/components/Auth/DeleteAccountVerifyOtpModal.jsx";
 import useGetCategories from "@/components/Layout/useGetCategories.jsx";
@@ -357,12 +358,12 @@ const HomeHeader = () => {
           )}
         </nav>
       </header>
-      {isCategoryLoading && !cateData.length ? (
+      {(pathname === "/motors" || pathname.startsWith("/motors/")) ? <MotorsNav /> : (isCategoryLoading && !cateData.length ? (
         <HeaderCategoriesSkeleton />
       ) : (
         cateData &&
         cateData.length > 0 && <HeaderCategories cateData={cateData} />
-      )}
+      ))}
 
       <LoginModal
         key={IsLoginOpen}
@@ -446,3 +447,5 @@ const HomeHeader = () => {
 };
 
 export default HomeHeader;
+
+// CAHUBB_MOTORS_SERVICE_PAGES_V1

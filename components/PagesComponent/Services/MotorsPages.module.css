@@ -1,0 +1,43 @@
+.page{max-width:1280px;margin:20px auto 48px;padding:0 16px;color:#092c46}.hero{border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 20% 65%,#175675,#032b40 70%);color:white;padding:26px 36px}.crumb{font-size:13px;display:flex;gap:10px;align-items:center;margin-bottom:20px}.heroGrid{display:grid;grid-template-columns:1fr minmax(0,1fr);gap:38px;align-items:center}.hero h1{font-size:clamp(27px,3vw,42px);line-height:1.15;font-weight:750;margin:12px 0}.hero p{line-height:1.6}.eyebrow{color:#ecae40;font-size:12px;letter-spacing:2px;font-weight:700}.art{width:min(100%,360px);height:190px;object-fit:contain;margin:16px auto 0;display:block}.form{color:#092c46;background:white;border-radius:18px;padding:8px}.form :global(.cah-service-request){margin:0;width:100%;max-width:none;box-shadow:none}.section{margin:30px 0}.section h2{font-size:25px;font-weight:700;margin-bottom:16px}.section h3{font-size:18px;font-weight:650;margin:8px 0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cards article,.report{border:1px solid #dbe5ee;border-radius:16px;padding:24px;background:#fff}.number{color:#a36b11;font-size:24px;font-weight:700}.report{display:grid;grid-template-columns:minmax(140px,260px) 1fr;gap:32px;align-items:center;background:#f4f8fb}.report svg{height:250px;width:100%}.note{font-size:13px;color:#536b7c;margin:12px 0}.cta,.back{display:inline-block;padding:12px 20px;border-radius:10px;background:#ecae40;color:#092c46;font-weight:650;margin-top:12px}.soon{text-align:center;background:linear-gradient(125deg,#032b40,#164b69);color:white;padding:72px 20px;border-radius:22px;min-height:360px}.soon h1{font-size:40px;font-weight:750;margin:16px 0}.soon img{width:180px;height:120px;object-fit:contain;margin:auto}.soon p{margin:12px 0}.nav{border-bottom:1px solid #dbe5ee;background:#fff}.navInner{max-width:1280px;margin:auto;display:flex;gap:clamp(18px,4vw,55px);overflow-x:auto;padding:0 16px}.navInner a{white-space:nowrap;padding:16px 0 12px;font-size:14px;font-weight:600;border-bottom:3px solid transparent;color:#092c46}.navInner a:hover,.navInner a[aria-current=page]{color:#ecae40;border-color:#ecae40}@media(max-width:760px){.hero{padding:20px}.heroGrid,.report,.cards{grid-template-columns:1fr}.art{height:130px}.report svg{height:190px}.soon h1{font-size:30px}}
+
+/* CAHUBB_INSPECTION_COMPACT_V2 */
+.inspectionPage .hero{padding:24px 32px 32px;background:radial-gradient(ellipse at 20% 85%,#145771 0%,#07344b 46%,#062438 100%)}
+.inspectionPage .heroGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:32px}
+.inspectionPage .inspectionIntro{padding:16px 0 0;min-width:0}
+.inspectionPage .inspectionIntro h1{font-size:clamp(26px,3vw,40px);line-height:1.18;max-width:580px;margin:10px 0 12px}
+.inspectionPage .inspectionIntro>p:not(.eyebrow){font-size:15px;color:#e2edf4;max-width:520px}
+.inspectionBenefits{display:grid;gap:9px;margin:18px 0 6px;padding:0;list-style:none;font-size:14px}
+.inspectionBenefits li{display:flex;gap:10px;align-items:center}
+.inspectionBenefits li span{color:#ecae40;font-weight:800}
+.inspectionPage .art{width:min(100%,385px);height:auto;max-height:210px;object-fit:contain;margin:8px 0 0;object-position:left center}
+.inspectionPage .form{padding:0;background:transparent;min-width:0}
+.inspectionPage .form :global(.cah-service-request){padding:22px;border:0;border-radius:16px;margin:0;box-shadow:0 12px 32px #00182833;color:#092c46}
+.inspectionPage .form :global(.cah-request-top){margin-bottom:16px;gap:8px}
+.inspectionPage .form :global(.cah-request-top h2){font-size:23px;line-height:1.25;margin:4px 0 6px}
+.inspectionPage .form :global(.cah-request-top p){line-height:1.45}
+.inspectionPage .form :global(.cah-request-progress){margin-bottom:16px;gap:6px}
+.inspectionPage .form :global(.cah-request-progress span){padding:9px 5px;font-size:12px}
+.inspectionPage .form :global(.cah-request-grid){gap:12px}
+.inspectionPage .form :global(.cah-form-field){margin-bottom:6px;gap:5px}
+.inspectionPage .form :global(.cah-form-field input),.inspectionPage .form :global(.cah-form-field select){padding:11px 12px}
+.inspectionPage .form :global(.cah-form-disclaimer){font-size:11px;line-height:1.45;margin-top:12px}
+.inspectionPage .form :global(.cah-form-actions .primary),.inspectionPage .cta,.inspectionPage .back,.inspectionPage :global(.cah-package-pick){background:#0b1e34;color:#fff;box-shadow:none}
+.inspectionPage .form :global(.cah-form-actions .primary:hover),.inspectionPage .cta:hover,.inspectionPage .back:hover,.inspectionPage :global(.cah-package-pick:hover){background:#183952;color:#fff}
+.inspectionPage .report{grid-template-columns:minmax(110px,220px) minmax(0,1fr);gap:28px;padding:24px;background:linear-gradient(120deg,#edf5fa,#fff);align-items:center}
+.inspectionPage .report svg{height:205px;filter:drop-shadow(0 5px 5px #17354b20)}
+.inspectionPage .cards article{padding:22px;box-shadow:0 5px 18px #0b1e3408}
+.inspectionPage .cards article:hover{border-color:#8bbdd3}
+.inspectionPage .number{font-size:21px;color:#a36b11}
+.inspectionPage .back{margin:4px 0 20px}
+@media(max-width:800px){.inspectionPage .hero{padding:20px}.inspectionPage .heroGrid,.inspectionPage .report{grid-template-columns:1fr;gap:18px}.inspectionPage .art{max-height:160px;margin:auto}.inspectionPage .report svg{height:170px}.inspectionPage .form :global(.cah-request-grid){grid-template-columns:1fr}.inspectionPage .form :global(.cah-service-request){padding:16px}.inspectionPage .inspectionIntro{padding-top:0}}
+
+.navInner a:hover,.navInner a[aria-current="page"]{color:#ecae40!important;border-bottom-color:#ecae40!important;}
+
+/* CAHUBB_NAV_SEARCH_GOLD_V2 */
+.navInner a:hover,.navInner a[aria-current="page"]{color:#ECAE40!important;border-bottom-color:#ECAE40!important;}
+
+/* CAHUBB_MOTORS_CENTER_NO_UNDERLINE_V1 */
+.navInner{justify-content:center;justify-content:safe center;align-items:center;gap:clamp(24px,4vw,56px);}
+.navInner a{border-bottom:0!important;padding:16px 0;flex-shrink:0;text-align:center;text-decoration:none!important;}
+.navInner a:hover,.navInner a[aria-current="page"]{color:#ECAE40!important;border-bottom:0!important;text-decoration:none!important;}
+@media(max-width:600px){.navInner{gap:24px;justify-content:safe center;}}

@@ -20,5 +20,7 @@ export default async function ServiceRequestPage({ params, searchParams }) {
   const selectedPackageName = typeof query?.package === "string" ? query.package.slice(0, 120) : "";
 
   /* CAHUBB_SERVICE_BACK_V1 */
-  return <CAHubbServiceForm service={service} selectedPackageName={selectedPackageName} />;
+  return <CAHubbServiceForm service={service} selectedPackageName={selectedPackageName} fromMotors={query?.from === "motors"} />;
 }
+
+// CAHUBB_SERVICE_ORIGIN_V1
