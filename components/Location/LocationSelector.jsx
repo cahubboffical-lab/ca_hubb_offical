@@ -30,7 +30,7 @@ import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
 import { useNavigate } from "../Common/useNavigate";
 import useGetLocation from "../Layout/useGetLocation";
 
-const LocationSelector = ({ OnHide, setSelectedCity, setIsMapLocation }) => {
+const LocationSelector = ({ OnHide, setSelectedCity, setIsMapLocation, stayOnPage = false }) => {
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const dispatch = useDispatch();
   const { navigate } = useNavigate();
@@ -81,7 +81,7 @@ const LocationSelector = ({ OnHide, setSelectedCity, setIsMapLocation }) => {
       ? dispatch(setKilometerRange(minLength))
       : dispatch(setKilometerRange(0));
     // avoid redirect if already on home page otherwise router.push triggering server side api calls
-    if (pathname !== "/") {
+    if (!stayOnPage && pathname !== "/") {
       navigate("/");
     }
   };
@@ -457,7 +457,7 @@ const LocationSelector = ({ OnHide, setSelectedCity, setIsMapLocation }) => {
 
       {currentView === "countries" ? (
         <div className="flex items-center gap-2 border rounded-sm relative">
-          <SearchAutocomplete saveOnSuggestionClick={true} OnHide={OnHide} />
+          <SearchAutocomplete saveOnSuggestionClick={true} OnHide={OnHide} stayOnPage={stayOnPage} />
         </div>
       ) : (
         <div className="flex items-center gap-2 border rounded-sm relative p-3 ltr:pl-9 rtl:pr-9">

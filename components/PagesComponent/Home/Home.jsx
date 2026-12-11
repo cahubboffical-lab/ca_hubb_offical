@@ -17,6 +17,7 @@ import dynamic from "next/dynamic";
 import LatestNews from "./LatestNews";
 import CommunitySection from "./CommunitySection";
 import HomeServices from "./HomeServices";
+import FeaturedAds from "./FeaturedAds";
 import FuelPrices from "./FuelPrices";
 
 const OfferSlider = dynamic(() => import("./OfferSlider"), {
@@ -24,7 +25,7 @@ const OfferSlider = dynamic(() => import("./OfferSlider"), {
   loading: OfferSliderSkeleton,
 });
 
-const Home = () => {
+const Home = ({ heroMode = "home" }) => {
   const KmRange = useSelector(getKilometerRange);
   const cityData = useSelector(getCityData);
   const currentLanguageCode = useSelector(getCurrentLangCode);
@@ -95,7 +96,7 @@ const Home = () => {
       <div className="ca-elite-home">
       <CAHubbMobileTapFixV76 />
       <CAHubbSpotlightV32 />
-      <SignatureHero />
+      <SignatureHero mode={heroMode} />
       {IsSliderLoading ? (
         <OfferSliderSkeleton />
       ) : (
@@ -106,6 +107,7 @@ const Home = () => {
       )}
       <div className="ca-bento-after-hero">
       <PopularCategories />
+      <FeaturedAds sections={featuredData} loading={IsFeaturedLoading} />
       {IsFeaturedLoading ? (
         <FeaturedSectionsSkeleton />
       ) : (

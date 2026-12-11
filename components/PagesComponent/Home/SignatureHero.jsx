@@ -3,9 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { getCityData } from "@/redux/reducer/locationSlice";
-import { MapPin } from "lucide-react";
+import { MapPin, ShieldCheck, Zap, Headphones } from "lucide-react";
+import PropertyHero from "./PropertyHero";
 import Link from "next/link";
 import {searchPath} from "@/lib/seo-search-url";
+import BannerBreadcrumb from "./BannerBreadcrumb";
 
 // Presentation-only component. Search uses the existing /ads?query= flow; location opens the existing header modal.
 // It never fetches, writes or substitutes listings.
@@ -17,7 +19,23 @@ const CA_V85_SLIDES = [
   "/ca-hubb-hero-v85/jacket.jpg",
   "/ca-hubb-hero-v85/electronics.jpg"
 ];
-export default function SignatureHero() {
+// CAHUBB THREE LANDING HERO V1
+const HERO_MODES = {
+  home: { eyebrow: '', title: 'Buy, Sell & Discover', accent: 'Great Deals', sub: 'Vehicles, Property, Mobiles, Electronics, Furniture and more — all in one marketplace.', placeholder: 'Search vehicles, mobiles, property and more...', browse: 'Browse Listings', post: 'Post Your Ad', category: '' },
+  motors: { eyebrow: 'CA HUBB MOTORS', title: 'Find Your Next Car', accent: 'Buy & Sell Cars, Bikes and Auto Accessories', sub: 'Explore vehicles and bikes on CA HUBB. Find your next ride with confidence.', placeholder: 'Search vehicles...', browse: 'Browse Vehicles', post: 'Post Your Ad', category: 'cars-vehicles' },
+  property: { eyebrow: 'CA HUBB PROPERTY', title: 'Find Your Ideal Property', accent: 'Buy, Rent & Sell Homes, Plots and Commercial Spaces', sub: 'Explore houses, apartments, land and rental properties in Pakistan.', placeholder: 'Search houses, apartments, plots...', browse: 'Browse Properties', post: 'Post Your Property', category: 'property' }
+  ,electronics: { eyebrow: '', title: 'Find Your Next', accent: 'Electronics Deal', sub: 'Explore mobiles, laptops, audio, cameras and more on CA HUBB.', placeholder: 'Search electronics, mobiles, laptops...', browse: 'Browse Electronics', post: 'Post Your Ad', category: 'electronics' }
+};
+export default function SignatureHero({ mode = 'home' }) {
+  const content = HERO_MODES[mode] || HERO_MODES.home;
+  const isHome = mode === 'home';
+  const browseHref = content.category ? '/ads?category='+encodeURIComponent(content.category) : '/ads';
+  const selectedCity = useSelector(getCityData);
+  const buildSearch = term => {
+    const params = new URLSearchParams({query:term.trim()});
+    if (content.category) params.set("category", content.category);
+    return searchPath(params);
+  };
   const [query, setQuery] = useState("");
   // Keep loaded slides mounted so a slow request cannot expose the background.
   const [hero, setHero] = useState({ current: 0, previous: null, requested: 1 });
@@ -31,6 +49,7 @@ export default function SignatureHero() {
   };
 
   useEffect(() => {
+    if (!isHome) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setHero(current => ({ ...current, requested: Math.max(current.requested, 2) }));
     const timer = window.setInterval(() => {
@@ -43,9 +62,8 @@ export default function SignatureHero() {
       });
     }, 4500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [isHome]);
 
-  const selectedCity = useSelector(getCityData);
   const locationLabel = selectedCity?.address_translated || selectedCity?.formattedAddress || "Add Location";
   const openExistingLocationModal = () => window.dispatchEvent(new Event("ca-hubb-v11-open-location"));
   // CA HUBB V33: Speech recognition searches existing real listings; never records audio server-side.
@@ -67,7 +85,7 @@ export default function SignatureHero() {
         if (!phrase) return;
         setQuery(phrase);
         // Reuse CA HUBB's normal listings search route, not a third-party search engine.
-        window.location.assign(searchPath(new URLSearchParams({query:phrase})));
+        window.location.assign(buildSearch(phrase));
       };
       recognition.onerror = (event) => {
         setVoiceListening(false);
@@ -78,30 +96,33 @@ export default function SignatureHero() {
       setVoiceListening(true);
     } catch (error) { setVoiceListening(false); window.alert("Voice search is unavailable. Please type your search."); }
   };
+  if (mode === "property") return <PropertyHero />;
   return (
-    <section className="ca-elite-hero container" aria-label="Explore CA HUBB marketplace">
+    <section className={`ca-elite-hero container cah-three-hero cah-three-${mode}`} aria-label={content.eyebrow}>
+      {mode === "electronics" && <BannerBreadcrumb title="Electronics" />}
       <div className="ca-elite-hero-inner">
         <div className="ca-elite-hero-copy">
-          <p className="ca-elite-eyebrow">CA HUBB · BUY & SELL MARKETPLACE</p>
-          <h1>Find your next <span>great deal.</span></h1>
-          <p className="ca-elite-hero-sub">Explore vehicles, mobiles, property and more on CA HUBB.</p>
-          <form className="ca-elite-hero-search" action="/ads" method="get" role="search" onSubmit={e=>{e.preventDefault();window.location.assign(searchPath(new URLSearchParams({query:query.trim()})));}}>
+          {content.eyebrow && <p className="ca-elite-eyebrow">{content.eyebrow}</p>}
+          <h1>{content.title}<span>{content.accent}</span></h1>
+          <p className="ca-elite-hero-sub">{content.sub}</p>
+          <form className="ca-elite-hero-search" action="/ads" method="get" role="search" onSubmit={e=>{e.preventDefault();window.location.assign(buildSearch(query));}}>
             <label className="sr-only" htmlFor="ca-elite-search-query">Search listings</label>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="ca-elite-search-query" type="search" name="query" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search vehicles, mobiles, property..." />
+            <input id="ca-elite-search-query" type="search" name="query" value={query} onChange={e => setQuery(e.target.value)} placeholder={content.placeholder} />
             
             <button type="button" className="ca-v33-mic" data-listening={voiceListening ? "true" : "false"} onClick={startVoiceSearchV33} aria-label={voiceListening ? "Stop voice search" : "Search by voice"} title={voiceListening ? "Listening — click to stop" : "Speak to search CA HUBB listings"}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg>
-            </button><button type="submit" aria-label="Search listings">Search</button>
+            </button><button type="button" className="cah-search-location" onClick={openExistingLocationModal} title={locationLabel} aria-label={`Select location: ${locationLabel}`}><MapPin size={16} aria-hidden="true"/><span>{locationLabel}</span></button><button type="submit" aria-label="Search listings">Search</button>
           </form>
+          <div className="cah-hero-benefits"><span><ShieldCheck size={17} aria-hidden="true"/> Buy & Sell</span><span><Zap size={17} aria-hidden="true"/> Quick Listings</span><span><Headphones size={17} aria-hidden="true"/> Support</span></div>
           <div className="ca-elite-hero-links">
-            <Link href="/ads">Browse listings <span aria-hidden="true">→</span></Link>
-            <Link href="/ad-listing">Post your ad <span aria-hidden="true">↗</span></Link>
-            <button type="button" className="ca-v11-location-action" onClick={openExistingLocationModal} title={locationLabel}><MapPin size={15} aria-hidden="true"/><span>{locationLabel}</span></button>
+            <Link href="/ad-listing" className="cah-hero-post">{content.post} <span aria-hidden="true">→</span></Link>
+            <Link href={browseHref} className="cah-hero-browse">{content.browse} <span aria-hidden="true">→</span></Link>
+
           </div>
         </div>
-        <div className="ca-elite-hero-visual" aria-hidden="true">
-          <div style={{ display: "grid", width: "100%", maxWidth: 500, isolation: "isolate", borderRadius: 18 }}>
+        {mode !== "electronics" && <div className="ca-elite-hero-visual" aria-hidden="true">
+          {isHome ? <div style={{ display: "grid", width: "100%", maxWidth: 500, isolation: "isolate", borderRadius: 18 }}>
             {CA_V85_SLIDES.slice(0, hero.requested).map((src, index) => (
               <img
                 key={src}
@@ -124,8 +145,8 @@ export default function SignatureHero() {
                 }}
               />
             ))}
-          </div>
-        </div>
+          </div> : <img src={`/ca-hubb-landing-hero/${mode}.webp`} alt="" decoding="async" fetchPriority="high" className="cah-special-art" />}
+        </div>}
       </div>
     </section>
   );

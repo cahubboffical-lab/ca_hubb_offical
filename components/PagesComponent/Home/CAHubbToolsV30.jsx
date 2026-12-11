@@ -86,10 +86,10 @@ function CurrencyCard() {
 function ExternalCard({title,description,href,icon:Icon,cta}) {
   return <section className="cah-v30-tool cah-v30-external"><h3><Icon size={18}/>{title}</h3><p>{description}</p><a href={href} target="_blank" rel="noopener noreferrer">{cta}<ArrowUpRight size={16}/></a><small className="cah-v30-footnote">Official Punjab government portal opens in a new tab. Verification takes place there, not on CA HUBB.</small></section>
 }
-export default function CAHubbToolsV30() {return <>
+export default function CAHubbToolsV30({motorsOnly = false}) {return <>
   <LoanCard/>
-  <AreaCard/>
-  <CurrencyCard/>
+  {!motorsOnly && <AreaCard/>}
+  {!motorsOnly && <CurrencyCard/>}
   <ExternalCard title="Vehicle verification" description="Check Punjab vehicle registration details through the official MTMIS service." href="https://mtmis.excise.punjab.gov.pk/" cta="Verify vehicle" icon={ShieldCheck}/>
-  <ExternalCard title="License verification" description="Verify a Punjab driving license using the official DLIMS portal." href="https://dlims.punjab.gov.pk/index.php/verify" cta="Verify license" icon={BadgeCheck}/>
+  <ExternalCard title="License verification" description="Verify a Punjab driving license using the official DLIMS portal." href="https://dlims.punjab.gov.pk/verify" cta="Verify license" icon={BadgeCheck}/>
 </>}

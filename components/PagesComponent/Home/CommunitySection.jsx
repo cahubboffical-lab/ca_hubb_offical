@@ -1,4 +1,8 @@
 "use client";
+import { readNewsPage } from './newsPagination';
+
+import newsStyles from './NewsPagination.module.css';
+
 import { newsPath } from "@/lib/seo-news-url";
 import { seoLanguageUrl } from "@/lib/seo-language-url";
 import Link from "next/link";
@@ -43,9 +47,10 @@ const formatDate = (value) => {
   }
 };
 
-export default function CommunitySection() {
+export default function CommunitySection({newsOnly=false} = {}) {
   const [lang, setLang] = useState("en");
   const [news, setNews] = useState([]);
+
   const [blogs, setBlogs] = useState([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [blogLoading, setBlogLoading] = useState(true);
@@ -59,30 +64,17 @@ export default function CommunitySection() {
   useEffect(() => {
     let cancelled = false;
     setNewsLoading(true);
-    fetch(`${apiBase}news?page=1`, { headers: { "Content-Language": lang } })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((json) => {
-        const payload = json?.data || {};
-        const rows = Array.isArray(payload?.data) ? payload.data : [];
-        if (!cancelled) setNews(rows.slice(0, 4));
-      })
-      .catch(() => {
-        if (!cancelled) setNews([]);
-      })
-      .finally(() => {
-        if (!cancelled) setNewsLoading(false);
-      });
+    const controller=new AbortController();
+    readNewsPage(1,5,lang,controller.signal).then(({rows})=>{if(!cancelled)setNews(rows);}).catch(()=>{if(!cancelled)setNews([]);}).finally(()=>{if(!cancelled)setNewsLoading(false);});
 
     return () => {
-      cancelled = true;
+      cancelled = true; controller.abort();
     };
   }, [lang]);
 
   useEffect(() => {
     let cancelled = false;
+    if(newsOnly) return;
     setBlogLoading(true);
     getBlogsApi
       .getBlogs({ page: 1 })
@@ -102,41 +94,45 @@ export default function CommunitySection() {
     };
   }, [lang]);
 
-  return (
-    <section className="container ca-community" aria-labelledby="ca-community-title">
-      <div className="ca-community-heading">
-        <h2 id="ca-community-title">Our Community</h2>
-      </div>
+  const renderNewsItem = (item, featured = false) => (
+    <Link
+      key={item.id}
+      href={seoLanguageUrl(newsPath(item), lang)}
+      className={`ca-community-news-item ${featured ? "cah-news-lead" : "cah-news-side"}`}
+    >
+      {item.cover_image ? <img className={featured ? "cah-news-lead-image" : ""} src={item.cover_image} alt="" loading="lazy" /> : <span className={`ca-community-thumb-placeholder ${featured ? "cah-news-lead-image" : ""}`} />}
+      <span className="ca-community-news-copy">
+        <h4>{newsTitle(item, lang)}</h4>
+        <span className="ca-community-news-meta">{formatDate(item.created_at)}</span>
+      </span>
+    </Link>
+  );
 
-      <div className="ca-community-layout">
+  return (
+    <section className={`container ca-community ${newsOnly ? "cah-news-only" : ""}`} aria-label={newsOnly ? "Latest News" : "Our Community"}>
+      {!newsOnly && <div className="ca-community-heading">
+        <h2 id="ca-community-title">Our Community</h2>
+      </div>}
+
+      <div className="ca-community-layout" style={newsOnly?{display:"block"}:undefined}>
         <div className="ca-community-news-panel">
           <div className="ca-community-panel-head">
             <h3>News</h3>
             <Link href={seoLanguageUrl(`/news`, lang)}>View All</Link>
           </div>
 
-          <div className="ca-community-news-list">
+          <div className={`ca-community-news-list ${newsStyles.previewGrid} cah-news-columns`}>
             {newsLoading && <p className="ca-community-status">Loading latest news...</p>}
             {!newsLoading && news.length === 0 && (
               <p className="ca-community-status">No news available right now.</p>
             )}
-            {news.map((item) => (
-              <Link
-                key={item.id}
-                href={seoLanguageUrl(newsPath(item), lang)}
-                className="ca-community-news-item"
-              >
-                {item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <span className="ca-community-thumb-placeholder" />}
-                <span className="ca-community-news-copy">
-                  <h4>{newsTitle(item, lang)}</h4>
-                  <span className="ca-community-news-meta">{formatDate(item.created_at)}</span>
-                </span>
-              </Link>
-            ))}
+            {!newsLoading && news.length > 0 && <div className="cah-news-featured-column">{renderNewsItem(news[0], true)}</div>}
+            {!newsLoading && news.length > 1 && <div className="cah-news-side-column">{news.slice(1, 5).map(item => renderNewsItem(item))}</div>}
           </div>
+          
         </div>
 
-        <div className="ca-community-blogs-panel">
+        {!newsOnly && <div className="ca-community-blogs-panel">
           <div className="ca-community-panel-head">
             <h3>Blogs</h3>
             <Link href={seoLanguageUrl(`/blogs`, lang)}>View All</Link>
@@ -160,8 +156,11 @@ export default function CommunitySection() {
               </Link>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );
 }
+// CAHUBB_NEWS_PAGINATION_V1
+
+// CAHUBB_NEWS_LAYOUT_V2
