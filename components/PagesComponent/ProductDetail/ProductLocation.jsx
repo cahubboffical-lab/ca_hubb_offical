@@ -36,7 +36,7 @@ const ProductLocation = ({ productDetails }) => {
         </div>
         <div>
           <button
-            className="border px-4 py-2 rounded-md w-full flex items-center gap-2 text-base  justify-center"
+            className="cah-map-action border px-4 py-2 rounded-md w-full flex items-center gap-2 text-base  justify-center"
             onClick={handleShowMapClick}
           >
             {t("showOnMap")}

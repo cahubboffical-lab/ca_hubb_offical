@@ -21,6 +21,7 @@ const SearchAutocomplete = ({
   saveOnSuggestionClick,
   OnHide,
   setSelectedLocation,
+  stayOnPage = false,
 }) => {
   const isSuggestionClick = useRef(false);
   const IsPaidApi = useSelector(getIsPaidApi);
@@ -157,7 +158,7 @@ const SearchAutocomplete = ({
         saveCity(data);
         OnHide?.();
         // avoid redirect if already on home page otherwise router.push triggering server side api calls
-        if (pathname !== "/") {
+        if (!stayOnPage && pathname !== "/") {
           navigate("/");
         }
       } else {
@@ -181,7 +182,7 @@ const SearchAutocomplete = ({
         saveCity(data);
         OnHide?.();
         // avoid redirect if already on home page otherwise router.push triggering server side api calls
-        if (pathname !== "/") {
+        if (!stayOnPage && pathname !== "/") {
           navigate("/");
         }
       } else {

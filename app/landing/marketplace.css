@@ -2,7 +2,7 @@
 .ca-app-marketplace {
   --ca-navy: #293850;
   --ca-dark: #0f172a;
-  --ca-gold: #c9a227;
+  --ca-gold: var(--ca-brand-gold);
   --ca-coral: #fa6e53;
   --ca-bg: #f6f5fa;
   --primary: var(--ca-navy);
@@ -53,8 +53,8 @@
   .ca-app-bottom-icon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
   .ca-app-bottom-icon img { width: 24px; height: 24px; filter: brightness(0) invert(1); opacity: .75; }
   .ca-app-is-active .ca-app-bottom-icon img { filter: invert(68%) sepia(39%) saturate(762%) hue-rotate(3deg) brightness(92%) contrast(88%); opacity:1; }
-  .ca-app-is-active { color: #c9a227; }
-  .ca-app-post-link .ca-app-bottom-icon { width: 55px; height: 55px; border-radius: 19px; margin-top:-23px; background: #c9a227; color:#0f172a; border: 4px solid #0f172a; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .ca-app-is-active { color: var(--ca-brand-gold); }
+  .ca-app-post-link .ca-app-bottom-icon { width: 55px; height: 55px; border-radius: 19px; margin-top:-23px; background: var(--ca-brand-gold); color:#0f172a; border: 4px solid #0f172a; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
   .ca-app-post-link .ca-app-bottom-label { color: white; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -7,7 +7,7 @@ import LocationSelector from "./LocationSelector";
 import MapLocation from "./MapLocation";
 import { getIsPaidApi } from "@/redux/reducer/settingSlice";
 
-const LocationModal = ({ IsLocationModalOpen, setIsLocationModalOpen }) => {
+const LocationModal = ({ IsLocationModalOpen, setIsLocationModalOpen, stayOnPage = false }) => {
   const IsPaidApi = useSelector(getIsPaidApi);
   const [IsMapLocation, setIsMapLocation] = useState(IsPaidApi);
   const cityData = useSelector(getCityData);
@@ -25,12 +25,14 @@ const LocationModal = ({ IsLocationModalOpen, setIsLocationModalOpen }) => {
             selectedCity={selectedCity}
             setSelectedCity={setSelectedCity}
             setIsMapLocation={setIsMapLocation}
+            stayOnPage={stayOnPage}
             IsPaidApi={IsPaidApi}
           />
         ) : (
           <LocationSelector
             OnHide={() => setIsLocationModalOpen(false)}
             setSelectedCity={setSelectedCity}
+            stayOnPage={stayOnPage}
             IsMapLocation={IsMapLocation}
             setIsMapLocation={setIsMapLocation}
           />

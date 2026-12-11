@@ -35,14 +35,14 @@ export default function CAHubbAppPromoV28() {
 
         <div className="cah-v38-visual" aria-label="CA HUBB app QR and previews">
           <div className="cah-v38-qr-block">
-            <a href="https://www.google.com/search?q=CA+HUBB" target="_blank" rel="noopener noreferrer" aria-label="Search for CA HUBB on Google" className="cah-v38-qr-link">
-              <img src="/assets/cahubb-google-search-qr-v9.png" width="132" height="132" loading="lazy" decoding="async" alt="Scan to search for CA HUBB on Google" />
-            </a>
+            <div className="cah-v38-qr-link">
+              <img src="/assets/cahubb-google-search-qr-v9.png" width="132" height="132" loading="lazy" decoding="async" alt="Scan to download CA HUBB from your app store" />
+            </div>
             <div className="cah-v38-qr-explain">
               <svg viewBox="0 0 110 54" width="96" height="46" fill="none" aria-hidden="true">
                 <path d="M3 43 C35 4 75 4 100 30 M88 26 L101 31 L98 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>Scan the QR<br />to find CA HUBB</span>
+              <span>Scan the QR<br />to download CA HUBB</span>
             </div>
           </div>
 

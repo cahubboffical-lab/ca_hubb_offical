@@ -34,6 +34,7 @@ const MapLocation = ({
   setSelectedCity,
   setIsMapLocation,
   IsPaidApi,
+  stayOnPage = false,
 }) => {
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const dispatch = useDispatch();
@@ -95,7 +96,7 @@ const MapLocation = ({
     toast.success(t("locationSaved"));
     OnHide();
     // avoid redirect if already on home page otherwise router.push triggering server side api calls
-    if (pathname !== "/") {
+    if (!stayOnPage && pathname !== "/") {
       navigate("/");
     }
   };
@@ -107,7 +108,7 @@ const MapLocation = ({
       : dispatch(setKilometerRange(0));
     OnHide();
     // avoid redirect if already on home page otherwise router.push triggering server side api calls
-    if (pathname !== "/") {
+    if (!stayOnPage && pathname !== "/") {
       navigate("/");
     }
   };
@@ -184,7 +185,7 @@ const MapLocation = ({
         <Button variant="outline" onClick={handleReset}>
           {t("reset")}
         </Button>
-        <Button onClick={handleSave}>{t("save")}</Button>
+        <Button className="cah-map-action" onClick={handleSave}>{t("save")}</Button>
       </DialogFooter>
     </>
   );

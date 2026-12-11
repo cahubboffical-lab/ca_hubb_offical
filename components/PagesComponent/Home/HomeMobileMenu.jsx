@@ -31,6 +31,7 @@ import { MdOutlineRateReview, MdWorkOutline } from "react-icons/md";
 import { RiLogoutCircleLine } from "react-icons/ri";
 import { settingsData } from "@/redux/reducer/settingSlice";
 import FilterTree from "@/components/Filter/FilterTree";
+import { usePropertySection } from "./PropertyNavigation.jsx";
 
 const HomeMobileMenu = ({
   setIsLocationModalOpen,
@@ -49,7 +50,8 @@ const HomeMobileMenu = ({
   const pathname = usePathname();
 
   const showMenu = !!UserData;
-  const showCategories = !pathname.startsWith("/ads");
+  const propertySection = usePropertySection();
+  const showCategories = !propertySection && !pathname.startsWith("/ads");
 
   const openLocationEditModal = () => {
     setIsOpen(false);

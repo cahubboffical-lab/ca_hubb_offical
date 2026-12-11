@@ -1,3 +1,4 @@
+// CAHUBB THREE LANDING HERO V1
 "use client";
 import LanguageDropdown from "@/components/Common/LanguageDropdown";
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
@@ -38,6 +39,8 @@ import { useNavigate } from "@/components/Common/useNavigate.jsx";
 import { usePathname } from "next/navigation.js";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import HeaderCategories from "./HeaderCategories.jsx";
+import PropertyNavigation, { usePropertySection } from "./PropertyNavigation.jsx";
+import MotorsNav from "@/components/PagesComponent/Services/MotorsNav";
 import { deleteUser, getAuth } from "firebase/auth";
 import DeleteAccountVerifyOtpModal from "@/components/Auth/DeleteAccountVerifyOtpModal.jsx";
 import useGetCategories from "@/components/Layout/useGetCategories.jsx";
@@ -76,6 +79,7 @@ const HomeHeader = () => {
   const { navigate } = useNavigate();
   const { signOut } = FirebaseData();
   const pathname = usePathname();
+  const propertySection = usePropertySection();
 
   // 🔌 Redux State (via useSelector)
 
@@ -250,7 +254,7 @@ const HomeHeader = () => {
 
   return (
     <>
-      <header className={`py-5 border-b ${pathname === "/" ? "ca-v11-home-header" : ""}`}>
+      <header className={`py-5 border-b ${["/", "/motors", "/property", "/electronics"].includes(pathname) ? "ca-v11-home-header" : ""}`}>
         <nav className="container">
           <div className="space-between">
             <CustomLink href={pathname === "/landing" ? "/landing" : "/"}>
@@ -258,6 +262,16 @@ const HomeHeader = () => {
                 <img src="/ca-hubb-design/logo-header.png" width="66" height="66" alt="CA HUBB official app logo" className="ca-official-logo" />
               </span>
             </CustomLink>
+            
+            {/* CAHUBB PHOTO SHORTCUTS V1 */}
+            <div className="cah-photo-shortcuts">
+              {[{ alias: "vehicles", title: "Motors" }, { alias: "property", title: "Property" }, { alias: "electronics", title: "Electronics" }].map(({ alias, title }) => {
+                const actual = cateData?.find(c => c.slug === (alias === "vehicles" ? "cars-vehicles" : alias));
+                const slug = actual?.slug || (alias === "vehicles" ? "cars-vehicles" : alias);
+                const href = alias === "vehicles" ? "/motors" : alias === "property" ? "/property" : "/electronics";
+                return <CustomLink key={alias} href={href} aria-current={(alias === "property" ? propertySection : pathname === href) ? "page" : undefined} className="cah-photo-shortcut"><img src={alias === "vehicles" ? "/ca-hubb-navbar-transparent/vehicles.png" : alias === "property" ? "/ca-hubb-navbar-transparent/property.png" : "/ca-hubb-category-blue-transparent/computers-networking.webp"} alt="" width="58" height="44" /><span>{title}</span></CustomLink>;
+              })}
+            </div>
             {/* desktop category search select */}
 
             {isLargeScreen && (
@@ -347,7 +361,7 @@ const HomeHeader = () => {
           )}
         </nav>
       </header>
-      {isCategoryLoading && !cateData.length ? (
+      {propertySection ? <PropertyNavigation /> : (pathname === "/motors" || pathname.startsWith("/motors/")) ? <MotorsNav /> : isCategoryLoading && !cateData.length ? (
         <HeaderCategoriesSkeleton />
       ) : (
         cateData &&

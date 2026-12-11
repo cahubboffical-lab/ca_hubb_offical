@@ -12,7 +12,7 @@ import { allItemApi } from "@/utils/api";
 import { Info, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-const AllItems = ({ cityData, KmRange }) => {
+const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
   const dispatch = useDispatch();
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const [AllItem, setAllItem] = useState([]);
@@ -33,6 +33,7 @@ const AllItems = ({ cityData, KmRange }) => {
         page,
         current_page: "home",
       };
+      if (category) params.category = category;
       if (Number(KmRange) > 0 && (cityData?.areaId || cityData?.city)) {
         // Add location-based parameters for non-demo mode
         params.radius = KmRange;
