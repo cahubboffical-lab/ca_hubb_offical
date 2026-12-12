@@ -1,0 +1,87 @@
+.banner {
+  background: linear-gradient(
+    119deg,
+    #101d35 0%,
+    #1f3656 62%,
+    #344c66 100%
+  );
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  right: 5%;
+  top: -70%;
+  border-radius: 50%;
+  background: rgba(236, 174, 64, .09);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.content {
+  position: relative;
+}
+
+.panel {
+  grid-template-columns:
+    minmax(0, 1.65fr)
+    minmax(0, 1fr)
+    auto;
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #09243e;
+  font: inherit;
+  font-size: 14px;
+}
+
+.input::placeholder {
+  color: #7b8798;
+  opacity: 1;
+}
+
+@media (max-width: 991px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding-top: 58px;
+    padding-bottom: 24px;
+  }
+}
+
+/* CAHUBB ELECTRONICS BACKGROUND V1 */
+
+.banner {
+    background:
+        linear-gradient(
+            180deg,
+            rgba(0, 15, 30, .22),
+            rgba(0, 15, 30, .15)
+        ),
+        url('/ca-hubb-landing-hero/electronics-hero.webp')
+        center center / cover no-repeat !important;
+}
+
+.banner::before {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .banner {
+        background-position: center center !important;
+    }
+}
+
+/* END CAHUBB ELECTRONICS BACKGROUND V1 */

@@ -1,0 +1,167 @@
+ .page{max-width:1440px;margin:auto;padding:24px 24px 48px;color:#09243e}.crumb{font-size:13px;color:#64748b;margin-bottom:20px}.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:linear-gradient(125deg,#eef2f7,#eef2f7);padding:42px;border-radius:23px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:#09243e}.hero h1,.heading{font-size:clamp(30px,4vw,48px);line-height:1.12;font-weight:800;margin:14px 0}.hero h1 span{color:#09243e}.hero p{max-width:440px;color:#52677b;line-height:1.7}.heroIcon{display:flex;align-items:center;gap:12px;color:#09243e;margin-top:30px}.heroIcon svg{background:#fff;border-radius:16px;padding:12px;box-sizing:content-box}.card{background:white;border:1px solid #dce4ec;border-radius:18px;padding:22px;min-width:0;box-shadow:0 5px 18px #09243e08}.card h2,.section h2{font-size:21px;font-weight:800;margin-bottom:18px}.form{display:grid;gap:15px}.form label,.field{display:grid;gap:7px;font-weight:700;font-size:14px;min-width:0}.form input[type=number]{width:100%;min-height:46px;border:1px solid #dce4ec;border-radius:10px;padding:10px 13px;background:white;color:#09243e}.form input:focus{outline:2px solid #09243e;outline-offset:1px}.form input[type=range]{width:100%;accent-color:#09243e}.form small,.presets small,.note{font-size:12px;color:#64748b;font-weight:400;line-height:1.6}.field>button{width:100%;min-width:0}.loan{display:flex;justify-content:space-between;gap:10px;padding:12px;background:#eef2f7;border-radius:10px;font-size:14px;flex-wrap:wrap}.primary{display:flex;align-items:center;justify-content:center;gap:8px;background:#09243e;color:white;border:0;border-radius:10px;padding:13px;font-weight:750;cursor:pointer}.primary:hover{background:#163d5b}.section{margin-top:32px}.presets,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.presets>a,.presets>article{display:grid;gap:10px;border:1px solid #dce4ec;border-radius:16px;padding:20px;color:#09243e}.presets>a:hover{border-color:#09243e}.presets svg,.presets span{color:#09243e}.presets span{display:flex;align-items:center;gap:6px;font-size:13px}.layout{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,2fr);gap:22px;align-items:start}.results{display:grid;gap:15px;min-width:0}.total{background:linear-gradient(120deg,#09243e,#09243e);color:white;padding:28px;border-radius:18px;display:grid;gap:10px}.total strong{font-size:clamp(26px,4vw,42px);color:#ecae40;overflow-wrap:anywhere}.metrics .card{display:grid;gap:8px;padding:16px}.metrics span{font-size:12px;color:#64748b}.metrics strong{overflow-wrap:anywhere}.chart{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.donut{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;margin:auto}.donut>div{width:148px;height:148px;background:white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;gap:6px}.donut strong{font-size:14px;overflow-wrap:anywhere}.legend{flex:1;min-width:160px}.legend p{display:grid;grid-template-columns:12px 1fr;gap:7px;margin:12px 0;font-size:13px}.legend b{grid-column:2}.legend i{width:10px;height:10px;background:#09243e;border-radius:3px;margin-top:4px}.legend p:nth-child(2) i{background:#ecae40}.line{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e6ecef;padding:14px 0;font-size:14px;flex-wrap:wrap}.note{display:flex;gap:8px;margin-top:25px}.note svg{flex-shrink:0}.error{color:#b42318;font-size:13px}@media(max-width:850px){.hero,.layout{grid-template-columns:1fr}.hero{padding:24px;gap:20px}}@media(max-width:560px){.page{padding:16px 12px 32px}.hero,.card{padding:16px}.presets,.metrics{grid-template-columns:1fr}.heroIcon{display:none}}
+
+.heroHeading{background:#09243e;color:white;border-radius:23px;padding:28px 32px;margin-bottom:20px}.heroHeading .eyebrow{color:#ecae40}.heroHeading h1{font-size:clamp(28px,3vw,42px);font-weight:800;line-height:1.15;margin:10px 0}.heroHeading h1 span{color:#ecae40}.heroHeading p{color:white;margin:0}.hero{background:transparent;padding:0;gap:22px;align-items:stretch}.summary{background:#eef2f7;border:1px solid #dce4ec;border-radius:18px;padding:28px;display:grid;align-content:center;gap:18px;min-width:0}.summary h2{font-size:22px;font-weight:800}.summary>div{display:grid;gap:6px;border-top:1px solid #dce4ec;padding-top:16px}.summary span{font-size:14px;color:#52677b}.summary strong{font-size:clamp(20px,2vw,28px);overflow-wrap:anywhere}.summary>div:last-child strong{color:#09243e}.form input[type=range]{accent-color:#ecae40}.form input:focus{outline-color:#ecae40}.presets svg,.presets span{color:#09243e}@media(max-width:560px){.heroHeading,.summary{padding:20px}}
+
+
+/* CAHUBB HOME LOAN UI CONSISTENCY V2 */
+
+.heroHeading {
+    background: linear-gradient(
+        120deg, #eef2f7, #f7f4ed
+    ) !important;
+    color: #09243e !important;
+    border-radius: 23px;
+    padding: 38px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: none;
+}
+
+.heroHeading .eyebrow {
+    display: none;
+}
+
+.heroHeading h1 {
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+    color: #09243e !important;
+    margin: 0;
+}
+
+.heroHeading h1 span {
+    color: #ac7419 !important;
+}
+
+.heroHeading p {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #52677b !important;
+    margin: 8px 0 0;
+}
+
+.crumb {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 18px;
+}
+
+.card h2,
+.section h2,
+.summary h2 {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    color: #09243e;
+}
+
+.form label,
+.field {
+    font-size: 13px;
+    font-weight: 650;
+    color: #09243e;
+}
+
+.form input[type="number"] {
+    min-height: 44px;
+    border: 1px solid #e0e5ea;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.form input[type="number"]:focus {
+    outline: none;
+    border-color: #ecae40;
+    box-shadow: 0 0 0 2px #ecae4040;
+}
+
+.primary {
+    background: #09243e;
+    color: #fff;
+    border-radius: 9px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.summary {
+    background: #eef2f7;
+    border-radius: 18px;
+}
+
+@media (max-width: 540px) {
+    .heroHeading {
+        padding: 24px 12px;
+    }
+
+    .heroHeading p {
+        font-size: 14px;
+    }
+}
+
+/* END CAHUBB HOME LOAN UI CONSISTENCY V2 */
+
+
+/* CAHUBB HOME LOAN SIMPLE LANDING */
+
+.hero {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    background: transparent;
+}
+
+.hero > .card {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.loanAbout {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-top: 32px;
+    padding: 26px;
+    background: #eef2f7;
+    border: 1px solid #dbe3ec;
+    border-radius: 18px;
+    color: #09243e;
+}
+
+.loanAbout > svg {
+    flex-shrink: 0;
+    color: #ac7419;
+}
+
+.loanAbout h2 {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0 0 10px;
+    color: #09243e;
+}
+
+.loanAbout p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #52677b;
+    margin: 0;
+}
+
+.form input[type="range"] {
+    accent-color: #ecae40;
+}
+
+@media (max-width: 600px) {
+    .loanAbout {
+        padding: 18px;
+        align-items: flex-start;
+        gap: 14px;
+    }
+}
+
+/* END HOME LOAN SIMPLE LANDING */

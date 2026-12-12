@@ -1,0 +1,4 @@
+import Layout from '@/components/Layout/Layout';
+import AreaGuide from '@/components/PagesComponent/PropertyTools/AreaGuide';
+export const metadata={title:'Area Guide | CA HUBB',description:'Explore neighborhoods and property listings.'};
+export default function Page(){return <Layout><AreaGuide/></Layout>;}
