@@ -142,8 +142,8 @@ const ProfileSubscription = () => {
                   }}
                   className="w-full"
                 >
-                  <CarouselPrevious className="flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
-                  <CarouselNext className="flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
+                  <CarouselPrevious className="flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
+                  <CarouselNext className="flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
                   <CarouselContent
                     className={`gap-4 ${hasListingDiscount ? "pt-6" : ""}`}
                   >
@@ -183,8 +183,8 @@ const ProfileSubscription = () => {
               }}
               className="w-full"
             >
-              <CarouselPrevious className="flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
-              <CarouselNext className="flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
+              <CarouselPrevious className="flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
+              <CarouselNext className="flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
 
               <CarouselContent
                 className={`gap-4 ${hasAdDiscount ? "pt-6" : ""}`}

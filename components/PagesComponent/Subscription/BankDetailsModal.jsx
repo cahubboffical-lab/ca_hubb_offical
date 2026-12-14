@@ -98,7 +98,7 @@ const BankDetailsModal = ({ packageId, bankDetails }) => {
                   {t("cancel")}
                 </button>
                 <button
-                  className="px-4 py-2 bg-primary flex-1 text-white rounded whitespace-nowrap disabled:opacity-66"
+                  className="px-4 py-2 bg-[#0B1E34] flex-1 text-white rounded whitespace-nowrap disabled:opacity-66"
                   onClick={handleConfirmPayment}
                   disabled={IsConfirmingPayment}
                 >
