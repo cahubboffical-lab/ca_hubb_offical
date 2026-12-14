@@ -10,9 +10,17 @@ import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
 import { t } from "@/utils";
 import { allItemApi } from "@/utils/api";
 import { Info, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getCityData, getKilometerRange } from "@/redux/reducer/locationSlice";
+import { scopeCategories, scopedPages, mergeItems } from "@/lib/marketplace-listing-scope";
 import { useDispatch, useSelector } from "react-redux";
-const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
+const AllItems = ({ cityData: suppliedCity, KmRange: suppliedRange, category }) => {
+  const savedCity = useSelector(getCityData);
+  const savedRange = useSelector(getKilometerRange);
+  const cityData = suppliedCity ?? savedCity ?? {};
+  const KmRange = suppliedRange ?? savedRange ?? 0;
+  const scopeRef = useRef({cats: [], next: {}});
+  const requestRef = useRef(0);
   const dispatch = useDispatch();
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const [AllItem, setAllItem] = useState([]);
@@ -25,6 +33,7 @@ const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
   const [locationAlertMessage, setLocationAlertMessage] = useState("");
 
   const getAllItemData = async (page) => {
+    const request = ++requestRef.current;
     if (page === 1) {
       setIsLoading(true);
     }
@@ -33,7 +42,6 @@ const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
         page,
         current_page: "home",
       };
-      if (category) params.category = category;
       if (Number(KmRange) > 0 && (cityData?.areaId || cityData?.city)) {
         // Add location-based parameters for non-demo mode
         params.radius = KmRange;
@@ -52,7 +60,23 @@ const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
         }
       }
 
+      if (category) {
+        let {cats, next} = scopeRef.current;
+        if (page === 1) {
+          cats = await scopeCategories(category);
+          next = Object.fromEntries(cats.map(c => [c.id, 1]));
+        }
+        const result = await scopedPages(cats, next, params);
+        if (request !== requestRef.current) return;
+        scopeRef.current = {cats, next: result.next};
+        setAllItem(prev => mergeItems(page === 1 ? [] : prev, result.items));
+        setHasMore(Object.values(result.next).some(Boolean));
+        setCurrentPage(page);
+        setLocationAlertMessage(result.message);
+        return;
+      }
       const response = await allItemApi.getItems(params);
+      if (request !== requestRef.current) return;
       if (response.data?.error === true) {
         throw new Error(response.data?.message);
       }
@@ -75,26 +99,34 @@ const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
         if (page === 1) {
           setAllItem(data);
         } else {
-          setAllItem((prevData) => [...prevData, ...data]);
+          setAllItem((prevData) => mergeItems(prevData, data));
         }
         const currentPage = response?.data?.data?.current_page;
         const lastPage = response?.data?.data?.last_page;
         setHasMore(currentPage < lastPage);
         setCurrentPage(currentPage);
       } else {
-        setAllItem([]);
+        if (page === 1) setAllItem([]);
+        setHasMore(false);
       }
     } catch (error) {
       console.error("Error:", error);
     } finally {
-      setIsLoading(false);
-      setIsLoadMore(false);
+      if (request === requestRef.current) {
+        setIsLoading(false);
+        setIsLoadMore(false);
+      }
     }
   };
 
   useEffect(() => {
+    setAllItem([]);
+    setHasMore(false);
+    setCurrentPage(1);
+    setLocationAlertMessage("");
     getAllItemData(1);
-  }, [cityData.lat, cityData.long, KmRange, CurrentLanguage?.id]);
+    return () => { requestRef.current++; };
+  }, [cityData.lat, cityData.long, cityData.areaId, cityData.city, cityData.state, cityData.country, KmRange, CurrentLanguage?.id, category]);
 
   const handleLoadMore = () => {
     setIsLoadMore(true);
@@ -150,7 +182,7 @@ const AllItems = ({ cityData = {}, KmRange = 0, category }) => {
         )}
       </div>
 
-      {AllItem && AllItem.length > 0 && hasMore && (
+      {hasMore && !isLoading && (
         <div className="text-center mt-6">
           <Button
             variant="outline"

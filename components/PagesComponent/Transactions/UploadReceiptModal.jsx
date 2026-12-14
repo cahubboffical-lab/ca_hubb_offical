@@ -90,8 +90,8 @@ const UploadReceiptModal = ({
           {!selectedFile ? (
             <div
               {...getRootProps()}
-              className={`border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-all duration-200 cursor-pointer hover:border-primary hover:bg-gray-50 ${
-                isDragActive ? "border-primary bg-gray-50" : ""
+              className={`border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-all duration-200 cursor-pointer hover:border-[#0B1E34] hover:bg-gray-50 ${
+                isDragActive ? "border-[#0B1E34] bg-gray-50" : ""
               }`}
             >
               <input {...getInputProps()} />
@@ -121,7 +121,7 @@ const UploadReceiptModal = ({
             </div>
           )}
           <button
-            className="border-0 bg-primary text-white px-3 py-1.5 rounded w-max self-end disabled:opacity-65"
+            className="border-0 bg-[#0B1E34] text-white px-3 py-1.5 rounded w-max self-end disabled:opacity-65"
             onClick={handleReceiptSubmit}
             disabled={!selectedFile || isUploading}
           >

@@ -21,12 +21,12 @@ function ServiceIcon({ name, featured = false }) {
 }
 
 const tools = [
-  { name: 'Construction Cost', icon: 'cost', href: '/property/coming-soon' },
-  { name: 'Home Loan', icon: 'loan', href: '/property/coming-soon' },
-  { name: 'Area Guide', icon: 'area', href: '/property/coming-soon' },
-  { name: 'Plot Finder', icon: 'plot', href: '/property/coming-soon' },
-  { name: 'Property Trends', icon: 'trends', href: '/property/coming-soon' },
-  { name: 'Smart Property Search', icon: 'search', href: '/property/coming-soon' },
+  { name: 'Construction Cost', icon: 'cost', href: '/property/tools/construction-cost' },
+  { name: 'Home Loan', icon: 'loan', href: '/property/tools/home-loan' },
+  { name: 'Area Guide', icon: 'area', href: '/property/tools/area-guide' },
+  { name: 'Plot Finder', icon: 'plot', href: '/property/tools/plot-finder' },
+  { name: 'Property Trends', icon: 'trends', href: '/property/tools/property-trends' },
+  { name: 'Smart Property Search', icon: 'search', href: '/property/tools/smart-search' },
 ];
 
 function ToolCard({ tool }) {
