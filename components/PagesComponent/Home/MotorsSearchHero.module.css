@@ -1,5 +1,259 @@
-.hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;width:calc(100% - 32px);max-width:1278px;aspect-ratio:2048 / 682;margin:20px auto 32px;border-radius:22px;background:#103b55 url('/ca-hubb-landing-hero/motors-two-cars.webp') center center / 100% auto no-repeat;color:white;container-type:inline-size;}
-.crumb{position:absolute;top:4%;left:2%;display:flex;align-items:center;gap:9px;font-size:clamp(11px,1.05cqw,15px);color:white}.crumb a{color:inherit;text-decoration:none}.crumb a:hover{text-decoration:underline}
-.content{position:absolute;top:16.5%;left:0;width:100%;text-align:center}.content h1{font-size:clamp(24px,2.9cqw,44px);line-height:1.12;letter-spacing:-.025em;font-weight:800;color:white;margin:0 auto 1.5cqw;text-align:center}.underline{display:none}.form{box-sizing:border-box;background:#fff;padding:.85cqw;width:51.2%;margin:0 auto;border-radius:1.5cqw;box-shadow:0 8px 22px #071d3230;color:#0b2036}.top,.bottom{display:grid;gap:.85cqw}.top{grid-template-columns:1.45fr 1fr;margin-bottom:.85cqw}.bottom{grid-template-columns:1fr 1fr .72fr}.field{box-sizing:border-box;display:flex;align-items:center;gap:8px;min-width:0;height:3.25cqw;border:1px solid #d8e2eb;border-radius:.8cqw;padding:0 .85cqw;background:white;color:#12344c}.field svg{flex:none;width:clamp(14px,1.25cqw,19px);height:auto}.field input,.field select{width:100%;min-width:0;border:0;background:transparent;color:#12344c;outline:none;font-family:inherit;font-size:clamp(11px,1.05cqw,15px);padding:0}.field:focus-within{outline:2px solid #ecae40;outline-offset:1px}.gold{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:.8cqw;background:#ecae40!important;color:#0b2036!important;font-size:clamp(12px,1.2cqw,17px);font-weight:700;cursor:pointer;padding:0 8px;min-height:3.25cqw}.gold:hover{background:#f3bc59!important}.gold:focus-visible{outline:2px solid #12344c;outline-offset:2px}
-@media(max-width:900px){.hero{aspect-ratio:auto;min-height:340px;background-size:auto 100%;}.content{position:relative;top:auto;padding:65px 0 36px}.form{width:min(82%,650px);padding:12px;border-radius:14px}.underline{width:180px;height:16px;margin:6px auto 20px}.field,.gold{min-height:44px;border-radius:8px}.top,.bottom{gap:8px}.top{margin-bottom:8px}}
-@media(max-width:540px){.hero{width:calc(100% - 24px);min-height:0;background-size:100% auto;background-position:center bottom;background-color:#103b55}.content{padding:55px 0 48px}.content h1{font-size:26px;padding:0 12px;margin-bottom:18px}.form{width:92%}.top{grid-template-columns:1fr}.bottom{grid-template-columns:1fr 1fr}.bottom button{grid-column:1/-1}.crumb{left:12px;top:15px}.field{padding:0 8px}}
+/* CAHUBB Motors Hero - Property design alignment */
+
+.outer {
+  margin-top: 20px;
+  margin-bottom: 23px;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 100%;
+  min-height: 350px;
+  border-radius: 23px;
+  background: #103b55
+    url('/ca-hubb-landing-hero/motors-two-cars.webp')
+    center center / cover no-repeat;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crumb {
+  position: absolute;
+  top: 23px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  color: #fff;
+}
+
+.crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumb a:hover {
+  text-decoration: underline;
+}
+
+.crumb span:last-child {
+  font-weight: 700;
+}
+
+.content {
+  box-sizing: border-box;
+  width: min(100%, 1060px);
+  min-width: 0;
+  padding: 30px 24px;
+  text-align: center;
+}
+
+.content h1 {
+  color: #fff;
+  margin: 0 0 9px;
+  font-size: clamp(29px, 3.2vw, 44px);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+
+.content h1 span {
+  color: #ecae40;
+  text-shadow: 0 1px 2px rgba(9,36,62,.24);
+}
+
+.subtitle {
+  color: #fff;
+  font-size: clamp(13px, 1.2vw, 16px);
+  font-weight: 500;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.underline {
+  display: none;
+}
+
+.form {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    auto;
+  gap: 9px;
+  padding: 11px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #fff;
+  color: #09243e;
+  text-align: left;
+  box-shadow: 0 8px 24px #09243e20;
+}
+
+.top,
+.bottom {
+  display: contents;
+}
+
+.field {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid #e0e5ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #09243e;
+}
+
+.field svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #09243e;
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+}
+
+.field input::placeholder {
+  color: #7b8798;
+  opacity: 1;
+}
+
+.field select {
+  cursor: pointer;
+}
+
+.field:focus-within {
+  border-color: #ecae40;
+  box-shadow: 0 0 0 2px #ecae4040;
+}
+
+.gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  background: #09243e !important;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 17px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gold svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.gold:hover {
+  background: #163d5b !important;
+}
+
+.gold:focus-visible {
+  outline: 2px solid #ecae40;
+  outline-offset: 3px;
+}
+
+@media (max-width: 991px) {
+  .hero {
+    min-height: 320px;
+  }
+
+  .content {
+    padding-top: 65px;
+  }
+
+  .form {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .gold {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .outer {
+    margin-top: 12px;
+    margin-bottom: 22px;
+  }
+
+  .hero {
+    min-height: 0;
+    border-radius: 17px;
+  }
+
+  .crumb {
+    top: 15px;
+    left: 12px;
+    font-size: 13px;
+  }
+
+  .content {
+    padding: 55px 12px 24px;
+  }
+
+  .content h1 {
+    font-size: clamp(27px,7vw,34px);
+  }
+
+  .subtitle {
+    margin-bottom: 16px;
+  }
+
+  .form {
+    grid-template-columns: minmax(0,1fr);
+    padding: 9px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .field {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+/* CAHUBB_SHARED_DROPDOWNS_V1 */
+.hero {
+  --property-navy: #09243e;
+  --property-gold: var(--ca-brand-gold, #ecae40);
+}
+
+.form > button[role="combobox"],
+.top > button[role="combobox"],
+.bottom > button[role="combobox"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
