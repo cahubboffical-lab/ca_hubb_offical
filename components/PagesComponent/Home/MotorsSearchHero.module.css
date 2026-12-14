@@ -257,3 +257,21 @@
   width: 100%;
   min-height: 44px;
 }
+
+/* CAHUBB PRIMARY HOVER STANDARD */
+
+.gold {
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.gold:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: #163d5b !important;
+    color: #ffffff !important;
+}
+
+.gold:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 2px;
+}
+
+/* END CAHUBB PRIMARY HOVER STANDARD */

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ComponentOne from "./ComponentOne";
 import {
   addItemApi,
@@ -38,6 +38,7 @@ import { isValidPhoneNumber } from "libphonenumber-js/max";
 import { getCurrentCountry } from "@/redux/reducer/locationSlice";
 
 const AdsListing = () => {
+  const initialCategoryHandled = useRef(false);
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const currentCountry = useSelector(getCurrentCountry);
   const [step, setStep] = useState(1);
@@ -108,9 +109,95 @@ const AdsListing = () => {
   let lastItemId = categoryPath[categoryPath.length - 1]?.id;
 
   useEffect(() => {
-    if (step === 1) {
-      handleFetchCategories();
-    }
+    if (step !== 1) return;
+
+    let active = true;
+
+    const initializeCategories = async () => {
+      if (initialCategoryHandled.current) {
+        handleFetchCategories(categoryPath.at(-1));
+        return;
+      }
+
+      const requestedCategory =
+        new URLSearchParams(window.location.search).get("category");
+
+      const allowedCategories = [
+        "cars-vehicles",
+        "property",
+        "electronics"
+      ];
+
+      if (!allowedCategories.includes(requestedCategory)) {
+        initialCategoryHandled.current = true;
+        handleFetchCategories();
+        return;
+      }
+
+      setCategoriesLoading(true);
+
+      try {
+        let page = 1;
+        let rootCategory = null;
+
+        while (active) {
+          const res = await categoryApi.getCategory({
+            listing: 1,
+            page
+          });
+
+          if (!active) return;
+
+          const payload = res?.data?.data;
+
+          if (
+            res?.data?.error !== false ||
+            !Array.isArray(payload?.data)
+          ) {
+            throw new Error("Unable to load listing categories");
+          }
+
+          rootCategory = payload.data.find(
+            item => String(item?.slug || "").toLowerCase()
+              === requestedCategory
+          );
+
+          if (rootCategory) break;
+
+          const lastPage = Number(payload.last_page) || 1;
+
+          if (page >= lastPage) break;
+
+          page++;
+        }
+
+        if (!active) return;
+
+        initialCategoryHandled.current = true;
+
+        if (rootCategory) {
+          await handleFetchCategories(rootCategory, true);
+        } else {
+          toast.error("Category unavailable. Please select a category.");
+          await handleFetchCategories();
+        }
+      } catch (error) {
+        if (!active) return;
+
+        initialCategoryHandled.current = true;
+        console.error("Listing category initialization:", error);
+
+        await handleFetchCategories();
+      } finally {
+        if (active) setCategoriesLoading(false);
+      }
+    };
+
+    initializeCategories();
+
+    return () => {
+      active = false;
+    };
   }, [CurrentLanguage.id]);
 
   useEffect(() => {

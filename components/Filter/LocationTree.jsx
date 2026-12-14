@@ -7,9 +7,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { t } from "@/utils";
 import CountryNode from "./CountryNode";
+import dynamic from "next/dynamic";
+import { applyHeroLocation } from "@/components/PagesComponent/Home/heroLocation.mjs";
+const LocationModal = dynamic(() => import("@/components/Location/LocationModal"), {ssr:false});
 
 const LocationTree = () => {
   const searchParams = useCategorySearchParams();
+  const [locationOpen, setLocationOpen] = useState(false);
   const langCode = searchParams.get("lang") || "en";
 
   const selectedCountry = searchParams.get("country") || "";
@@ -74,6 +78,8 @@ const LocationTree = () => {
     newSearchParams.delete("state");
     newSearchParams.delete("city");
     newSearchParams.delete("area");
+    newSearchParams.delete("areaId");
+    newSearchParams.delete("page");
     newSearchParams.delete("lat");
     newSearchParams.delete("lng");
     newSearchParams.delete("km_range");
@@ -84,6 +90,7 @@ const LocationTree = () => {
 
   return (
     <ul>
+      <li className="mb-3"><button type="button" className="w-full rounded-[9px] border border-[#dce4ec] px-3 py-2 text-left text-[#09243e] hover:border-[#ecae40]" onClick={()=>setLocationOpen(true)}>Search Location</button>{locationOpen && <LocationModal IsLocationModalOpen={locationOpen} setIsLocationModalOpen={setLocationOpen} stayOnPage heroMode initialToolLocation={{country:selectedCountry,state:selectedState,city:selectedCity,area:selectedArea,areaId:searchParams.get('areaId')||'',lat:searchParams.get('lat')||'',long:searchParams.get('lng')||'',searchMode:searchParams.get('lat')?'map':'city'}} onToolSave={(data,radius)=>{const params=applyHeroLocation(new URLSearchParams(searchParams),data,radius);params.delete('page');window.history.pushState(null,'',cleanCategoryUrl('/ads?'+params.toString()));return true;}} onToolReset={()=>{handleAllLocationsClick();setLocationOpen(false);}}/>}</li>
       <li>
         <div className="flex items-center rounded">
           {countries?.isLoading ? (

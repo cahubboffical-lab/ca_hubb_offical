@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import actionStyles from "@/components/Location/LocationActions.module.css";
 import {
   Command,
   CommandEmpty,
@@ -824,13 +825,10 @@ const ManualAddress = ({
           )}
         </div>
         <DialogFooter className="flex justify-end gap-2">
-          <button onClick={() => setShowManualAddress(false)}>
+          <button type="button" className={actionStyles.secondary} onClick={() => setShowManualAddress(false)}>
             {t("cancel")}
           </button>
-          <button
-            className="bg-primary p-2 px-4 rounded-md text-white font-medium"
-            onClick={handleSave}
-          >
+          <button type="button" className={actionStyles.primary} onClick={handleSave}>
             {t("save")}
           </button>
         </DialogFooter>

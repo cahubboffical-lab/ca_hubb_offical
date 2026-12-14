@@ -1,3 +1,4 @@
+import { listingCategory } from "../PagesComponent/Ads/ListingPresentation";
 import { cleanCategoryUrl } from "@/lib/seo-clean-category";
 import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
@@ -11,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "../Common/useNavigate";
 
-const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
+const CategoryNode = ({ category, extraDetails, setExtraDetails, marketplace = false }) => {
   const { navigate } = useNavigate();
   const pathname = usePathname();
   const searchParams = useCategorySearchParams();
@@ -113,7 +114,7 @@ const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
             isSelected && "border bg-muted"
           )}
         >
-          <span className="break-all">{category.translated_name}</span>
+          <span className={marketplace ? "cah-category-label" : "break-all"}>{marketplace && (()=>{const {Icon}=listingCategory(category,true); return <Icon size={15} aria-hidden="true"/>;})()}{category.translated_name || category.name}</span>
           <span>({category.all_items_count})</span>
         </button>
       </div>
@@ -122,6 +123,7 @@ const CategoryNode = ({ category, extraDetails, setExtraDetails }) => {
         <ul className="ltr:ml-3 rtl:mr-3 ltr:border-l rtl:border-r ltr:pl-2 rtl:pr-2 space-y-1">
           {subcategories.map((sub) => (
             <CategoryNode
+              marketplace={marketplace}
               key={sub.id + "filter-tree"}
               category={sub}
               selectedSlug={selectedSlug}

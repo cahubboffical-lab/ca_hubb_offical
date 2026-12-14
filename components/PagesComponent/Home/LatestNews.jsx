@@ -1,6 +1,6 @@
 "use client";
-import { readNewsPage } from './newsPagination';
-import NewsPagination from './NewsPagination';
+import { readNewsPage } from './newsPaginationApi.js';
+import NewsPagination from './NewsPagination.jsx';
 import newsStyles from './NewsPagination.module.css';
 
 import { newsPath } from "@/lib/seo-news-url";

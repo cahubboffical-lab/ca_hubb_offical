@@ -4,7 +4,10 @@ import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { publicCategorySlug, backendCategorySlug } from "@/lib/seo-category-url";
 
 import { seoLanguageUrl } from "@/lib/seo-language-url";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { RotateCcw } from "lucide-react";
+import { listingCategory, ListingPagination } from "./ListingPresentation";
+import "./AdsRedesign.css";
 import { useSearchParams } from "next/navigation";
 import Filter from "../../Filter/Filter";
 import {
@@ -51,9 +54,17 @@ const Ads = () => {
   const BreadcrumbPath = useSelector(BreadcrumbPathData);
 
   const [view, setView] = useState("grid");
+  // CAHUBB LISTINGS V2
+  // CAHUBB LISTINGS V3
+  const requestSequence = useRef(0);
+  const listingTop = useRef(null);
+  const PAGE_SIZE = 30;
   const [advertisements, setAdvertisements] = useState({
     data: [],
     currentPage: 1,
+    totalPages: 1,
+    total: null,
+    error: "",
     hasMore: false,
     isLoading: false,
     isLoadMore: false,
@@ -343,14 +354,15 @@ const Ads = () => {
   ]);
 
   const getSingleCatItem = async (page) => {
+    const requestId = ++requestSequence.current;
     try {
-      const parameters = { page, limit: 12 };
+      const parameters = { page, limit: PAGE_SIZE };
       if (sortBy) parameters.sort_by = sortBy;
       if (isMinPrice) parameters.min_price = min_price;
       if (max_price) parameters.max_price = max_price;
       if (date_posted) parameters.posted_since = date_posted;
       if (slug) parameters.category_slug = slug;
-      if (extraDetails) parameters.custom_fields = extraDetails;
+      if (initialExtraDetails) parameters.custom_fields = initialExtraDetails;
       if (featured_section) parameters.featured_section_slug = featured_section;
 
       if (Number(km_range) > 0) {
@@ -371,42 +383,125 @@ const Ads = () => {
       if (query) {
         parameters.search = query;
       }
-      page === 1
-        ? setAdvertisements((prev) => ({ ...prev, isLoading: true }))
-        : setAdvertisements((prev) => ({ ...prev, isLoadMore: true }));
+      setAdvertisements(prev => ({
+        ...prev,
+        isLoading: true,
+        error: ""
+      }));
 
       const res = await allItemApi.getItems(parameters);
-      const data = res?.data;
+      if (requestId !== requestSequence.current) return;
 
-      if (data.error === false) {
-        page > 1
-          ? setAdvertisements((prev) => ({
-            ...prev,
-            data: [...prev.data, ...data?.data?.data],
-            currentPage: data?.data?.current_page,
-            hasMore: data?.data?.last_page > data?.data?.current_page,
-          }))
-          : setAdvertisements((prev) => ({
-            ...prev,
-            data: data?.data?.data,
-            currentPage: data?.data?.current_page,
-            hasMore: data?.data?.last_page > data?.data?.current_page,
-          }));
+      const payload = res?.data?.data;
+
+      if (
+        res?.data?.error !== false ||
+        !Array.isArray(payload?.data)
+      ) {
+        throw new Error("Unable to load listings.");
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setAdvertisements((prev) => ({
+
+      let rows = payload.data;
+      let total = payload.total == null
+        ? null
+        : Number(payload.total);
+
+      let totalPages = Math.max(
+        1,
+        Number(payload.last_page) || 1
+      );
+
+      const serverSize = Number(payload.per_page) || PAGE_SIZE;
+
+      // Support APIs that impose their own page size.
+      if (serverSize !== PAGE_SIZE) {
+        if (total === null || !Number.isFinite(total)) {
+          throw new Error("Backend pagination metadata is incomplete.");
+        }
+
+        totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+        const offset = (page - 1) * PAGE_SIZE;
+        const firstPage = Math.floor(offset / serverSize) + 1;
+        const lastPage = Math.min(
+          Number(payload.last_page) || 1,
+          Math.ceil((offset + PAGE_SIZE) / serverSize)
+        );
+
+        let combined = [];
+
+        for (let p = firstPage; p <= lastPage; p++) {
+          if (requestId !== requestSequence.current) return;
+
+          const response = p === page
+            ? res
+            : await allItemApi.getItems({
+                ...parameters,
+                page: p
+              });
+
+          const part = response?.data?.data?.data;
+
+          if (
+            response?.data?.error !== false ||
+            !Array.isArray(part)
+          ) {
+            throw new Error("Unable to load listing page.");
+          }
+
+          combined.push(...part);
+        }
+
+        const startIndex = offset - (firstPage - 1) * serverSize;
+        rows = combined.slice(startIndex, startIndex + PAGE_SIZE);
+      }
+
+      if (requestId !== requestSequence.current) return;
+
+      setAdvertisements(prev => ({
         ...prev,
-        isLoading: false,
-        isLoadMore: false,
+        data: rows,
+        currentPage: page,
+        totalPages,
+        total: Number.isFinite(total) ? total : null,
+        hasMore: page < totalPages,
+        error: ""
       }));
+    } catch (error) {
+      if (requestId !== requestSequence.current) return;
+
+      console.log(error);
+
+      setAdvertisements(prev => ({
+        ...prev,
+        data: [],
+        error: "Unable to load listings. Please try again."
+      }));
+    } finally {
+      if (requestId === requestSequence.current) {
+        setAdvertisements(prev => ({
+          ...prev,
+          isLoading: false,
+          isLoadMore: false
+        }));
+      }
     }
   };
 
-  const handleProdLoadMore = async () => {
-    setAdvertisements((prev) => ({ ...prev, isLoadMore: true }));
-    await getSingleCatItem(advertisements.currentPage + 1);
+  const handlePageChange = (page) => {
+    if (
+      advertisements.isLoading ||
+      page < 1 ||
+      page > advertisements.totalPages ||
+      page === advertisements.currentPage
+    ) return;
+
+    getSingleCatItem(page);
+
+    listingTop.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   };
 
   const handleSortBy = (value) => {
@@ -415,13 +510,7 @@ const Ads = () => {
   };
 
   const handleLike = (id) => {
-    const updatedItems = advertisements.data.map((item) => {
-      if (item.id === id) {
-        return { ...item, is_liked: !item.is_liked };
-      }
-      return item;
-    });
-    setAdvertisements((prev) => ({ ...prev, data: updatedItems }));
+    setAdvertisements(prev => ({ ...prev, data: prev.data.map(item => item.id === id ? { ...item, is_liked: !item.is_liked } : item) }));
   };
 
   const handleClearLocation = () => {
@@ -519,24 +608,28 @@ const Ads = () => {
   return (
     <Layout>
       <BreadCrumb />
-      <div className="container mt-8">
+      <div className="container cah-listings-v2">
+        <section className="cah-listings-banner">
+          <div className="cah-listings-banner-copy">
+            <span>EXPLORE CLASSIFIED ADS</span>
+            <h2>Buy, Sell &amp; Discover Everything in One Place</h2>
+            <p>Cars, properties, electronics and more â€” easily, safely and quickly.</p>
+          </div>
+
+        </section>
         <div className="flex flex-col">
-          <h1 className="text-2xl font-semibold mb-6">{title}</h1>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="xl:col-span-3 lg:col-span-4 col-span-1">
-              <Filter
-                customFields={customFields}
-                extraDetails={extraDetails}
-                setExtraDetails={setExtraDetails}
-                newSearchParams={newSearchParams}
-                country={country}
-                state={state}
-                city={city}
-                area={area}
-              />
-            </div>
-            <div className="xl:col-span-9 lg:col-span-8 col-span-1 flex flex-col gap-5">
-              <div className="flex justify-between items-center">
+          <div className="cah-listings-topbar" ref={listingTop}>
+          <div className="cah-listings-heading">
+            <h1>{slug ? title : "All Listings"}</h1>
+            {!advertisements.isLoading &&
+              !advertisements.error &&
+              advertisements.total !== null && (
+                <span className="cah-listings-count">
+                  {advertisements.total.toLocaleString()} Results
+                </span>
+            )}
+          </div>
+          <div className="cah-listings-toolbar">
                 <div>
                   <div className="flex flex-col md:flex-row  items-start md:items-center gap-2">
                     <div className="flex gap-2 items-center whitespace-nowrap">
@@ -575,14 +668,14 @@ const Ads = () => {
 
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => setView("list")}
+                    type="button" aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")}
                     className={`text-muted-foreground p-3 rounded-full ${view === "list" ? "bg-primary text-white" : ""
                       }`}
                   >
                     <CiGrid2H size={22} />
                   </button>
                   <button
-                    onClick={() => setView("grid")}
+                    type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")}
                     className={` text-muted-foreground  p-3 rounded-full  ${view === "grid" ? "bg-primary text-white" : ""
                       }`}
                   >
@@ -590,7 +683,32 @@ const Ads = () => {
                   </button>
                 </div>
               </div>
-
+          </div>
+          <div className="cah-listings-layout">
+            <div className="cah-listings-sidebar">
+              <Filter
+                marketplace={true}
+                onReset={handleClearAll}
+                customFields={customFields}
+                extraDetails={extraDetails}
+                setExtraDetails={setExtraDetails}
+                newSearchParams={newSearchParams}
+                country={country}
+                state={state}
+                city={city}
+                area={area}
+              />
+              <div className="cah-listings-filter-actions">
+                <button
+                  type="button"
+                  className="cah-listings-reset"
+                  onClick={handleClearAll}
+                >
+                  <RotateCcw size={15} /> Reset Filters
+                </button>
+              </div>
+            </div>
+            <div className="cah-listings-results">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex gap-2 flex-wrap">
                   {category && (
@@ -755,9 +873,9 @@ const Ads = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-12 gap-4">
+              <div className={`cah-listings-grid ${view === "list" ? "is-list" : ""}`}>
                 {advertisements?.isLoading ? (
-                  Array.from({ length: 12 }).map((_, index) =>
+                  Array.from({ length: 6 }).map((_, index) =>
                     view === "list" ? (
                       <div className="col-span-12" key={index}>
                         <ProductHorizontalCardSkeleton />
@@ -765,7 +883,7 @@ const Ads = () => {
                     ) : (
                       <div
                         key={index}
-                        className="col-span-12 sm:col-span-6 xl:col-span-4"
+                        className="cah-listing-card-wrap"
                       >
                         <ProductCardSkeleton />
                       </div>
@@ -782,38 +900,58 @@ const Ads = () => {
                       </div>
                     ) : (
                       <div
-                        className="col-span-12 sm:col-span-6 xl:col-span-4"
+                        className="cah-listing-card-wrap"
                         key={index}
                       >
-                        <ProductCard item={item} handleLike={handleLike} />
+                        <>
+                          <ProductCard item={item} handleLike={handleLike} marketplace={true} />
+                          {(item?.category?.translated_name || item?.category?.name) && (
+                            <span className="cah-listing-category">
+                              {(() => { const { label, Icon } = listingCategory(item.category); return <><Icon size={13} />{label}</>; })()}
+                            </span>
+                          )}
+                        </>
                       </div>
                     )
                   )
                 ) : (
                   <div className="col-span-12">
-                    <div className="rounded-xl border bg-[#F6F5FA] p-5 text-[#293850]">
-                    <NoData name={t("advertisement")} />
-                    <p className="mt-3 text-sm text-center">No approved listings match the current category, location and filters. Other categories are available from the filter menu.</p>
+                    <div className="cah-listings-empty">
+                      {advertisements.error ? (
+                        <>
+                          <h3>{advertisements.error}</h3>
+                          <button
+                            type="button"
+                            onClick={() => getSingleCatItem(1)}
+                          >
+                            Retry
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <NoData name={t("advertisement")} />
+                          <p>No approved listings match your filters.</p>
+                          <button type="button" onClick={handleClearAll}>
+                            Clear Filters
+                          </button>
+                        </>
+                      )}
                   </div>
                   </div>
                 )}
               </div>
-              {advertisements.data &&
-                advertisements.data.length > 0 &&
-                advertisements.hasMore && (
-                  <div className="text-center mt-6">
-                    <Button
-                      variant="outline"
-                      className="text-sm sm:text-base text-primary w-[256px]"
-                      disabled={
-                        advertisements.isLoading || advertisements.isLoadMore
-                      }
-                      onClick={handleProdLoadMore}
-                    >
-                      {advertisements.isLoadMore ? t("loading") : t("loadMore")}
-                    </Button>
+              {!advertisements.isLoading &&
+                !advertisements.error &&
+                advertisements.data.length > 0 && (
+                  <div className="cah-listings-pagination">
+                    <ListingPagination
+                      currentPage={advertisements.currentPage}
+                      totalPages={advertisements.totalPages}
+                      onPageChange={handlePageChange}
+                    />
+                    <span className="cah-page-size">30 per page</span>
                   </div>
-                )}
+              )}
             </div>
           </div>
         </div>

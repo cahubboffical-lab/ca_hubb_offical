@@ -85,3 +85,43 @@
 }
 
 /* END CAHUBB ELECTRONICS BACKGROUND V1 */
+
+
+/* CAHUBB ELECTRONICS SEARCH ALIGNMENT */
+.panel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto !important;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.panel > * {
+    min-width: 0;
+}
+
+.panel > button {
+    width: 100%;
+}
+
+.panel > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 767px) {
+    .panel {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .panel > div:last-child {
+        width: 100%;
+    }
+
+    .panel > div:last-child > button:last-child {
+        flex: 1;
+    }
+}
+/* END CAHUBB ELECTRONICS SEARCH ALIGNMENT */

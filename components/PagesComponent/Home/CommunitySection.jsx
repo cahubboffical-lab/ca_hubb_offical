@@ -1,5 +1,5 @@
 "use client";
-import { readNewsPage } from './newsPagination';
+import { readNewsPage } from './newsPaginationApi.js';
 
 import newsStyles from './NewsPagination.module.css';
 

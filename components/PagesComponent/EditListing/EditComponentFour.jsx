@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BiMapPin } from "react-icons/bi";
 import { FaLocationCrosshairs } from "react-icons/fa6";
 import { IoLocationOutline } from "react-icons/io5";
-import ManualAddress from "../AdsListing/ManualAddress";
+import LocationModal from "@/components/Location/LocationModal";
 import { t } from "@/utils";
 import { getIsPaidApi } from "@/redux/reducer/settingSlice";
 import { useSelector } from "react-redux";
@@ -164,12 +164,7 @@ const EditComponentFour = ({
           </button>
         </div>
       </div>
-      <ManualAddress
-        key={showManualAddress}
-        showManualAddress={showManualAddress}
-        setShowManualAddress={setShowManualAddress}
-        setLocation={setLocation}
-      />
+      <LocationModal mode="address" IsLocationModalOpen={!!showManualAddress} setIsLocationModalOpen={setShowManualAddress} onAddressSave={setLocation} />
     </>
   );
 };
