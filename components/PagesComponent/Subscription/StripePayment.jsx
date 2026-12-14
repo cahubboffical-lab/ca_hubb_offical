@@ -125,7 +125,7 @@ const StripePayment = ({
           </div> */}
           <PaymentElement />
           <button
-            className="w-full bg-primary text-white p-2 rounded-md my-4 flex items-center justify-center"
+            className="w-full bg-[#0B1E34] text-white p-2 rounded-md my-4 flex items-center justify-center"
             type="submit"
             disabled={!stripePromise || IsProcessing}
           >

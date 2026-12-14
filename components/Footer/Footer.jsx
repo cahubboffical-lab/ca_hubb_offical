@@ -1,267 +1,210 @@
 "use client";
 import CAHubbAppPromoV28 from "./CAHubbAppPromoV28";
 import CustomLink from "@/components/Common/CustomLink";
-import { FaFacebook, FaLinkedin, FaPinterest, FaWhatsapp } from "react-icons/fa";
-import { FaInstagram, FaSquareXTwitter, FaTiktok } from "react-icons/fa6";
-import { SlLocationPin } from "react-icons/sl";
-import { RiMailSendFill } from "react-icons/ri";
-import { BiPhoneCall } from "react-icons/bi";
-import { t } from "@/utils";
-import { quickLinks } from "@/utils/constants";
 import { useSelector } from "react-redux";
 import { settingsData } from "@/redux/reducer/settingSlice";
-import googleDownload from "../../public/assets/Google Download.png";
-import appleDownload from "../../public/assets/iOS Download.png";
-import { usePathname } from "next/navigation";
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
-import CustomImage from "../Common/CustomImage";
-import Link from "next/link";
+import { quickLinks } from "@/utils/constants";
+import { t } from "@/utils";
+import { Info, Mail, Layers, BookOpen, CircleHelp, Search, SquarePlus, Car, Contact, Newspaper, Network, MapPin, ArrowUp } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
+const quickIcons = { aboutUs: Info, contactUs: Mail, subscription: Layers, ourBlog: BookOpen, faqs: CircleHelp };
+const explore = [
+  ["Browse Listings", "/ads", Search], ["Post an Ad", "/ad-listing", SquarePlus],
+  ["Car Inspection", "/services/car-inspection", Car], ["Car Registration", "/services/car-registration", Contact],
+  ["Latest News", "/news", Newspaper], ["Sitemap", "/sitemap", Network]
+];
+const socials = [
+  ["Instagram", "https://www.instagram.com/cahubbofficial?fqnt=YnRncTdtNGV5dmg2", "instagram"],
+  ["Facebook", "https://www.facebook.com/share/1CXEDkjVtQ/", "facebook"],
+  ["TikTok", "https://www.tiktok.com/@cahubboffical?is_from_webapp=1&sender_device=pc", "tiktok"]
+];
 export default function Footer() {
-  const CurrentLanguage = useSelector(CurrentLanguageData);
+  useSelector(CurrentLanguageData);
   const settings = useSelector(settingsData);
-  const currentYear = new Date().getFullYear();
-  const showGetInTouchSection =
-    settings?.company_address ||
-    settings?.company_email ||
-    settings?.company_tel1 ||
-    settings?.company_tel2;
-
-  const showDownloadLinks =
-    settings?.play_store_link && settings?.app_store_link;
-
-  const marginTop = showDownloadLinks ? "mt-[150px]" : "mt-12";
-
   return (
-    <footer className={`bg-[#0F172A] text-white ${marginTop}`}>
-      <CAHubbAppPromoV28 settings={settings} />
-      <div className="container py-12 relative">
-        {false && showDownloadLinks && (
-          <div className="relative bg-[#293850] top-[-140px] lg:top-[-125px] xl:top-[-150px] p-6 xl:p-12 rounded-md flex flex-col lg:flex-row items-center justify-between">
-            <h2 className="text-3xl md:text-4xl xl:text-5xl text-center lg:text-left text-balance font-light mb-4 md:mb-0 w-full">
-              {t("experienceTheMagic")} {settings?.company_name} {t("app")}
-            </h2>
-            <div className="flex flex-row lg:flex-row items-center">
-              {settings?.app_store_link && (
-                <Link href={settings?.play_store_link}>
-                  <CustomImage
-                    src={googleDownload}
-                    alt="google"
-                    className="storeIcons"
-                    width={235}
-                    height={85}
-                  />
-                </Link>
-              )}
-              {settings?.app_store_link && (
-                <Link href={settings?.app_store_link}>
-                  <CustomImage
-                    src={appleDownload}
-                    alt="apple"
-                    className="storeIcons"
-                    width={235}
-                    height={85}
-                  />
-                </Link>
-              )}
+    <div className="cah-footer-wrapper">
+  <CAHubbAppPromoV28 settings={settings} />
+  <footer className="cah-premium-footer">
+      <div className="cah-pf-main">
+        <div className="cah-pf-grid">
+          <div className="cah-pf-brand">
+            <CustomLink href="/"><img src="/ca-hubb-design/logo-footer.png" alt="CA HUBB" width="100" height="100" /></CustomLink>
+            <p>{settings?.footer_description}</p>
+          </div>
+          <div className="cah-pf-column">
+            <h3>{t("quickLinks")}</h3>
+            <nav aria-label="Quick Links">{quickLinks.map(link => { const Icon = quickIcons[link.labelKey]; return <CustomLink key={link.id} href={link.href}>{Icon && <Icon aria-hidden="true" size={17}/>}<span>{t(link.labelKey)}</span></CustomLink>; })}</nav>
+          </div>
+          <div className="cah-pf-column">
+            <h3>Explore CA HUBB</h3>
+            <nav aria-label="Explore CA HUBB">{explore.map(([label, href, Icon]) => <CustomLink key={href} href={href}><Icon aria-hidden="true" size={17}/><span>{label}</span></CustomLink>)}</nav>
+          </div>
+          <div className="cah-pf-column">
+            <h3>{t("getInTouch")}</h3>
+            <div className="cah-pf-contact">
+              {settings?.company_address && <div><MapPin size={19} aria-hidden="true"/><span>{settings.company_address}</span></div>}
+              {settings?.company_email && <a href={`mailto:${settings.company_email}`}><Mail size={19} aria-hidden="true"/><span>{settings.company_email}</span></a>}
+              <a href="https://wa.me/923238408148" target="_blank" rel="noopener noreferrer"><FaWhatsapp size={20} aria-hidden="true"/><span>03238408148</span></a>
             </div>
+            <div className="cah-pf-socials">{socials.map(([label, href, asset]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`CA HUBB ${label}`}><img src={`/ca-hubb-design/footer-social/${asset}.svg`} width="32" height="32" alt=""/></a>)}</div>
           </div>
-        )}
-
-        <div
-          className={`grid grid-1 sm:grid-cols-12 gap-12 ${
-            showDownloadLinks && "mt-[-70px] lg:mt-[-64px] xl:mt-[-75px]"
-          }`}
-        >
-          {/* Company Info */}
-          <div className="space-y-6 sm:col-span-12 lg:col-span-3">
-            <CustomLink href="/">
-              <img
-                src="/ca-hubb-design/logo-footer.png"
-                alt="CA HUBB official logo"
-                width="100"
-                height="100"
-                className="ca-footer-official-logo"
-              />
-            </CustomLink>
-            <p className="text-gray-300 text-sm max-w-md">
-              {settings?.footer_description}
-            </p>
-            <div className="flex items-center flex-wrap gap-6">
-              {settings?.facebook_link && (
-                <CustomLink
-                  href={settings?.facebook_link}
-                  target="_blank"
-                  className="footerSocialLinks"
-                  rel="noopener noreferrer"
-                >
-                  <FaFacebook size={22} />
-                </CustomLink>
-              )}
-
-              {settings?.instagram_link && (
-                <Link
-                  href={settings?.instagram_link}
-                  target="_blank"
-                  className="footerSocialLinks"
-                  rel="noopener noreferrer"
-                >
-                  <FaInstagram size={22} />
-                </Link>
-              )}
-
-              {/* TikTok is shown only if the real URL is configured in CA HUBB settings. */}
-              {/^https:\/\//i.test(settings?.tiktok_link || "") && (
-                <a href={settings.tiktok_link} target="_blank" rel="noopener noreferrer" className="footerSocialLinks" aria-label="CA HUBB TikTok"><FaTiktok size={22} /></a>
-              )}
-
-              {settings?.x_link && (
-                <Link
-                  href={settings?.x_link}
-                  target="_blank"
-                  className="footerSocialLinks"
-                  rel="noopener noreferrer"
-                >
-                  <FaSquareXTwitter size={22} />
-                </Link>
-              )}
-
-              {settings?.linkedin_link && (
-                <Link
-                  href={settings?.linkedin_link}
-                  target="_blank"
-                  className="footerSocialLinks"
-                  rel="noopener noreferrer"
-                >
-                  <FaLinkedin size={22} />
-                </Link>
-              )}
-
-              {settings?.pinterest_link && (
-                <Link
-                  href={settings?.pinterest_link}
-                  target="_blank"
-                  className="footerSocialLinks"
-                  rel="noopener noreferrer"
-                >
-                  <FaPinterest size={22} />
-                </Link>
-              )}
-            </div>
-          </div>
-
-          <div className="sm:col-span-12 lg:hidden border-t-2 border-dashed border-gray-500 w-full"></div>
-
-          {/* Quick Links */}
-          <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-3">
-            <h3 className="text-xl font-semibold mb-6">{t("quickLinks")}</h3>
-            <nav className="cah-v60-quick-links">
-              {quickLinks.map((link) => (
-                <CustomLink
-                  key={link.id}
-                  href={link.href}
-                  className="cah-v58-footer-link block"
-                >
-                  <span>{t(link.labelKey)}</span>
-                </CustomLink>
-              ))}
-            </nav>
-          </div>
-
-          {/* CA HUBB V35 FOOTER: 5 existing local pages */}
-          <div className="cah-v35-explore sm:col-span-6 lg:col-span-3">
-            <h3 className="text-xl font-semibold">Explore CA HUBB</h3>
-            <nav aria-label="Explore CA HUBB">
-              <CustomLink className="cah-v58-footer-link" href="/ads">Browse Listings</CustomLink>
-              <CustomLink className="cah-v58-footer-link" href="/ad-listing">Post an Ad</CustomLink>
-              <CustomLink className="cah-v58-footer-link" href="/services/car-inspection">Car Inspection</CustomLink>
-              <CustomLink className="cah-v58-footer-link" href="/services/car-registration">Car Registration</CustomLink>
-              <CustomLink className="cah-v58-footer-link" href="/news">Latest News</CustomLink>
-              <CustomLink className="cah-v58-footer-link" href="/sitemap">Sitemap</CustomLink>
-            </nav>
-          </div>
-
-          {/* Contact Information */}
-
-          {showGetInTouchSection && (
-            <div className="ltr:lg:border-l-2 rtl:lg:border-r-2 lg:border-dashed lg:border-gray-500 ltr:lg:pl-6 rtl:lg:pr-6 sm:col-span-6 lg:col-span-3">
-              <h3 className="text-xl font-semibold mb-6">{t("getInTouch")}</h3>
-              <div className="space-y-6">
-                {settings?.company_address && (
-                  <div className="flex items-center gap-3">
-                    <div className="footerContactIcons">
-                      <SlLocationPin size={22} />
-                    </div>
-                    <p className="footerLabel">{settings?.company_address}</p>
-                  </div>
-                )}
-
-                {settings?.company_email && (
-                  <div className="flex items-center gap-3">
-                    <div className="footerContactIcons">
-                      <RiMailSendFill size={22} />
-                    </div>
-                    <CustomLink
-                      href={`mailto:${settings?.company_email}`}
-                      className="footerLabel"
-                    >
-                      {settings?.company_email}
-                    </CustomLink>
-                  </div>
-                )}
-
-                {/* V60: one centered WhatsApp contact; do not duplicate admin telephone fields. */}
-                <div className="flex items-center gap-3 cah-v60-whatsapp-contact">
-                  <a
-                    href="https://wa.me/923238408148"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footerContactIcons"
-                    aria-label="Chat with CA HUBB on WhatsApp"
-                  >
-                    <FaWhatsapp size={22} />
-                  </a>
-                  <a
-                    href="https://wa.me/923238408148"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footerLabel cah-v60-whatsapp-number"
-                  >
-                    03238408148
-                  </a>
-                </div>
-                {/* CA HUBB V37 verified social profiles below the phone */}
-                <div className="cah-v37-socials" aria-label="CA HUBB social media">
-                  <a href="https://www.instagram.com/cahubbofficial?fqnt=YnRncTdtNGV5dmg2" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB Instagram"><FaInstagram size={21} /></a>
-                  <a href="https://www.facebook.com/share/1CXEDkjVtQ/" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB Facebook"><FaFacebook size={21} /></a>
-                  <a href="https://www.tiktok.com/@cahubboffical?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="CA HUBB TikTok"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.27V2h-3.12v13.19a2.7 2.7 0 1 1-2.7-2.7c.3 0 .59.05.86.14V9.45c-.28-.04-.56-.07-.86-.07A5.82 5.82 0 1 0 15.82 15V8.92a7.9 7.9 0 0 0 4.62 1.49V7.29c-.29 0-.57-.2-.85-.6Z" /></svg></a>
-                </div>
-              </div>
-            </div>
-          )}
+          
         </div>
       </div>
+      <div className="cah-pf-bottom"><div className="cah-pf-bottom-inner"><p>{t("copyright")} © {settings?.company_name || "CA HUBB"} {new Date().getFullYear()}. {t("allRightsReserved")}</p><button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})}><ArrowUp size={22} aria-hidden="true"/></button></div></div>
+      <style jsx global>{`
+        .cah-premium-footer{margin-top:32px;background:#0B1E34;color:#fff;position:relative;overflow:hidden;font-family:inherit}
+        .cah-pf-main{background:linear-gradient(180deg,#061b2e 0%,#0b2945 100%);position:relative;padding:30px 0 66px;isolation:isolate}
+        .cah-pf-main:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at -6% -35%,rgba(236,174,64,.45),transparent 35%)}
+        .cah-pf-main:after{content:"";position:absolute;inset:auto 0 0;height:75px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0b2945 0%,transparent 45%),url('/ca-hubb-design/footer-skyline-premium.webp') center bottom/100% 100% no-repeat}
+        .cah-pf-grid,.cah-pf-bottom-inner{width:min(1440px,92%);margin:auto;display:grid;grid-template-columns:1.25fr .9fr 1.12fr 1.18fr 1.2fr;gap:0}
+        .cah-pf-grid>div{min-width:0;padding:0 18px}.cah-pf-grid>div:first-child{padding-inline-start:0}.cah-pf-grid>div:last-child{padding-inline-end:0}.cah-pf-column{border-inline-start:1px solid rgba(255,255,255,.23)}
+        .cah-pf-brand img{display:block;width:82px;height:auto;max-height:88px;object-fit:contain;margin-bottom:10px}.cah-pf-grid p{font-size:13px;line-height:1.55;color:#d5dfea;margin:0;overflow-wrap:anywhere}
+        .cah-pf-column h3{font-size:17px;font-weight:600;color:#fff;margin:0 0 13px;line-height:1.25}.cah-pf-column h3:after{content:"";display:block;width:32px;height:3px;border-radius:3px;background:#ECAE40;margin-top:8px}
+        .cah-pf-column nav,.cah-pf-contact{display:flex;flex-direction:column;gap:10px}.cah-pf-column nav a,.cah-pf-contact a,.cah-pf-contact>div{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.4;color:#e0e7ef;text-decoration:none;overflow-wrap:anywhere}.cah-pf-column svg{flex-shrink:0}.cah-pf-contact svg{color:white}.cah-pf-contact span{min-width:0}.cah-pf-socials{display:flex;align-items:center;gap:12px;margin-top:16px}.cah-pf-socials img{display:block;width:30px;height:30px;object-fit:contain}.cah-pf-stores{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}.cah-pf-stores img{display:block;width:143px;max-width:100%;height:auto}.cah-premium-footer a:hover{color:#ECAE40}.cah-premium-footer :is(a,button):focus-visible{outline:2px solid #ECAE40;outline-offset:4px}
+        .cah-pf-bottom{border-top:1px solid rgba(255,255,255,.23);background:#061b2e}.cah-pf-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}.cah-pf-bottom p{margin:0;color:#e0e7ef;font-size:13px}.cah-pf-bottom button{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border:2px solid #ECAE40;color:#ECAE40;background:transparent;border-radius:50%;cursor:pointer}.cah-pf-bottom button:hover{background:#ECAE40;color:#0B1E34}
+        @media(max-width:1100px){.cah-pf-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:25px}.cah-pf-grid>div:nth-child(4){border-inline-start:0;padding-inline-start:0}}
+        @media(max-width:650px){.cah-pf-main{padding:22px 0 55px}.cah-pf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.cah-pf-grid>div{padding:0;border:0}.cah-pf-brand,.cah-pf-app{grid-column:1/-1}.cah-pf-stores{flex-direction:row;flex-wrap:wrap}.cah-pf-main:after{height:55px}.cah-pf-column h3{font-size:16px}.cah-pf-bottom p{font-size:12px}}
+      
+        /* Footer alignment correction */
+        .cah-footer-wrapper {
+          width: 100%;
+          margin-top: 24px;
+        }
 
-      {/* Copyright */}
-      <div className="container">
-        <div className="py-4 flex flex-wrap gap-3 justify-between items-center border-t-2 border-dashed border-gray-500">
-          <p className="footerLabel">
-            {t("copyright")} © {settings?.company_name} {currentYear}.{" "}
-            {t("allRightsReserved")}
-          </p>
-          <div className="flex flex-wrap gap-4 whitespace-nowrap">
-            <CustomLink href="/privacy-policy" className="footerLabel">
-              {t("privacyPolicy")}
-            </CustomLink>
-            <CustomLink href="/terms-and-condition" className="footerLabel">
-              {t("termsConditions")}
-            </CustomLink>
-            <CustomLink href="/refund-policy" className="footerLabel">
-              {t("refundPolicy")}
-            </CustomLink>
-          </div>
-        </div>
-      </div>
-    </footer>
+        .cah-footer-wrapper .cah-premium-footer {
+          margin-top: 0 !important;
+          width: 100%;
+        }
+
+        .cah-footer-wrapper .cah-pf-grid,
+        .cah-footer-wrapper .cah-pf-bottom-inner {
+          box-sizing: border-box;
+          width: 100%;
+          max-width: 1310px;
+          margin-inline: auto;
+          padding-inline: 16px;
+        }
+
+        .cah-footer-wrapper .cah-pf-grid {
+          grid-template-columns:
+            minmax(0,1.25fr)
+            minmax(0,1fr)
+            minmax(0,1fr)
+            minmax(0,1fr);
+          align-items: start;
+        }
+
+        .cah-footer-wrapper .cah-pf-grid > div {
+          padding-inline: 24px;
+        }
+
+        .cah-footer-wrapper .cah-pf-grid > div:first-child {
+          padding-inline-start: 0;
+        }
+
+        .cah-footer-wrapper .cah-pf-grid > div:last-child {
+          padding-inline-end: 0;
+        }
+
+        .cah-footer-wrapper .cah-v28-app-promo {
+          box-sizing: border-box;
+          background: #ffffff;
+          margin: 0;
+          padding: 28px 16px;
+        }
+
+        .cah-footer-wrapper .cah-v38-grid {
+          width: 100% !important;
+          max-width: 1278px !important;
+          margin-inline: auto !important;
+          box-sizing: border-box;
+        }
+
+        @media (max-width: 1023px) {
+          .cah-footer-wrapper .cah-pf-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 24px;
+          }
+
+          .cah-footer-wrapper .cah-pf-grid > div {
+            padding: 0;
+            border: 0;
+          }
+        }
+
+        @media (max-width: 650px) {
+          .cah-footer-wrapper .cah-pf-brand {
+            grid-column: 1/-1;
+          }
+
+          .cah-footer-wrapper .cah-v28-app-promo {
+            padding: 20px 16px;
+          }
+        }
+
+/* CA HUBB FOOTER FINAL ALIGNMENT */
+
+.cah-premium-footer .cah-pf-grid {
+    align-items: stretch !important;
+}
+
+.cah-premium-footer .cah-pf-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    min-width: 0;
+}
+
+.cah-premium-footer .cah-pf-column h3,
+.cah-premium-footer .cah-pf-column h4 {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    line-height: 24px !important;
+}
+
+.cah-premium-footer .cah-pf-column ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    list-style: none;
+}
+
+.cah-premium-footer .cah-pf-column li {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.cah-premium-footer .cah-pf-column li a {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 30px;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+}
+
+.cah-premium-footer .cah-pf-column li a svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px;
+    margin: 0 !important;
+}
+
+@media (max-width: 1023px) {
+    .cah-premium-footer .cah-pf-column {
+        border: none !important;
+    }
+}
+`}</style>
+    </footer></div>
   );
 }

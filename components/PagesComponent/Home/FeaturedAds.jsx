@@ -11,14 +11,7 @@ export default function FeaturedAds({ sections, loading }) {
   const [page, setPage] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const items = Array.from(new Map((Array.isArray(sections) ? sections : []).flatMap(section => Array.isArray(section?.section_data) ? section.section_data : []).filter(item => item?.id != null && [true, 1, "1", "true"].includes(item.is_feature)).map(item => [item.id, item])).values());
-  const demo = !loading && !items.length && process.env.NODE_ENV === "development";
-  const samples = [
-    {id:"sample-civic",name:"Honda Civic 2021",formatted_price:"PKR 5,300,000",city:"Multan",image:"/featured-preview/civic.webp"},
-    {id:"sample-iphone",name:"iPhone 15 Pro Max",formatted_price:"PKR 280,000",city:"Lahore",image:"/featured-preview/iphone.webp"},
-    {id:"sample-house",name:"5 Marla House",formatted_price:"PKR 18,000,000",city:"Islamabad",image:"/featured-preview/house.webp"},
-    {id:"sample-bike",name:"Honda CG 125",formatted_price:"PKR 230,000",city:"Lahore",image:"/featured-preview/bike.webp"}
-  ];
-  const records = demo ? samples : items;
+  const records = items;
   const pages = Math.max(1, Math.ceil(records.length / 4));
   const current = Math.min(page, pages - 1);
   useEffect(() => { setPage(p => Math.min(p, pages - 1)); }, [pages]);
@@ -30,13 +23,13 @@ export default function FeaturedAds({ sections, loading }) {
         {visible.map(item => {
           const name = item.translated_item?.name || item.name || "Listing";
           const price = Number(item.category?.is_job_category) === 1 ? item.formatted_salary_range : item.formatted_price;
-          if (demo) return <article key={item.id} className="cah-feature-card"><div className="cah-feature-photo"><img src={item.image} alt={name} /><span>FEATURED</span></div><div className="cah-feature-copy"><h3>{name}</h3><p className="cah-feature-price">{price}</p><p className="cah-feature-address">{item.city}</p></div></article>;
+
           const href = user?.id != null && String(user.id) === String(item.user_id) ? `/my-listing/${item.slug}` : productSeoPath(item);
           return <CustomLink key={item.id} href={href} className="cah-feature-card"><div className="cah-feature-photo"><CustomImage key={item.image} src={item.image} alt={name} width={320} height={220} /><span>FEATURED</span></div><div className="cah-feature-copy"><h3>{name}</h3>{price && <p className="cah-feature-price">{price}</p>}<p className="cah-feature-address">{item.translated_address || item.city || item.address || ""}</p></div></CustomLink>;
         })}
       </div>}
-      {demo && <p style={{fontSize:12,color:"#667085",margin:"12px 0 0"}}>Sample listings — design preview only.</p>}
-      {!expanded && (pages > 1 || demo) && !loading && <div className="cah-feature-nav"><button type="button" aria-label="Previous featured ads" disabled={current===0} onClick={()=>setPage(current-1)}>‹</button><button type="button" aria-label="Next featured ads" disabled={current>=pages-1} onClick={()=>setPage(current+1)}>›</button></div>}
+
+      {!expanded && pages > 1 && !loading && <div className="cah-feature-nav"><button type="button" aria-label="Previous featured ads" disabled={current===0} onClick={()=>setPage(current-1)}>‹</button><button type="button" aria-label="Next featured ads" disabled={current>=pages-1} onClick={()=>setPage(current+1)}>›</button></div>}
     </div>
     <style jsx global>{`
       .cah-feature-panel{border:1px solid #e1e5eb;border-radius:16px;padding:16px;background:#fff;color:#09243e}

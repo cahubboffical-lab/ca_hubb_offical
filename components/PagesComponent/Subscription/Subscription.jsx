@@ -153,8 +153,8 @@ const Subscription = () => {
                     direction: isRTL ? "rtl" : "ltr",
                   }}
                 >
-                  <CarouselPrevious className="hidden md:flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
-                  <CarouselNext className="hidden md:flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
+                  <CarouselPrevious className="hidden md:flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
+                  <CarouselNext className="hidden md:flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
                   <CarouselContent
                     className={`sm:gap-4 ${hasListingDiscount ? "pt-6" : ""}`}
                   >
@@ -191,8 +191,8 @@ const Subscription = () => {
                 }}
                 className="w-full"
               >
-                <CarouselPrevious className="hidden md:flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
-                <CarouselNext className="hidden md:flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-primary text-white rounded-full z-10" />
+                <CarouselPrevious className="hidden md:flex absolute top-1/2 ltr:left-2 rtl:right-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
+                <CarouselNext className="hidden md:flex absolute top-1/2 ltr:right-2 rtl:left-2 rtl:scale-x-[-1] -translate-y-1/2 bg-[#0B1E34] text-white rounded-full z-10" />
                 <CarouselContent
                   className={`sm:gap-4 ${hasAdDiscount ? "pt-6" : ""}`}
                 >

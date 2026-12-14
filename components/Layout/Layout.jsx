@@ -1,6 +1,7 @@
 "use client";
 import Header from "../Common/Header";
 import Footer from "../Footer/Footer";
+import { usePathname } from "next/navigation";
 import PushNotificationLayout from "./PushNotificationLayout";
 import Loading from "@/app/loading";
 import UnderMaintenance from "../../public/assets/something_went_wrong.svg";
@@ -10,6 +11,21 @@ import CustomImage from "../Common/CustomImage";
 
 
 export default function Layout({ children }) {
+  const pathname = usePathname();
+  const alignedPages = [
+    "/about-us",
+    "/contact-us",
+    "/subscription",
+    "/blogs",
+    "/faqs",
+    "/ads",
+    "/ad-listing",
+    "/services/car-inspection",
+    "/services/car-registration",
+    "/news",
+    "/sitemap"
+  ];
+  const alignPage = alignedPages.includes(pathname);
   const { isLoading, isMaintenanceMode, isRedirectToLanding } =
     useClientLayoutLogic();
 
@@ -37,9 +53,9 @@ export default function Layout({ children }) {
 
   return (
     <PushNotificationLayout>
-      <div className="ca-hubb-shell flex flex-col min-h-screen">
+      <div className={`ca-hubb-shell flex flex-col ${alignPage ? "cah-aligned-page" : "min-h-screen"}`}>
         <Header />
-        <div className="flex-1">{children}</div>
+        <div className={alignPage ? "cah-aligned-content" : "flex-1"}>{children}</div>
         
         <Footer />
       </div>

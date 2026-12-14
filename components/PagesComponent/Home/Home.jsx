@@ -4,6 +4,7 @@ import CAHubbToolsV30 from "./CAHubbToolsV30";
 import CAHubbSpotlightV32 from "@/components/Common/CAHubbSpotlightV32"; // CAH-V74-MOUNT
 import { useEffect, useState } from "react";
 import AllItems from "./AllItems";
+import { scopeCategories, inScope } from "@/lib/marketplace-listing-scope";
 import FeaturedSections from "./FeaturedSections";
 import { FeaturedSectionApi, sliderApi } from "@/utils/api";
 import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
@@ -61,7 +62,9 @@ const Home = ({ heroMode = "home" }) => {
   }, [cityData?.city, cityData?.state, cityData?.country]);
 
   useEffect(() => {
+    let active = true;
     const fetchFeaturedSectionData = async () => {
+      setFeaturedData([]);
       setIsFeaturedLoading(true);
       try {
         const params = {};
@@ -82,15 +85,21 @@ const Home = ({ heroMode = "home" }) => {
         }
         const response = await FeaturedSectionApi.getFeaturedSections(params);
         const { data } = response.data;
-        setFeaturedData(data);
+        let sections = Array.isArray(data) ? data : [];
+        if (heroMode === "electronics") {
+          const allowed = new Set((await scopeCategories("electronics")).map(c => String(c.id)));
+          sections = sections.map(section => ({...section, section_data: (section.section_data || []).filter(item => inScope(item, allowed))}));
+        }
+        if (active) setFeaturedData(sections);
       } catch (error) {
         console.error("Error:", error);
       } finally {
-        setIsFeaturedLoading(false);
+        if (active) setIsFeaturedLoading(false);
       }
     };
     fetchFeaturedSectionData();
-  }, [cityData.lat, cityData.long, KmRange, currentLanguageCode]);
+    return () => { active = false; };
+  }, [cityData.lat, cityData.long, cityData.areaId, cityData.city, cityData.state, cityData.country, KmRange, currentLanguageCode, heroMode]);
   return (
     <>
       <div className="ca-elite-home">
@@ -119,7 +128,7 @@ const Home = ({ heroMode = "home" }) => {
       )}
       <HomeServices />
       <div className="ca-bento-market-row">
-        <AllItems cityData={cityData} KmRange={KmRange} />
+        <AllItems key={heroMode} cityData={cityData} KmRange={KmRange} category={heroMode === "electronics" ? "electronics" : undefined} />
       </div>
       <div className="ca-v19-fuel-tail">
         <FuelPrices />
