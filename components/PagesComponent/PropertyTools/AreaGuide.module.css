@@ -1,0 +1,25 @@
+ .page{--property-navy:#09243e;--property-gold:#ecae40;max-width:1440px;margin:auto;padding:24px 24px 48px;color:#09243e}.crumb{font-size:13px;color:#64748b;margin-bottom:18px}.hero,.detailHero{background:linear-gradient(120deg,#eef2f7,#f7f4ed);border-radius:23px;padding:38px 24px;text-align:center}.hero h1,.detailHero h1{font-size:clamp(26px,3vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:0 0 10px;color:#09243e}.hero h1 span,.detailHero h1 span{color:#ac7419}.hero p,.detailHero p,.section p,.about p{color:#52677b;line-height:1.6;font-size:15px}.search{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;background:#fff;border:1px solid #dbe3ec;border-radius:18px;padding:16px;max-width:1000px;margin:24px auto 0;text-align:left;box-shadow:0 8px 24px #09243e0b}.search label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.search>div{min-width:0}.primary,.more{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:9px;background:#09243e;color:#fff;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}.primary:hover{background:#163d5b;color:#fff}.primary:disabled,.more:disabled{opacity:.5;cursor:not-allowed}.section{margin-top:30px;scroll-margin-top:100px}.section h2,.about h2{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 16px}.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.sectionHead h2{margin:0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cityCard,.areaCard,.listing{border:1px solid #dbe3ec;border-radius:16px;overflow:hidden;background:#fff;color:#09243e;display:block;text-decoration:none;min-width:0}.cityCard:hover,.areaCard:hover,.listing:hover{border-color:#ecae40;box-shadow:0 6px 18px #09243e10}.cityArt,.areaArt{display:grid;place-items:center;background:#eef2f7;color:#ac7419;height:100px}.areaArt{height:82px}.cardBody{padding:16px}.cardBody h3,.facilities h3{font-size:16px;font-weight:750;margin:0 0 6px}.cardBody p,.facilities p{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:5px}.cardBody span,.facilities span{display:flex;align-items:center;gap:5px;color:#ac7419;font-size:13px;font-weight:700}.areaSearch{display:flex;gap:8px;flex-wrap:wrap}.areaSearch input{border:1px solid #dbe3ec;border-radius:9px;padding:10px 12px;min-height:44px;color:#09243e}.areaSearch input:focus{outline:2px solid #ecae40}.more{margin-top:16px;background:white;border:1px solid #dbe3ec;color:#09243e}.more:hover{border-color:#ecae40}.facilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.facilities article,.facilities>a{padding:14px;border:1px solid #dbe3ec;border-radius:14px;color:#09243e}.facilities article>div,.facilities>a>div{background:#eef2f7;color:#ac7419;border-radius:12px;width:62px;height:62px;display:grid;place-items:center;margin-bottom:12px}.about{display:flex;gap:20px;align-items:center;background:#eef2f7;border:1px solid #dbe3ec;border-radius:18px;padding:24px;margin-top:30px}.about>svg{color:#ac7419;flex-shrink:0}.about h2{margin:0 0 8px}.about p{margin:0}.notice{background:#eef2f7;border-radius:12px;padding:16px;color:#52677b}.notice a,.notice button{text-decoration:underline;color:#09243e}.detailHero{display:flex;text-align:left;justify-content:space-between;align-items:center;gap:20px}.detailHero p{display:flex;gap:8px;align-items:center}.detailArt{display:grid;place-items:center;color:#ac7419;min-width:140px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tabs button{border:1px solid #dbe3ec;border-radius:999px;background:#fff;color:#09243e;padding:9px 16px;font-size:14px;cursor:pointer}.tabs button[aria-pressed=true]{background:#09243e;color:white;border-color:#09243e}.listing img{display:block;width:100%;height:180px;object-fit:cover}.listing strong{display:block;margin-bottom:8px;color:#09243e}.listing h3{overflow-wrap:anywhere}@media(max-width:850px){.search{grid-template-columns:1fr 1fr}.search>button{grid-column:1/-1}.cards,.facilities{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.page{padding:16px 12px 32px}.hero,.detailHero{padding:24px 12px}.search{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:1fr}.facilities{gap:8px}.detailArt{display:none}.about{padding:16px;align-items:flex-start}.areaSearch input{max-width:100%;min-width:0}.sectionHead{align-items:flex-start}}
+
+/* CAHUBB AREA GUIDE COLOR ICONS */
+
+.facilities article > div,
+.facilities > a > div {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    background: #eef2f7;
+    display: grid;
+    place-items: center;
+}
+
+.facilities article > div > img,
+.facilities > a > div > img,
+.about > img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* END AREA GUIDE COLOR ICONS */

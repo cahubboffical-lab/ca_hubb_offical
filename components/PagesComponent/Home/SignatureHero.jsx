@@ -5,6 +5,8 @@ import { useSelector } from "react-redux";
 import { getCityData } from "@/redux/reducer/locationSlice";
 import { MapPin, ShieldCheck, Zap, Headphones } from "lucide-react";
 import PropertyHero from "./PropertyHero";
+import propertyStyles from "./PropertyHero.module.css";
+import electronicsStyles from "./ElectronicsHero.module.css";
 import Link from "next/link";
 import {searchPath} from "@/lib/seo-search-url";
 import BannerBreadcrumb from "./BannerBreadcrumb";
@@ -96,6 +98,142 @@ export default function SignatureHero({ mode = 'home' }) {
       setVoiceListening(true);
     } catch (error) { setVoiceListening(false); window.alert("Voice search is unavailable. Please type your search."); }
   };
+  // CAHUBB_ELECTRONICS_HERO_V2
+  if (mode === "electronics") {
+    return (
+      <section
+        className={`container ${propertyStyles.outer}`}
+        aria-label="Find electronics on CA HUBB"
+      >
+        <div className={`${propertyStyles.banner} ${electronicsStyles.banner}`}>
+          <BannerBreadcrumb title="Electronics" />
+
+          <div className={`${propertyStyles.content} ${electronicsStyles.content}`}>
+            <h1 className={propertyStyles.heading}>
+              {content.title} <span>{content.accent}</span>
+            </h1>
+
+            <p className={propertyStyles.subtitle}>
+              {content.sub}
+            </p>
+
+            <form
+              className={propertyStyles.form}
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                window.location.assign(buildSearch(query));
+              }}
+            >
+              <div className={`${propertyStyles.panel} ${electronicsStyles.panel}`}>
+
+                <div className={propertyStyles.control}>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                  </svg>
+
+                  <label
+                    className="sr-only"
+                    htmlFor="electronics-search-query"
+                  >
+                    Search electronics
+                  </label>
+
+                  <input
+                    id="electronics-search-query"
+                    className={electronicsStyles.input}
+                    type="search"
+                    name="query"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={content.placeholder}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className={`${propertyStyles.control} ${propertyStyles.location}`}
+                  onClick={openExistingLocationModal}
+                  title={locationLabel}
+                  aria-label={`Select location: ${locationLabel}`}
+                >
+                  <MapPin size={20} aria-hidden="true" />
+                  <span>{locationLabel}</span>
+<svg
+  width="17"
+  height="17"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="2"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  aria-hidden="true"
+>
+  <path d="m6 9 6 6 6-6" />
+</svg>
+                </button>
+
+                <div className={propertyStyles.actions}>
+                  <button
+                    type="button"
+                    className={propertyStyles.mic}
+                    aria-pressed={voiceListening}
+                    aria-label={voiceListening ? "Stop voice search" : "Search by voice"}
+                    onClick={startVoiceSearchV33}
+                    title={voiceListening ? "Listening - click to stop" : "Search by voice"}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="9" y="2" width="6" height="12" rx="3" />
+                      <path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="submit"
+                    className={propertyStyles.submit}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-4-4" />
+                    </svg>
+                    Search
+                  </button>
+                </div>
+
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (mode === "property") return <PropertyHero />;
   return (
     <section className={`ca-elite-hero container cah-three-hero cah-three-${mode}`} aria-label={content.eyebrow}>
