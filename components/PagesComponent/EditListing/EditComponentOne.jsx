@@ -241,7 +241,7 @@ const EditComponentOne = ({
                 name: "phonenumber",
                 id: "phonenumber",
               }}
-              enableLongNumbers
+              enableLongNumbers={false}
             />
           </div>
           <div className="flex flex-col gap-2">

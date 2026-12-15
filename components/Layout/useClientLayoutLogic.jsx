@@ -51,7 +51,7 @@ export function useClientLayoutLogic() {
         // Set primary color from settings API
         document.documentElement.style.setProperty(
           "--primary",
-          data?.data?.web_theme_color
+          "#09243e"
         );
 
         // Set favicon from settings API

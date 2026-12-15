@@ -18,7 +18,7 @@ import dynamic from "next/dynamic";
 import LatestNews from "./LatestNews";
 import CommunitySection from "./CommunitySection";
 import HomeServices from "./HomeServices";
-import FeaturedAds from "./FeaturedAds";
+import RealFeaturedListings from "./RealFeaturedListings";
 import FuelPrices from "./FuelPrices";
 
 const OfferSlider = dynamic(() => import("./OfferSlider"), {
@@ -85,7 +85,7 @@ const Home = ({ heroMode = "home" }) => {
         }
         const response = await FeaturedSectionApi.getFeaturedSections(params);
         const { data } = response.data;
-        let sections = Array.isArray(data) ? data : [];
+        let sections = Array.isArray(data) ? data.filter(section => section.filter !== "featured_ads" && !/^featured\s+ads?$/i.test((section.title || "").trim())) : [];
         if (heroMode === "electronics") {
           const allowed = new Set((await scopeCategories("electronics")).map(c => String(c.id)));
           sections = sections.map(section => ({...section, section_data: (section.section_data || []).filter(item => inScope(item, allowed))}));
@@ -116,7 +116,7 @@ const Home = ({ heroMode = "home" }) => {
       )}
       <div className="ca-bento-after-hero">
       <PopularCategories />
-      <FeaturedAds sections={featuredData} loading={IsFeaturedLoading} />
+      <RealFeaturedListings scope={heroMode === "electronics" ? "electronics" : undefined} />
       {IsFeaturedLoading ? (
         <FeaturedSectionsSkeleton />
       ) : (

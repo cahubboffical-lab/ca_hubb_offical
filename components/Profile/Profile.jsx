@@ -30,6 +30,8 @@ const Profile = () => {
   const placeholder_image = settings?.placeholder_image;
   const [profileImage, setProfileImage] = useState("");
   const [profileFile, setProfileFile] = useState(null);
+  const [hasProfile,setHasProfile]=useState(false);
+  const [removeProfile,setRemoveProfile]=useState(false);
   const fetchFCM = useSelector(Fcmtoken);
   const [formData, setFormData] = useState({
     name: "",
@@ -84,7 +86,8 @@ const Profile = () => {
           region_code: region,
           country_code: countryCode,
         });
-        setProfileImage(res?.data?.data?.profile || placeholder_image);
+        setProfileImage(res?.data?.data?.profile || "");
+        setHasProfile(Boolean(res?.data?.data?.profile));
         const currentFcmId = UserData?.fcm_id;
         if (!res?.data?.data?.fcm_id && currentFcmId) {
           const updatedData = { ...res?.data?.data, fcm_id: currentFcmId };
@@ -151,6 +154,8 @@ const Profile = () => {
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if(!['image/jpeg','image/png'].includes(file.type)||file.size>5*1024*1024){toast.error('Choose a JPG or PNG image up to 5 MB.');e.target.value='';return;}
+      setRemoveProfile(false);
       setProfileFile(file);
       const reader = new FileReader();
       reader.onload = () => {
@@ -184,6 +189,7 @@ const Profile = () => {
         mobile: mobileNumber,
         address: formData.address,
         profile: profileFile,
+        removeProfile,
         fcm_id: fetchFCM ? fetchFCM : "",
         notification: formData.notification,
         country_code: formData.country_code,
@@ -200,6 +206,9 @@ const Profile = () => {
         } else {
           loadUpdateUserData(data?.data);
         }
+        setHasProfile(Boolean(data?.data?.profile));
+        setProfileImage(data?.data?.profile||"");
+        setProfileFile(null);setRemoveProfile(false);
         toast.success(data.message);
       } else {
         toast.error(data.message);
@@ -226,7 +235,28 @@ const Profile = () => {
         <div className="flex flex-col md:flex-row items-center gap-4 flex-1">
           <div className="relative">
             {/* use next js image directly here */}
-            {profileImage && (
+            {!profileImage && (
+  <div
+    className="w-[120px] h-[120px] rounded-full border-4 border-muted bg-[#f5f8fa] flex items-center justify-center"
+    aria-label="No profile picture"
+  >
+    <svg
+      viewBox="0 0 64 64"
+      className="w-[72px] h-[72px]"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle cx="32" cy="20" r="10" stroke="#64748B" strokeWidth="3.5" />
+      <path
+        d="M16 52C16 43.1634 23.1634 36 32 36C40.8366 36 48 43.1634 48 52"
+        stroke="#64748B"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  </div>
+)}
+{profileImage && (
               <Image
                 src={profileImage}
                 alt="User profile"
@@ -241,7 +271,7 @@ const Profile = () => {
                 type="file"
                 id="profileImageUpload"
                 className="hidden"
-                accept="image/*"
+                accept="image/jpeg,image/png"
                 onChange={handleImageChange}
               />
               <label htmlFor="profileImageUpload" className="cursor-pointer">
@@ -259,6 +289,8 @@ const Profile = () => {
             <p className="break-all text-center ltr:md:text-left rtl:md:text-right">
               {UserData?.email}
             </p>
+            {(profileFile||(hasProfile&&!removeProfile))&&<Button type="button" variant="outline" className="w-fit" disabled={isLoading} onClick={()=>{setProfileFile(null);setRemoveProfile(hasProfile);setProfileImage("");const input=document.getElementById('profileImageUpload');if(input)input.value='';}}>Remove</Button>}
+            {removeProfile&&<p className="text-sm">Save changes to remove your profile picture.</p>}
           </div>
         </div>
         <div className="md:max-w-[50%] flex justify-center md:justify-end">
@@ -387,7 +419,7 @@ const Profile = () => {
             inputProps={{
               name: "phone",
             }}
-            enableLongNumbers
+            enableLongNumbers={false}
             disabled={UserData?.type === "phone"}
           />
         </div>
