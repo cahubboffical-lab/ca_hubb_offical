@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import ProfileDashboard from "@/components/PagesComponent/ProfileDashboard/ProfileDashboard"
 
 export default function FavoritesPage() {

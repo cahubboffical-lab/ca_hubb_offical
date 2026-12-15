@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import ComponentOne from "./ComponentOne";
 import {
   addItemApi,
@@ -36,9 +36,9 @@ import {
 import { userSignUpData } from "@/redux/reducer/authSlice";
 import { isValidPhoneNumber } from "libphonenumber-js/max";
 import { getCurrentCountry } from "@/redux/reducer/locationSlice";
-import {useAutoFormDraft,DraftPrompt} from "@/lib/useAutoFormDraft";
 
 const AdsListing = () => {
+  const initialCategoryHandled = useRef(false);
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const currentCountry = useSelector(getCurrentCountry);
   const [step, setStep] = useState(1);
@@ -92,25 +92,6 @@ const AdsListing = () => {
       region_code: regionCode,
     },
   });
-  const [published,setPublished]=useState(false);
-  const draftKey=userData?.id==null||!defaultLangId?null:`listing:${userData.id}`;
-  const snapshot=useMemo(()=>({categoryPath,translations,extraDetails,uploadedImages,otherImages,location,langId,step}),[categoryPath,translations,extraDetails,uploadedImages,otherImages,location,langId,step]);
-  const dirty=categoryPath.length>0||uploadedImages.length>0||otherImages.length>0||Object.values(translations).some(t=>t?.name||t?.title||t?.description||t?.price);
-  const draft=useAutoFormDraft(draftKey,snapshot,dirty,isAdPlaced||published);
-  async function restoreDraft(d){
-        setTranslations(d.translations||{});setExtraDetails(d.extraDetails||{});
-        setUploadedImages(d.uploadedImages||[]);setOtherImages(d.otherImages||[]);setLocation(d.location||{});
-        setLangId(d.langId||defaultLangId);
-        const previews={};
-        Object.entries(d.extraDetails||{}).forEach(([lang,fields])=>Object.entries(fields||{}).forEach(([id,value])=>{
-          if(value instanceof File){(previews[lang]??={})[id]={url:URL.createObjectURL(value),isPdf:/\.pdf$/i.test(value.name)};}
-        }));
-        setFilePreviews(previews);
-        const path=d.categoryPath||[];
-        setCategoryPath(path);
-        if(d.step>1&&path.length){setStep(2);setDisabledTab({categoryTab:true,detailTab:false,extraDetailTabl:false,images:false,location:false});}
-        else{setStep(1);setDisabledTab({categoryTab:false,detailTab:true,extraDetailTabl:true,images:true,location:true});await handleFetchCategories(path.at(-1));}
-  }
   const hasTextbox = customFields.some((field) => field.type === "textbox");
 
   const defaultDetails = translations[defaultLangId] || {};
@@ -128,9 +109,95 @@ const AdsListing = () => {
   let lastItemId = categoryPath[categoryPath.length - 1]?.id;
 
   useEffect(() => {
-    if (step === 1) {
-      handleFetchCategories();
-    }
+    if (step !== 1) return;
+
+    let active = true;
+
+    const initializeCategories = async () => {
+      if (initialCategoryHandled.current) {
+        handleFetchCategories(categoryPath.at(-1));
+        return;
+      }
+
+      const requestedCategory =
+        new URLSearchParams(window.location.search).get("category");
+
+      const allowedCategories = [
+        "cars-vehicles",
+        "property",
+        "electronics"
+      ];
+
+      if (!allowedCategories.includes(requestedCategory)) {
+        initialCategoryHandled.current = true;
+        handleFetchCategories();
+        return;
+      }
+
+      setCategoriesLoading(true);
+
+      try {
+        let page = 1;
+        let rootCategory = null;
+
+        while (active) {
+          const res = await categoryApi.getCategory({
+            listing: 1,
+            page
+          });
+
+          if (!active) return;
+
+          const payload = res?.data?.data;
+
+          if (
+            res?.data?.error !== false ||
+            !Array.isArray(payload?.data)
+          ) {
+            throw new Error("Unable to load listing categories");
+          }
+
+          rootCategory = payload.data.find(
+            item => String(item?.slug || "").toLowerCase()
+              === requestedCategory
+          );
+
+          if (rootCategory) break;
+
+          const lastPage = Number(payload.last_page) || 1;
+
+          if (page >= lastPage) break;
+
+          page++;
+        }
+
+        if (!active) return;
+
+        initialCategoryHandled.current = true;
+
+        if (rootCategory) {
+          await handleFetchCategories(rootCategory, true);
+        } else {
+          toast.error("Category unavailable. Please select a category.");
+          await handleFetchCategories();
+        }
+      } catch (error) {
+        if (!active) return;
+
+        initialCategoryHandled.current = true;
+        console.error("Listing category initialization:", error);
+
+        await handleFetchCategories();
+      } finally {
+        if (active) setCategoriesLoading(false);
+      }
+    };
+
+    initializeCategories();
+
+    return () => {
+      active = false;
+    };
   }, [CurrentLanguage.id]);
 
   useEffect(() => {
@@ -289,7 +356,7 @@ const AdsListing = () => {
         });
         initializedDetails[lang.id] = langFields;
       });
-      setExtraDetails(prev=>Object.fromEntries(Object.entries(initializedDetails).map(([lang,fields])=>[lang,Object.fromEntries(Object.entries(fields).map(([id,value])=>[id,prev[lang]?.[id]??value]))])));
+      setExtraDetails(initializedDetails);
     } catch (error) {
       console.log(error);
     }
@@ -342,13 +409,6 @@ const AdsListing = () => {
   };
 
   const handleDetailsSubmit = () => {
-    const d=defaultDetails;
-    if(!String(d.name||'').trim()||!String(d.description||'').trim()){toast.error(t('completeDetails'));return;}
-    if(d.contact&&!isValidPhoneNumber(`+${d.country_code}${d.contact}`)){toast.error(t('invalidPhoneNumber'));return;}
-    if(!is_job_category&&((!isPriceOptional&&String(d.price??'').trim()==='')||(String(d.price??'').trim()!==''&&(!Number.isFinite(Number(d.price))||Number(d.price)<0)))){toast.error(t('enterValidPrice'));return;}
-    if(is_job_category){const vals=[d.min_salary,d.max_salary].filter(v=>v!=null&&String(v).trim()!=='').map(Number);if(vals.some(v=>!Number.isFinite(v)||v<0)||(vals.length===2&&vals[0]>=vals[1])){toast.error('Enter a valid salary range.');return;}}
-    if(d.video_link&&!isValidURL(d.video_link)){toast.error(t('enterValidUrl'));return;}
-    if(d.slug&&!/^[a-z0-9-]+$/.test(d.slug.trim())){toast.error(t('addValidSlug'));return;}
     if (customFields?.length === 0) {
       setStep(4);
     } else {
@@ -357,7 +417,7 @@ const AdsListing = () => {
   };
   const SLUG_RE = /^[a-z0-9-]+$/i;
   const isEmpty = (x) => !x || !x.toString().trim();
-  const isNegative = (n) => !Number.isFinite(Number(n)) || Number(n) < 0;
+  const isNegative = (n) => Number(n) < 0;
 
   const handleFullSubmission = () => {
     const {
@@ -396,11 +456,11 @@ const AdsListing = () => {
       const min = min_salary ? Number(min_salary) : null;
       const max = max_salary ? Number(max_salary) : null;
 
-      if (min !== null && (!Number.isFinite(min) || min < 0)) {
+      if (min !== null && min < 0) {
         toast.error(t("enterValidSalaryMin"));
         return setStep(2);
       }
-      if (max !== null && (!Number.isFinite(max) || max < 0)) {
+      if (max !== null && max < 0) {
         toast.error(t("enterValidSalaryMax"));
         return setStep(2);
       }
@@ -483,7 +543,7 @@ const AdsListing = () => {
 
     const allData = {
       name: defaultDetails.name,
-      slug: (defaultDetails.slug || "").trim(),
+      slug: defaultDetails.slug.trim(),
       description: defaultDetails?.description,
       category_id: catId,
       all_category_ids: allCategoryIdsString,
@@ -528,8 +588,6 @@ const AdsListing = () => {
       setIsAdPlaced(true);
       const res = await addItemApi.addItem(allData);
       if (res?.data?.error === false) {
-        setPublished(true);
-        if(draftKey)draft.clear().catch(console.error);
         setOpenSuccessModal(true);
         setCreatedAdSlug(res?.data?.data[0]?.slug);
       } else {
@@ -615,11 +673,9 @@ const AdsListing = () => {
     }
   };
 
-  if(draftKey && draft.status!=='ready') return <Layout><DraftPrompt draft={draft} title="Continue your listing draft?" newLabel="Create New Listing" onRestore={restoreDraft}/></Layout>;
   return (
     <Layout>
       <BreadCrumb title2={t("adListing")} />
-      {draft.error&&<p role="alert">{draft.error}</p>}
       <div className="container">
         <div className="flex flex-col gap-8 mt-8">
           <h1 className="text-2xl font-medium">{t("adListing")}</h1>
@@ -769,7 +825,6 @@ const AdsListing = () => {
                 />
               )}
             </div>
-
           </div>
         </div>
         <AdSuccessModal

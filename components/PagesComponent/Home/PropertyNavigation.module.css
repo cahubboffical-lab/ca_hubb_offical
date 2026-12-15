@@ -2,7 +2,7 @@
 .nav { display: flex; align-items: center; justify-content: center; gap: clamp(12px,3vw,42px); min-height: 45px; }
 .item { position: relative; align-self: stretch; display: flex; align-items: center; }
 .trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 7px; color: #09243e; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; background: transparent; border: 0; cursor: pointer; }
-.trigger:hover, .trigger[aria-expanded='true'] { color: #906b18; }
+.trigger:hover, .trigger[aria-expanded='true'] { color: #ecae40; }
 .trigger[aria-expanded='true'] svg { transform: rotate(180deg); }
 .trigger:focus-visible, .option:focus-visible, .all:focus-visible { outline: 2px solid var(--ca-brand-gold); outline-offset: -2px; border-radius: 7px; }
 .dropdown { position: absolute; top: 100%; inset-inline-start: 0; min-width: 224px; max-width: min(300px,90vw); background: #fff; border: 1px solid #e8ebee; border-radius: 12px; padding: 7px; box-shadow: 0 12px 30px #09243e1c; z-index: 40; }

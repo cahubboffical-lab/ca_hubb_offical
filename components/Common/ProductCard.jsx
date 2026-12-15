@@ -9,8 +9,9 @@ import CustomLink from "@/components/Common/CustomLink";
 import { toast } from "sonner";
 import { setIsLoginOpen } from "@/redux/reducer/globalStateSlice";
 import CustomImage from "./CustomImage";
+import { MapPin } from "lucide-react";
 
-const ProductCard = ({ item, handleLike, showAllFeatures = false }) => {
+const ProductCard = ({ item, handleLike, showAllFeatures = false, marketplace = false }) => {
   const userData = useSelector(userSignUpData);
   const isJobCategory = Number(item?.category?.is_job_category) === 1;
   const translated_item = item.translated_item;
@@ -111,7 +112,8 @@ const ProductCard = ({ item, handleLike, showAllFeatures = false }) => {
         </p>
       )}
       <p className="text-xs sm:text-sm opacity-65 line-clamp-1">
-        {item?.translated_address}
+        {marketplace && <MapPin size={14} className="cah-card-pin" aria-hidden="true" />}
+        {item?.translated_address || (marketplace ? item?.city || item?.address : "")}
       </p>
     </CustomLink>
   );

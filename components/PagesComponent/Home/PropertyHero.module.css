@@ -76,3 +76,21 @@
 .filterOption[data-state="checked"] { font-weight: 650; }
 .filterCheck { position: absolute; inset-inline-end: 10px; display: flex; align-items: center; color: #906b18; }
 .filterScroll { display: flex; align-items: center; justify-content: center; height: 24px; background: #fff; color: #09243e; }
+
+/* CAHUBB PRIMARY HOVER STANDARD */
+
+.submit {
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.submit:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: #163d5b !important;
+    color: #ffffff !important;
+}
+
+.submit:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 2px;
+}
+
+/* END CAHUBB PRIMARY HOVER STANDARD */

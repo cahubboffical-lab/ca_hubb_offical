@@ -165,3 +165,35 @@
 }
 
 /* END HOME LOAN SIMPLE LANDING */
+
+/* CAHUBB HOME LOAN BACKGROUND */
+.heroHeading {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.12),
+            rgba(255,255,255,.55) 50%,
+            rgba(255,255,255,.08)
+        ),
+        url('/home-loan/home-loan-bg.webp')
+        center / cover no-repeat !important;
+}
+/* END CAHUBB HOME LOAN BACKGROUND */
+
+/* CAHUBB PRIMARY HOVER STANDARD */
+
+.primary {
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: #163d5b !important;
+    color: #ffffff !important;
+}
+
+.primary:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 2px;
+}
+
+/* END CAHUBB PRIMARY HOVER STANDARD */

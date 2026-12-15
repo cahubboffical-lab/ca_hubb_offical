@@ -23,3 +23,29 @@
 }
 
 /* END AREA GUIDE COLOR ICONS */
+
+/* CAHUBB AREA GUIDE BACKGROUND */
+.hero {
+    background:
+        url('/area-guide-icons/area-guide-bg.webp')
+        center / cover no-repeat !important;
+}
+/* END CAHUBB AREA GUIDE BACKGROUND */
+
+/* CAHUBB PRIMARY HOVER STANDARD */
+
+.primary {
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: #163d5b !important;
+    color: #ffffff !important;
+}
+
+.primary:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 2px;
+}
+
+/* END CAHUBB PRIMARY HOVER STANDARD */

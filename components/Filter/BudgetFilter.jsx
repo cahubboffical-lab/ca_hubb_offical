@@ -1,3 +1,4 @@
+import MarketplaceBudget from "../PagesComponent/Ads/MarketplaceBudget";
 import { cleanCategoryUrl } from "@/lib/seo-clean-category";
 import { useCategorySearchParams } from "@/lib/use-category-search-params";
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { Button } from "../ui/button";
 import { t } from "@/utils";
 import { useSearchParams } from "next/navigation";
 
-const BudgetFilter = () => {
+const LegacyBudgetFilter = () => {
   const searchParams = useCategorySearchParams();
   const [budget, setBudget] = useState({
     minPrice: searchParams.get("min_price") || "",
@@ -58,4 +59,4 @@ const BudgetFilter = () => {
   );
 };
 
-export default BudgetFilter;
+export default function BudgetFilter({ marketplace = false }) { return marketplace ? <MarketplaceBudget /> : <LegacyBudgetFilter />; }

@@ -77,7 +77,7 @@ const FirebaseData = () => {
               }
             });
         } else {
-          console.error("Permission not granted");
+          return null; // Notification permission not granted
         }
       }
     } catch (err) {
