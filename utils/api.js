@@ -429,6 +429,7 @@ export const updateProfileApi = {
     fcm_id,
     address,
     profile,
+    removeProfile,
     notification,
     show_personal_details,
     country_code,
@@ -445,7 +446,9 @@ export const updateProfileApi = {
     if (country_code) formData.append("country_code", country_code);
 
     // Assuming `profile` is a file object. If it's a URL or other type, handle accordingly.
-    if (profile) {
+    if (removeProfile) {
+      formData.append("profile", "");
+    } else if (profile) {
       formData.append("profile", profile);
     }
     formData.append("notification", notification);

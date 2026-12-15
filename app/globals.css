@@ -4474,6 +4474,105 @@ button.cah-map-action:focus-visible {
 }
 
 
+/* CAHUBB FOOTER LINK PAGE ALIGNMENT */
+
+.cah-aligned-page {
+    min-height: auto !important;
+    width: 100%;
+}
+
+.cah-aligned-content {
+    flex: 0 0 auto !important;
+    min-width: 0;
+    min-height: 0 !important;
+    width: 100%;
+    padding-bottom: 32px;
+}
+
+.cah-aligned-content .container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1310px !important;
+    padding-inline: 16px;
+    margin-inline: auto !important;
+}
+
+.cah-aligned-content .ca-hubb-news {
+    max-width: 1310px !important;
+    margin-inline: auto !important;
+}
+
+/* Standalone service pages */
+.ca-v7-detail-main > .ca-v7-detail-body,
+.ca-v7-detail-main > .ca-v7-detail-nav {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1310px !important;
+    padding-inline: 16px;
+    margin-inline: auto !important;
+}
+
+/* Sitemap page */
+main:has(> div > header > h1) > div.max-w-7xl {
+    box-sizing: border-box;
+    max-width: 1310px;
+    padding-inline: 16px;
+}
+
+/* Restore original mobile preview appearance */
+.cah-app26-phones::before {
+    display: none !important;
+    background: none !important;
+}
+
+.cah-app26-section .cah-app26-phone {
+    box-shadow: 0 16px 25px rgba(21,45,63,.15) !important;
+}
+
+.cah-app26-section {
+    background: #FFFFFF !important;
+}
+
+@media (max-width: 767px) {
+    .cah-aligned-content {
+        padding-bottom: 24px;
+    }
+
+    .cah-aligned-content .container {
+        padding-inline: 16px;
+    }
+}
+
+
+/* CAHUBB BREADCRUMB ALIGNMENT V1 */
+
+.ca-hubb-shell nav[aria-label="breadcrumb"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1310px;
+    margin-inline: auto !important;
+}
+
+.ca-hubb-shell nav[aria-label="breadcrumb"] .container,
+.ca-hubb-shell .breadcrumb-container,
+.ca-hubb-shell .breadcrumb-wrapper > .container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1310px !important;
+    padding-inline: 16px !important;
+    margin-inline: auto !important;
+}
+
+.ca-hubb-shell .cah-aligned-content > .container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1310px !important;
+    padding-inline: 16px !important;
+    margin-inline: auto !important;
+}
+
+
+
 /* CAHUBB HOME HERO CONSISTENCY V1 */
 
 .cah-three-home .ca-elite-hero-inner {
