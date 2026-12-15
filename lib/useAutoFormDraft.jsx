@@ -1,14 +1,16 @@
 "use client";
-import {useEffect,useState} from 'react';
+import {useEffect,useLayoutEffect,useState} from 'react';
 import {readDraft,saveDraft,deleteDraft} from './localFormDraft';
 const queues=new Map();
 function ordered(key,fn){const next=(queues.get(key)||Promise.resolve()).catch(()=>{}).then(fn);queues.set(key,next);const clear=()=>{if(queues.get(key)===next)queues.delete(key)};next.then(clear,clear);return next;}
-export function useAutoFormDraft(key,snapshot,dirty,paused=false){
+export function useAutoFormDraft(key,snapshot,dirty,paused=false,saveOnCommit=false){
  const [gate,setGate]=useState({key:null,status:'checking',saved:null});
  const [error,setError]=useState('');
  const status=gate.key===key?gate.status:'checking';
  useEffect(()=>{if(!key)return;let active=true;setError('');ordered(key,()=>readDraft(key)).then(saved=>{if(active)setGate({key,status:saved?'choice':'ready',saved})}).catch(()=>{if(active){setError('Draft storage unavailable. Your changes may not be saved.');setGate({key,status:'ready',saved:null})}});return()=>{active=false}},[key]);
- useEffect(()=>{if(!key||status!=='ready'||paused||!dirty)return;ordered(key,()=>saveDraft(key,snapshot)).catch(()=>setError('Automatic draft saving failed.'));},[key,status,paused,dirty,snapshot]);
+ // Service forms opt in to queue the committed snapshot before browser paint.
+ useLayoutEffect(()=>{if(!saveOnCommit||!key||status!=='ready'||paused||!dirty)return;ordered(key,()=>saveDraft(key,snapshot)).catch(()=>setError('Automatic draft saving failed.'));},[key,status,paused,dirty,snapshot,saveOnCommit]);
+ useEffect(()=>{if(saveOnCommit||!key||status!=='ready'||paused||!dirty)return;ordered(key,()=>saveDraft(key,snapshot)).catch(()=>setError('Automatic draft saving failed.'));},[key,status,paused,dirty,snapshot,saveOnCommit]);
  async function choose(restore){if(status!=='choice')return;setGate({...gate,status:'working'});try{if(restore)await restore(gate.saved);else await ordered(key,()=>deleteDraft(key));setGate({key,status:'ready',saved:null});}catch{setError('Could not open or discard the draft. Please try again.');setGate({...gate,status:'choice'});}}
  return {status,error,choose,clear:()=>ordered(key,()=>deleteDraft(key))};
 }
