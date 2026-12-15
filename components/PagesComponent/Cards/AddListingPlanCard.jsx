@@ -32,13 +32,13 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
           }`}
       >
         <div
-          className={`backface-hidden rounded-lg relative p-4 sm:p-8 shadow-sm border ${isPackageActive == 1 ? "bg-primary !text-white" : "bg-white"
+          className={`backface-hidden rounded-lg relative p-4 sm:p-8 shadow-sm border ${isPackageActive == 1 ? "bg-[#0B1E34] !text-white" : "bg-white"
             }`}
         >
           {/* Sale Badge */}
           {pckg?.discount_in_percentage > 0 && (
             <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
-              <span className="bg-primary text-white px-6 py-2 rounded-full text-sm font-medium whitespace-nowrap">
+              <span className="bg-[#0B1E34] text-white px-6 py-2 rounded-full text-sm font-medium whitespace-nowrap">
                 {t("save")} {pckg?.discount_in_percentage}% {t("off")}
               </span>
             </div>
@@ -84,7 +84,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
             <div className="flex flex-col gap-2 p-3 text-sm">
               <div className="flex items-center gap-3">
                 <span
-                  className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                  className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                     }`}
                 >
                   <FaCheck />
@@ -98,7 +98,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
               </div>
               <div className="flex items-center gap-3">
                 <span
-                  className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                  className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                     }`}
                 >
 
@@ -110,7 +110,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
               </div>
               <div className="flex items-center gap-3">
                 <span
-                  className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                  className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                     }`}
                 >
                   <FaCheck />
@@ -128,7 +128,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
               {pckg.categories.length === 0 && (
                 <div className="flex items-center gap-3">
                   <span
-                    className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                    className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                       }`}
                   >
                     <FaCheck />
@@ -140,7 +140,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
               {descriptionItems.map((item, index) => (
                 <div key={index} className="flex items-center gap-3">
                   <span
-                    className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                    className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                       }`}
                   >
                     <FaCheck />
@@ -157,7 +157,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
                   {pckg.categories.slice(0, 2).map((category) => (
                     <div key={category.id} className="flex items-center gap-3">
                       <span
-                        className={`${isPackageActive == 1 ? "text-white" : "text-primary"
+                        className={`${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                           }`}
                       >
                         <FaCheck />
@@ -171,7 +171,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
                 {pckg.categories.length > 2 && (
                   <button
                     onClick={() => setIsFlipped(true)}
-                    className={`text-sm underline px-3 ${isPackageActive == 1 ? "text-white" : "text-primary"
+                    className={`text-sm underline px-3 ${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
                       }`}
                   >
                     {t("seeMore")}
@@ -185,7 +185,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
             <button
               onClick={() => handlePurchasePackage(pckg)}
               className={` w-full ${isPackageActive == 1 ? "hidden" : "flex"
-                } py-1 px-3 md:py-2 md:px-4 lg:py-3 lg:px-6 rounded-lg  items-center text-primary  justify-center hover:bg-primary border hover:text-white transition-all duration-300`}
+                } py-1 px-3 md:py-2 md:px-4 lg:py-3 lg:px-6 rounded-lg  items-center text-[#0B1E34]  justify-center hover:bg-[#0B1E34] border hover:text-white transition-all duration-300`}
             >
               <span className="font-light text-lg">{t("choosePlan")}</span>
               <span className="ml-2">
@@ -198,7 +198,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
         </div>
         <div
           className={`absolute inset-0 rotate-y-180 backface-hidden rounded-lg p-4 sm:p-8 shadow-sm border
-    ${isPackageActive == 1 ? "bg-primary text-white" : "bg-white"}
+    ${isPackageActive == 1 ? "bg-[#0B1E34] text-white" : "bg-white"}
   `}
         >
           <h6 className="text-lg font-medium mb-4">{t("allCategories")}</h6>
@@ -206,7 +206,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
           <div className="flex flex-col gap-2 overflow-y-auto max-h-[300px]">
             {pckg.categories.map((category) => (
               <div key={category.id} className="flex items-center gap-3">
-                <FaCheck className="text-primary" />
+                <FaCheck className="text-[#0B1E34]" />
                 <span>{category.translated_name || category.name}</span>
               </div>
             ))}
@@ -214,7 +214,7 @@ const AddListingPlanCard = ({ pckg, handlePurchasePackage }) => {
 
           <button
             onClick={() => setIsFlipped(false)}
-            className={`mt-4 text-sm underline ${isPackageActive == 1 ? "text-white" : "text-primary"
+            className={`mt-4 text-sm underline ${isPackageActive == 1 ? "text-white" : "text-[#0B1E34]"
               }`}
           >
             {t("back")}

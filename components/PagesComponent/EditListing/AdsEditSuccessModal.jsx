@@ -2,10 +2,10 @@ import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
-import trueGif from "../../../public/assets/true.gif";
+
 import CustomLink from "@/components/Common/CustomLink";
 import { t } from "@/utils";
-import CustomImage from "@/components/Common/CustomImage";
+
 
 const AdEditSuccessModal = ({
   openSuccessModal,
@@ -26,18 +26,24 @@ const AdEditSuccessModal = ({
       >
         <div className="flex flex-col items-center justify-center gap-4">
           <div className="flex flex-col justify-center items-center">
-            <CustomImage
-              src={trueGif}
-              alt="success"
-              height={176}
-              width={176}
-              className="h-44 w-44"
-            />
+            <div className="h-44 w-44 flex items-center justify-center" role="img" aria-label="Success">
+  <svg width="138" height="138" viewBox="0 0 144 144" aria-hidden="true">
+    <circle cx="72" cy="72" r="71" fill="#0B1E34" />
+    <path
+      d="M38 73 L61 96 L107 48"
+      fill="none"
+      stroke="#FFFFFF"
+      strokeWidth="11"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+</div>
             <h2 className="text-3xl font-semibold">{t("adEditedSuccess")}</h2>
           </div>
           <CustomLink
             href={`/my-listing/${createdAdSlug}`}
-            className="py-3 px-6 bg-primary text-white rounded-md"
+            className="py-3 px-6 bg-[#0B1E34] text-white rounded-md"
           >
             {t("viewAd")}
           </CustomLink>

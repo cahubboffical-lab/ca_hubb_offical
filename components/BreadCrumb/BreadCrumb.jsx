@@ -73,7 +73,7 @@ const BreadCrumb = ({ title2 }) => {
 
   return (
     <div className="bg-muted">
-      <div className="container py-5">
+      <div className="container py-5" style={{ width: "100%", maxWidth: "1310px", marginInline: "auto", paddingInline: "16px", boxSizing: "border-box" }}>
         <Breadcrumb>
           <BreadcrumbList>
             {items?.map((item, index) => {
