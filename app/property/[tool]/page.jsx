@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 
 // Compatibility redirects only: the former service pages no longer render.
 const previousTools = [
-  'short-stay', 'construction-cost', 'home-loan', 'area-guide',
+  'construction-cost', 'home-loan', 'area-guide',
   'plot-finder', 'property-trends', 'smart-property-search',
 ];
 
