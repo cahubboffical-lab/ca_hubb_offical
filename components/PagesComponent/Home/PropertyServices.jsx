@@ -39,7 +39,7 @@ export default function PropertyServices() {
     <div className={styles.panel}>
       <h2 id="cah-property-services-title">Explore CA Hubb Services</h2>
       <div className={styles.top}>
-        <Link href="/property/coming-soon" className={`${styles.tile} ${styles.featured}`}>
+        <Link href="/property/short-stay" className={`${styles.tile} ${styles.featured}`}>
           <div className={styles.featureCopy}>
             <h3>Short Stay</h3>
             <p>Find your perfect short stay</p>
