@@ -290,27 +290,37 @@ const ContactUs = () => {
                 </div>
               )}
 
-              {settings?.company_tel1 && settings?.company_tel2 && (
-                <div className="flex items-center gap-4">
-                  <div className="footerSocialLinks">
-                    <TbPhoneCall size={24} />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Link
-                      href={`tel:${settings?.company_tel1}`}
-                      className="text-sm text-white/65 hover:text-primary"
-                    >
-                      {settings?.company_tel1}
-                    </Link>
-                    <Link
-                      href={`tel:${settings?.company_tel2}`}
-                      className="text-sm text-white/65 hover:text-primary"
-                    >
-                      {settings?.company_tel2}
-                    </Link>
-                  </div>
+              <div className="flex items-center gap-4">
+                <div className="footerSocialLinks">
+                  <TbPhoneCall size={24} />
                 </div>
-              )}
+                <div className="flex flex-col gap-1">
+                  <Link
+                    href={`tel:${settings?.company_tel1?.trim() || "+923238408148"}`}
+                    className="text-sm text-white/65 hover:text-primary"
+                  >
+                    {settings?.company_tel1?.trim() || "+92 323 8408148"}
+                  </Link>
+
+                  {settings?.company_tel2?.trim() && (
+                    <Link
+                      href={`tel:${settings.company_tel2}`}
+                      className="text-sm text-white/65 hover:text-primary"
+                    >
+                      {settings.company_tel2}
+                    </Link>
+                  )}
+
+                  <a
+                    href="https://wa.me/923238408148"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-white/65 hover:text-primary"
+                  >
+                    WhatsApp: +92 323 8408148
+                  </a>
+                </div>
+              </div>
 
               <div>
                 <h3 className="text-lg sm:text-xl font-medium mb-6">
