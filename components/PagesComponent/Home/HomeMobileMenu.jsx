@@ -152,13 +152,13 @@ const HomeMobileMenu = ({
       <SheetContent className="cah-v66-mobile-menu [&>button:first-child]:hidden p-0 overflow-y-auto">
         <SheetHeader className="p-4 border-b border">
           <SheetTitle>
-            <CustomImage
-              src={settings?.header_logo}
-              width={195}
-              height={92}
-              alt="Logo"
-              className="w-full h-[52px] object-contain ltr:object-left rtl:object-right max-w-[195px]"
-            />
+            <img
+    src="/ca-hubb-design/logo-header.png"
+    width="72"
+    height="64"
+    alt="CA HUBB"
+    className="cah-mobile-drawer-logo"
+/>
           </SheetTitle>
           <SheetDescription className="sr-only"></SheetDescription>
         </SheetHeader>

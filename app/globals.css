@@ -4829,20 +4829,107 @@ main:has(> div > header > h1) > div.max-w-7xl {
     margin-inline: auto !important;
 }
 
-/* CAHUBB PRIMARY HOVER STANDARD */
 
-:is(.ca-elite-hero-search button[type="submit"], header:has(.ca-app-header-brand) button.bg-primary, header:has(.ca-app-header-brand) a.bg-primary, .ca-hubb-auth-dialog button[type="submit"], .cah-form-actions .primary) {
-    transition: background-color 200ms ease, color 200ms ease;
+/* CAHUBB MOBILE HEADER ALIGNMENT V1 */
+
+@media (max-width: 767px) {
+
+    header:has(.cah-photo-shortcuts)
+    nav.container > .space-between {
+        display: grid !important;
+        grid-template-columns: 54px minmax(0, 1fr) 54px;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+
+    header:has(.cah-photo-shortcuts)
+    .ca-app-header-brand .ca-official-logo {
+        width: 52px !important;
+        height: 52px !important;
+        object-fit: contain !important;
+    }
+
+    header .cah-photo-shortcuts {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: clamp(5px, 1.8vw, 12px) !important;
+        margin: 0 !important;
+        min-width: 0 !important;
+    }
+
+    header .cah-photo-shortcut {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+    }
+
+    header .cah-photo-shortcut img {
+        width: 42px !important;
+        height: 32px !important;
+        object-fit: contain !important;
+    }
+
+    header #hamburg {
+        justify-self: end !important;
+    }
+
+    /* Motors submenu */
+
+    nav[aria-label="Motors navigation"] > div {
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+        padding-inline: 12px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    nav[aria-label="Motors navigation"]
+    > div::-webkit-scrollbar {
+        display: none !important;
+        height: 0 !important;
+    }
+
+    nav[aria-label="Motors navigation"] a {
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+        padding: 12px 0 10px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Original logo in mobile sidebar */
+
+    .cah-v66-mobile-menu .cah-mobile-drawer-logo {
+        display: block;
+        width: 72px !important;
+        height: 64px !important;
+        object-fit: contain !important;
+        margin: 0 !important;
+    }
 }
 
-:is(.ca-elite-hero-search button[type="submit"], header:has(.ca-app-header-brand) button.bg-primary, header:has(.ca-app-header-brand) a.bg-primary, .ca-hubb-auth-dialog button[type="submit"], .cah-form-actions .primary):hover:not(:disabled):not([aria-disabled="true"]) {
-    background-color: #163d5b !important;
-    color: #ffffff !important;
+@media (max-width: 360px) {
+    header .cah-photo-shortcut {
+        font-size: 10px !important;
+    }
+
+    header .cah-photo-shortcut img {
+        width: 38px !important;
+        height: 29px !important;
+    }
+
+    header .cah-photo-shortcuts {
+        gap: 5px !important;
+    }
 }
 
-:is(.ca-elite-hero-search button[type="submit"], header:has(.ca-app-header-brand) button.bg-primary, header:has(.ca-app-header-brand) a.bg-primary, .ca-hubb-auth-dialog button[type="submit"], .cah-form-actions .primary):focus-visible {
-    outline: 2px solid #ecae40;
-    outline-offset: 2px;
-}
-
-/* END CAHUBB PRIMARY HOVER STANDARD */
+/* END CAHUBB MOBILE HEADER ALIGNMENT V1 */

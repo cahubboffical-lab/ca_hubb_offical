@@ -38,6 +38,7 @@ const ProductDetails = ({ slug }) => {
   const isShare = searchParams.get("share") == "true" ? true : false;
   const isMyListing = pathName?.startsWith("/my-listing") ? true : false;
   const [productDetails, setProductDetails] = useState(null);
+  const [activeDetailTab, setActiveDetailTab] = useState("highlights");
   const [galleryImages, setGalleryImages] = useState([]);
   const [status, setStatus] = useState("");
   const [videoData, setVideoData] = useState({
@@ -183,15 +184,39 @@ const ProductDetails = ({ slug }) => {
                     />
                   )}
 
-                  {filteredFields.length > 0 ? (
-                    <ProductFeature filteredFields={filteredFields} />
-                  ) : (
-                    <section className="rounded-xl border bg-[#F6F5FA] p-4" aria-label="Listing specifications">
-                      <h2 className="font-semibold text-[#293850]">Listing specifications</h2>
-                      <p className="mt-2 text-sm text-[#293850]">The seller has not provided additional specifications for this listing.</p>
-                    </section>
-                  )}
-                  <ProductDescription productDetails={productDetails} />
+                  <section className="rounded-xl border bg-white overflow-hidden">
+  <div className="flex items-center gap-6 px-4 border-b">
+    {["highlights", "description"].map((tab) => (
+      <button
+        key={tab}
+        type="button"
+        aria-pressed={activeDetailTab === tab}
+        onClick={() => setActiveDetailTab(tab)}
+        className={`flex items-center gap-2 px-3 py-4 text-sm sm:text-base font-semibold border-b-[3px] transition-colors ${
+          activeDetailTab === tab
+            ? "border-[#ECAE40] text-[#0B1E34]"
+            : "border-transparent text-gray-500 hover:text-[#0B1E34]"
+        }`}
+      >
+        {t(tab)}
+      </button>
+    ))}
+  </div>
+
+  <div className="p-4 sm:p-5">
+    {activeDetailTab === "highlights" ? (
+      filteredFields.length > 0 ? (
+        <ProductFeature filteredFields={filteredFields} />
+      ) : (
+        <p className="text-sm text-gray-500">
+          The seller has not provided additional specifications for this listing.
+        </p>
+      )
+    ) : (
+      <ProductDescription productDetails={productDetails} />
+    )}
+  </div>
+</section>
                 </div>
               </div>
               <div className="flex flex-col col-span-1 lg:col-span-4 gap-7">

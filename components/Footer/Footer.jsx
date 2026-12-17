@@ -204,6 +204,39 @@ export default function Footer() {
         border: none !important;
     }
 }
+
+/* CAHUBB MOBILE FIX 20261217 */
+
+@media (max-width: 650px) {
+
+    .cah-footer-wrapper .cah-pf-grid > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .cah-premium-footer .cah-pf-contact {
+        width: 100%;
+    }
+
+    .cah-premium-footer .cah-pf-contact a[href^="mailto:"] {
+        display: flex !important;
+        align-items: center !important;
+        gap: 9px !important;
+        width: fit-content;
+        max-width: 100%;
+    }
+
+    .cah-premium-footer .cah-pf-contact a[href^="mailto:"] span {
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+        font-size: 13px !important;
+    }
+
+    .cah-premium-footer .cah-pf-contact a[href^="mailto:"] svg {
+        flex-shrink: 0 !important;
+    }
+}
+
 `}</style>
     </footer></div>
   );

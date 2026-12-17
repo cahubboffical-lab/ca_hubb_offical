@@ -77,20 +77,32 @@
 .filterCheck { position: absolute; inset-inline-end: 10px; display: flex; align-items: center; color: #906b18; }
 .filterScroll { display: flex; align-items: center; justify-content: center; height: 24px; background: #fff; color: #09243e; }
 
-/* CAHUBB PRIMARY HOVER STANDARD */
+/* CAHUBB MOBILE FIX 20261217 */
 
-.submit {
-    transition: background-color 200ms ease, color 200ms ease;
+@media (max-width: 767px) {
+
+    .banner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .banner > :global(.cah-banner-breadcrumb) {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        margin: 16px 18px 0 !important;
+        font-size: 13px !important;
+        line-height: 20px !important;
+    }
+
+    .banner .content {
+        padding-top: 12px !important;
+    }
+
+    .banner .heading {
+        font-size: clamp(24px, 6.8vw, 32px);
+        line-height: 1.2;
+        margin-bottom: 10px;
+    }
 }
-
-.submit:hover:not(:disabled):not([aria-disabled="true"]) {
-    background-color: #163d5b !important;
-    color: #ffffff !important;
-}
-
-.submit:focus-visible {
-    outline: 2px solid #ecae40;
-    outline-offset: 2px;
-}
-
-/* END CAHUBB PRIMARY HOVER STANDARD */
