@@ -170,6 +170,19 @@ const HomeHeader = () => {
   };
 
   const handleAdListing = async () => {
+    const section = pathname.split('/').filter(Boolean)[0];
+
+    const listingCategories = {
+      motors: "cars-vehicles",
+      property: "property",
+      electronics: "electronics"
+    };
+
+    const listingCategory = listingCategories[section];
+
+    const listingDestination = listingCategory
+      ? `/ad-listing?category=${encodeURIComponent(listingCategory)}`
+      : "/ad-listing";
     if (!IsLoggedin) {
       setIsLoginOpen(true);
       return;
@@ -180,7 +193,7 @@ const HomeHeader = () => {
     }
 
     if (IsFreeAdListing) {
-      navigate("/ad-listing");
+      navigate(listingDestination);
       return;
     }
     try {
@@ -189,7 +202,7 @@ const HomeHeader = () => {
         package_type: "item_listing",
       });
       if (res?.data?.error === false) {
-        navigate("/ad-listing");
+        navigate(listingDestination);
       } else {
         toast.error(t("purchasePlan"));
         navigate("/subscription");

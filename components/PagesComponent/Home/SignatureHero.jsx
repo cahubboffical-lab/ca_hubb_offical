@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { getCityData } from "@/redux/reducer/locationSlice";
+import useHeroLocation from "./useHeroLocation";
+
+import HeroLocationButton from "./HeroLocationButton";
+import {applyHeroLocation} from "./heroLocation.mjs";
 import { MapPin, ShieldCheck, Zap, Headphones } from "lucide-react";
 import PropertyHero from "./PropertyHero";
 import propertyStyles from "./PropertyHero.module.css";
@@ -32,11 +34,12 @@ export default function SignatureHero({ mode = 'home' }) {
   const content = HERO_MODES[mode] || HERO_MODES.home;
   const isHome = mode === 'home';
   const browseHref = content.category ? '/ads?category='+encodeURIComponent(content.category) : '/ads';
-  const selectedCity = useSelector(getCityData);
+  const {location:selectedCity,radius,saveLocation,resetLocation} = useHeroLocation(mode);
+
   const buildSearch = term => {
     const params = new URLSearchParams({query:term.trim()});
     if (content.category) params.set("category", content.category);
-    return searchPath(params);
+    return searchPath(applyHeroLocation(params,selectedCity,radius));
   };
   const [query, setQuery] = useState("");
   // Keep loaded slides mounted so a slow request cannot expose the background.
@@ -66,8 +69,6 @@ export default function SignatureHero({ mode = 'home' }) {
     return () => window.clearInterval(timer);
   }, [isHome]);
 
-  const locationLabel = selectedCity?.address_translated || selectedCity?.formattedAddress || "Add Location";
-  const openExistingLocationModal = () => window.dispatchEvent(new Event("ca-hubb-v11-open-location"));
   // CA HUBB V33: Speech recognition searches existing real listings; never records audio server-side.
   const voiceRecognitionRef = useRef(null);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -160,29 +161,7 @@ export default function SignatureHero({ mode = 'home' }) {
                   />
                 </div>
 
-                <button
-                  type="button"
-                  className={`${propertyStyles.control} ${propertyStyles.location}`}
-                  onClick={openExistingLocationModal}
-                  title={locationLabel}
-                  aria-label={`Select location: ${locationLabel}`}
-                >
-                  <MapPin size={20} aria-hidden="true" />
-                  <span>{locationLabel}</span>
-<svg
-  width="17"
-  height="17"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  aria-hidden="true"
->
-  <path d="m6 9 6 6 6-6" />
-</svg>
-                </button>
+                <HeroLocationButton location={selectedCity} radius={radius} onSave={saveLocation} onReset={resetLocation} className={`${propertyStyles.control} ${propertyStyles.location}`} />
 
                 <div className={propertyStyles.actions}>
                   <button
@@ -247,14 +226,14 @@ export default function SignatureHero({ mode = 'home' }) {
             <label className="sr-only" htmlFor="ca-elite-search-query">Search listings</label>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <input id="ca-elite-search-query" type="search" name="query" value={query} onChange={e => setQuery(e.target.value)} placeholder={content.placeholder} />
-            
+
             <button type="button" className="ca-v33-mic" data-listening={voiceListening ? "true" : "false"} onClick={startVoiceSearchV33} aria-label={voiceListening ? "Stop voice search" : "Search by voice"} title={voiceListening ? "Listening — click to stop" : "Speak to search CA HUBB listings"}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg>
-            </button><button type="button" className="cah-search-location" onClick={openExistingLocationModal} title={locationLabel} aria-label={`Select location: ${locationLabel}`}><MapPin size={16} aria-hidden="true"/><span>{locationLabel}</span></button><button type="submit" aria-label="Search listings">Search</button>
+            </button><HeroLocationButton location={selectedCity} radius={radius} onSave={saveLocation} onReset={resetLocation} className="cah-search-location" compact/><button type="submit" aria-label="Search listings">Search</button>
           </form>
           <div className="cah-hero-benefits"><span><ShieldCheck size={17} aria-hidden="true"/> Buy & Sell</span><span><Zap size={17} aria-hidden="true"/> Quick Listings</span><span><Headphones size={17} aria-hidden="true"/> Support</span></div>
           <div className="ca-elite-hero-links">
-            <Link href="/ad-listing" className="cah-hero-post">{content.post} <span aria-hidden="true">→</span></Link>
+            <Link href={content.category ? "/ad-listing?category="+encodeURIComponent(content.category) : "/ad-listing"} className="cah-hero-post">{content.post} <span aria-hidden="true">→</span></Link>
             <Link href={browseHref} className="cah-hero-browse">{content.browse} <span aria-hidden="true">→</span></Link>
 
           </div>

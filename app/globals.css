@@ -509,7 +509,7 @@ header:has(.ca-app-header-brand) nav.container { max-width: 1380px; }
 .ca-app-header-brand { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ca-app-header-brand .ca-official-logo { width: 92px !important; height: 61px !important; object-fit: contain; background: transparent; }
 header:has(.ca-app-header-brand) .bg-primary { background: var(--ca-elite-navy) !important; }
-header:has(.ca-app-header-brand) button:hover { color: #bc8920; }
+header:has(.ca-app-header-brand) button:hover { color: #ecae40; }
 .ca-footer-official-logo { width: 130px !important; height: 94px !important; object-fit: contain; background: transparent; filter: brightness(0) invert(1); }
 footer:has(.ca-footer-official-logo) { background: #101d35 !important; }
 footer:has(.ca-footer-official-logo) a:hover { color: var(--ca-brand-gold); }
@@ -3917,7 +3917,7 @@ header.ca-v11-home-header .ca-app-header-brand .ca-official-logo { width: 92px !
 .cah-photo-shortcuts {display:flex;align-items:center;gap:clamp(8px,1.6vw,24px);margin-inline-start:12px;flex-shrink:0;}
 .cah-photo-shortcut {display:inline-flex;align-items:center;gap:7px;color:#10223d;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:none;}
 .cah-photo-shortcut img {width:58px;height:44px;object-fit:contain;mix-blend-mode:multiply;border-radius:5px;}
-.cah-photo-shortcut:hover {color:#a66b10;}
+.cah-photo-shortcut:hover {color:#ecae40;}
 .cah-photo-shortcut:focus-visible {outline:2px solid #a66b10;outline-offset:3px;border-radius:4px;}
 @media(max-width:991px){.cah-photo-shortcuts{margin-inline-start:4px;gap:8px}.cah-photo-shortcut{font-size:12px;gap:3px}.cah-photo-shortcut img{width:34px;height:26px}}
 @media(max-width:480px){.cah-photo-shortcut{flex-direction:column;gap:1px;font-size:10px}.cah-photo-shortcuts{gap:9px}}
@@ -4035,7 +4035,7 @@ header.ca-v11-home-header .ca-app-header-brand .ca-official-logo { width: 92px !
 .cah-three-motors h1 span,.cah-three-property h1 span{font-size:.72em;margin-top:8px;line-height:1.12;}
 .cah-three-motors .ca-elite-hero-visual,.cah-three-property .ca-elite-hero-visual{padding:0!important;overflow:hidden!important;}
 .cah-three-hero .ca-elite-hero-visual .cah-special-art{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;object-fit:cover!important;box-shadow:none!important;object-position:center!important;}
-.cah-photo-shortcut[aria-current="page"]{outline:1px solid var(--ca-brand-gold);outline-offset:3px;border-radius:8px;}
+.cah-photo-shortcut[aria-current="page"]{outline:1px solid #ecae40;outline-offset:3px;border-radius:8px;}
 .cah-landing-categories{margin-top:30px;margin-bottom:45px;}
 .cah-landing-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;color:#09243e;}
 .cah-landing-heading h2{font-size:26px;font-weight:750;}.cah-landing-heading p{font-size:14px;color:#526779;}.cah-landing-heading>a{font-size:14px;font-weight:650;}

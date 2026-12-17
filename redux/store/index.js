@@ -12,6 +12,7 @@ import { registerStore } from './storeRef';
 
 const persistConfig = {
   key: 'root',
+  blacklist: ['Location'],
   storage,
   manualPersisting: true,
 };

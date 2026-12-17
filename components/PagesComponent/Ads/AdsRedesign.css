@@ -1,0 +1,447 @@
+/* CA HUBB LISTINGS REDESIGN */
+
+.cah-listings-v2 {
+    --listing-navy: #09243e;
+    --listing-hover: #163d5b;
+    --listing-gold: #ecae40;
+    --listing-border: #dce4ec;
+    color: var(--listing-navy);
+    padding-top: 22px;
+    padding-bottom: 42px;
+}
+
+.cah-listings-banner {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    overflow: hidden;
+    min-height: 210px;
+    border-radius: 18px;
+    background: linear-gradient(120deg,#eef2f7,#f7f4ed);
+    margin-bottom: 28px;
+}
+
+.cah-listings-banner-copy {
+    padding: 30px 36px;
+    position: relative;
+    z-index: 1;
+}
+
+.cah-listings-banner-copy > span {
+    color: #ac7419;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.cah-listings-banner h2 {
+    font-size: clamp(25px,2.7vw,38px);
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    margin: 10px 0;
+}
+
+.cah-listings-banner p {
+    color: #52677b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cah-listings-banner > img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.cah-listings-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0 0 22px;
+    scroll-margin-top: 120px;
+}
+
+.cah-listings-heading h1 {
+    font-size: clamp(24px,2.4vw,32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+}
+
+.cah-listings-count {
+    background: #f8edda;
+    color: #805612;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 750;
+    padding: 6px 13px;
+}
+
+.cah-listings-layout {
+    display: grid;
+    grid-template-columns: minmax(230px,25%) minmax(0,1fr);
+    align-items: start;
+    gap: 22px;
+}
+
+.cah-listings-sidebar {
+    background: white;
+    border: 1px solid var(--listing-border);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px #09243e08;
+}
+
+.cah-listings-sidebar > div:first-child {
+    border: 0;
+    border-radius: 0;
+}
+
+.cah-listings-sidebar [data-state="open"] > button {
+    color: var(--listing-navy);
+}
+
+.cah-listings-sidebar button.bg-muted {
+    background: #f8edda;
+    color: #805612;
+    border-color: #ecae4060;
+}
+
+.cah-listings-sidebar li button {
+    min-height: 30px;
+}
+
+.cah-listings-sidebar input {
+    border-color: var(--listing-border);
+}
+
+.cah-listings-filter-actions {
+    padding: 14px;
+}
+
+.cah-listings-reset {
+    width: 100%;
+    border: 1px solid var(--listing-navy);
+    border-radius: 9px;
+    min-height: 42px;
+    color: var(--listing-navy);
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cah-listings-reset:hover {
+    background: #eef2f7;
+}
+
+.cah-listings-results {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.cah-listings-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 16px;
+}
+
+.cah-listings-grid.is-list {
+    grid-template-columns: 1fr;
+}
+
+.cah-listings-grid > .col-span-12 {
+    grid-column: 1 / -1;
+}
+
+.cah-listing-card-wrap {
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--listing-border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #09243e09;
+    transition: box-shadow 200ms ease,border-color 200ms ease;
+}
+
+.cah-listing-card-wrap:hover {
+    border-color: #ecae40;
+    box-shadow: 0 7px 20px #09243e15;
+}
+
+.cah-listing-card-wrap > a {
+    border: 0;
+    border-radius: 0;
+    padding: 7px;
+    gap: 8px;
+    flex: 1;
+}
+
+.cah-listing-card-wrap img {
+    aspect-ratio: 16 / 11 !important;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.cah-listing-card-wrap .font-bold {
+    color: var(--listing-navy);
+}
+
+.cah-listing-category {
+    display: inline-flex;
+    align-self: flex-start;
+    max-width: calc(100% - 20px);
+    margin: 0 10px 10px;
+    padding: 5px 9px;
+    background: #f8edda;
+    color: #805612;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cah-listings-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
+    padding: 25px 15px;
+    gap: 12px;
+    border-radius: 15px;
+    border: 1px solid var(--listing-border);
+    background: #f6f8fb;
+    text-align: center;
+}
+
+.cah-listings-empty > div {
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.cah-listings-empty p {
+    font-size: 13px;
+    color: #52677b;
+}
+
+.cah-listings-empty button {
+    background: var(--listing-navy);
+    color: white;
+    border-radius: 9px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cah-listings-empty button:hover {
+    background: var(--listing-hover);
+}
+
+.cah-listings-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 12px 0;
+}
+
+.cah-listings-pagination nav {
+    width: auto;
+}
+
+.cah-listings-pagination a[aria-current="page"] {
+    background: var(--listing-navy);
+    color: white;
+    border-color: var(--listing-navy);
+}
+
+.cah-listings-pagination > span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #52677b;
+}
+
+@media (max-width: 1199px) {
+    .cah-listings-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .cah-listings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cah-listings-banner-copy {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 540px) {
+    .cah-listings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cah-listings-banner {
+        grid-template-columns: 1fr;
+    }
+
+    .cah-listings-banner > img {
+        height: 150px;
+    }
+
+    .cah-listings-banner-copy {
+        padding: 22px 16px;
+    }
+
+    .cah-listings-pagination {
+        justify-content: center;
+    }
+
+    .cah-listings-pagination ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+/* CAHUBB LISTINGS V3 â€” page-scoped refinements */
+.cah-listings-v2 { --listing-gold:#ecae40; --listing-navy:#09243e; --listing-border:#dce4ec; }
+.cah-listings-v2 .cah-listings-banner { position:relative; grid-template-columns:1fr 1.15fr; min-height:215px; background:linear-gradient(110deg,#f7f3eb 0%,#eef2f7 55%,#f0d8a9 100%); border-radius:15px; margin-bottom:28px; }
+.cah-listings-v2 .cah-listings-banner-copy {padding:30px 32px;}
+.cah-listings-v2 .cah-listings-banner h2 {font-size:clamp(25px,2.8vw,39px);font-weight:800;line-height:1.13;letter-spacing:-.035em;}
+.cah-listings-v2 .cah-listings-banner p {font-size:15px;color:#42566a;}
+.cah-listings-v2 .cah-listings-art {height:230px;position:relative;overflow:hidden;align-self:stretch;isolation:isolate;}
+.cah-listings-v2 .cah-listings-art-main {width:100%;height:100%;object-fit:cover;object-position:center 56%;mask-image:linear-gradient(90deg,transparent 0%,#000 17%,#000 100%);}
+.cah-listings-v2 .cah-listings-art-tech {position:absolute;right:9px;bottom:9px;width:35%;height:43%;object-fit:cover;object-position:center;z-index:1;border:2px solid #fff;border-radius:9px;box-shadow:0 5px 18px #09243e30;}
+.cah-listings-v2 .cah-listings-topbar {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;scroll-margin-top:120px;flex-wrap:wrap;}
+.cah-listings-v2 .cah-listings-heading {margin:0;gap:12px;}
+.cah-listings-v2 .cah-listings-heading h1 {font-size:clamp(26px,2.6vw,36px);font-weight:800;line-height:1.15;}
+.cah-listings-v2 .cah-listings-count {font-size:13px;font-weight:800;background:#ecae40;color:#09243e;padding:6px 13px;white-space:nowrap;}
+.cah-listings-v2 .cah-listings-toolbar {display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.cah-listings-v2 .cah-listings-toolbar [role=combobox] {border:1px solid #dce4ec;min-width:165px;height:40px;border-radius:9px;font-size:13px;font-weight:600;background:white;box-shadow:0 2px 8px #09243e08;}
+.cah-listings-v2 .cah-listings-toolbar button[aria-pressed] {display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:9px;border:1px solid #dce4ec;background:#fff;color:#09243e;}
+.cah-listings-v2 .cah-listings-toolbar button[aria-pressed=true] {background:#09243e;color:#fff;border-color:#09243e;}
+.cah-listings-v2 .cah-listings-toolbar button[aria-pressed]:hover {background:#163d5b;color:#fff;}
+.cah-listings-v2 .cah-listings-layout {grid-template-columns:minmax(245px,26%) minmax(0,1fr);gap:20px;}
+.cah-listings-v2 .cah-listings-results {gap:12px;}
+.cah-listings-v2 .cah-listings-results > div:first-child:has(>div:empty):not(:has(button)) {display:none;}
+.cah-listings-v2 .cah-listings-sidebar {border-radius:14px;box-shadow:0 4px 18px #09243e0c;}
+.cah-listings-v2 .cah-filter-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;}
+.cah-listings-v2 .cah-filter-heading > span {display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;}
+.cah-listings-v2 .cah-filter-heading > button {font-size:12px;font-weight:750;color:#ac7419;white-space:nowrap;}
+.cah-listings-v2 .cah-listings-sidebar [data-state] > button > span.font-semibold {display:flex;align-items:center;gap:8px;font-weight:750;font-size:15px;}
+.cah-listings-v2 .cah-filter-icon {flex-shrink:0;color:#09243e;}
+.cah-listings-v2 .cah-listings-sidebar [data-state] > button {text-decoration:none;}
+.cah-listings-v2 .cah-listings-sidebar [data-state] > button:hover {background:#f7f9fc;}
+.cah-listings-v2 .cah-listings-sidebar li button {font-size:13px;min-height:31px;}
+.cah-listings-v2 .cah-category-label {display:flex;align-items:center;gap:8px;text-align:start;min-width:0;overflow-wrap:anywhere;}
+.cah-listings-v2 .cah-category-label svg {flex-shrink:0;color:#09243e;}
+.cah-listings-v2 .cah-listings-sidebar li button.bg-muted {background:#f8edda;border-color:#f0ddb8;color:#805612;font-weight:700;border-radius:7px;}
+.cah-listings-v2 .cah-listings-sidebar li button:hover {background:#f4f6f9;}
+.cah-listings-v2 .cah-listings-sidebar li button.bg-muted:hover {background:#f8edda;}
+.cah-listings-v2 .cah-listings-sidebar .cah-category-label+span {color:#64748b;white-space:nowrap;font-size:12px;}
+.cah-listings-v2 .cah-location-search {margin:0 0 12px;}
+.cah-listings-v2 .cah-location-search label {display:flex;align-items:center;gap:7px;border:1px solid #dce4ec;border-radius:8px;padding:8px 10px;color:#52677b;}
+.cah-listings-v2 .cah-location-search input {min-width:0;width:100%;outline:0;border:0;background:transparent;font-size:13px;color:#09243e;}
+.cah-listings-v2 .cah-location-search ul {max-height:180px;overflow:auto;margin-top:5px;border:1px solid #dce4ec;border-radius:8px;}
+.cah-listings-v2 .cah-location-search li button {display:flex;align-items:center;text-align:start;gap:6px;width:100%;padding:5px 8px;}
+.cah-listings-v2 .cah-location-search small {font-size:11px;color:#52677b;display:block;padding:6px 0;}
+.cah-listings-v2 .cah-budget {display:flex;flex-direction:column;gap:12px;padding-top:3px;}
+.cah-listings-v2 .cah-range-track {height:23px;position:relative;isolation:isolate;}
+.cah-listings-v2 .cah-range-track::before {content:'';position:absolute;left:0;right:0;top:10px;height:4px;border-radius:4px;background:linear-gradient(to right,#dce4ec 0 var(--lo),#ecae40 var(--lo) var(--hi),#dce4ec var(--hi) 100%);}
+.cah-listings-v2 .cah-range-track input {position:absolute;inset:0;width:100%;height:23px;margin:0;background:transparent;appearance:none;pointer-events:none;}
+.cah-listings-v2 .cah-range-track input::-webkit-slider-runnable-track {height:4px;background:transparent;}
+.cah-listings-v2 .cah-range-track input::-webkit-slider-thumb {appearance:none;width:16px;height:16px;margin-top:-6px;border:2px solid #ecae40;background:white;border-radius:50%;pointer-events:auto;cursor:ew-resize;}
+.cah-listings-v2 .cah-range-track input::-moz-range-thumb {width:13px;height:13px;border:2px solid #ecae40;background:white;border-radius:50%;pointer-events:auto;cursor:ew-resize;}
+.cah-listings-v2 .cah-range-track input:focus-visible {outline:2px solid #ecae40;border-radius:5px;}
+.cah-listings-v2 .cah-budget-inputs {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cah-listings-v2 .cah-budget-inputs label {display:flex;flex-direction:column;gap:4px;color:#52677b;font-size:11px;min-width:0;}
+.cah-listings-v2 .cah-budget-inputs input {width:100%;min-width:0;border:1px solid #dce4ec;border-radius:8px;padding:9px 7px;font-size:13px;color:#09243e;outline:0;}
+.cah-listings-v2 .cah-budget-inputs input:focus,.cah-listings-v2 .cah-location-search label:focus-within {border-color:#ecae40;}
+.cah-listings-v2 .cah-budget p[role=alert] {color:#a32b24;font-size:12px;}
+.cah-listings-v2 .cah-budget-apply,.cah-listings-v2 .cah-listings-reset {display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:9px;font-size:14px;font-weight:700;}
+.cah-listings-v2 .cah-budget-apply {background:#09243e;color:white;}
+.cah-listings-v2 .cah-budget-apply:hover:not(:disabled) {background:#163d5b;}
+.cah-listings-v2 .cah-budget-apply:disabled {opacity:.5;cursor:not-allowed;}
+.cah-listings-v2 .cah-listings-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;}
+.cah-listings-v2 .cah-listings-grid.is-list {grid-template-columns:1fr;}
+.cah-listings-v2 .cah-listing-card-wrap {border-radius:14px;box-shadow:0 3px 12px #09243e0c;}
+.cah-listings-v2 .cah-listing-card-wrap > a {padding:6px 6px 8px;gap:7px;}
+.cah-listings-v2 .cah-listing-card-wrap > a > div.relative > img {aspect-ratio:16/11!important;object-fit:cover;width:100%;height:auto;border-radius:9px;}
+.cah-listings-v2 .cah-listing-card-wrap > a > div.relative > div.absolute.rounded-full {height:33px;width:33px;padding:6px;box-shadow:0 2px 5px #09243e20;}
+.cah-listings-v2 .cah-listing-card-wrap > a > div.relative > div.absolute.rounded-full svg {width:18px;height:18px;}
+.cah-listings-v2 .cah-listing-card-wrap > a > div.relative > div.bg-primary {top:6px;left:6px;right:auto;border-radius:6px;padding:4px 6px;background:#09243e;}
+.cah-listings-v2 .cah-listing-card-wrap > a > .space-between {display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0 4px;flex-wrap:wrap;}
+.cah-listings-v2 .cah-listing-card-wrap > a > .space-between > p.font-bold {font-size:clamp(16px,1.35vw,20px);line-height:1.25;letter-spacing:-.025em;font-weight:800;color:#09243e;word-break:normal;overflow-wrap:anywhere;}
+.cah-listings-v2 .cah-listing-card-wrap > a > .space-between > p:last-child:not(:first-child) {font-size:10px;color:#627386;opacity:1;}
+.cah-listings-v2 .cah-listing-card-wrap > a > p.font-medium {font-size:14px;line-height:1.45;font-weight:700;margin:0 4px;color:#09243e;}
+.cah-listings-v2 .cah-listing-card-wrap > a > p:last-child {font-size:12px;color:#52677b;opacity:1;margin:0 4px;}
+.cah-listings-v2 .cah-card-pin {display:inline-block;vertical-align:-2px;margin-inline-end:4px;color:#ac7419;}
+.cah-listings-v2 .cah-listing-category {display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:750;padding:5px 8px;margin:0 10px 10px;background:#f8edda;color:#805612;}
+.cah-listings-v2 .cah-listings-pagination {justify-content:space-between;gap:10px;margin-top:7px;}
+.cah-listings-v2 .cah-page-nav {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cah-listings-v2 .cah-page-number-group {display:inline-flex;align-items:center;gap:6px;}
+.cah-listings-v2 .cah-page-nav button {display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid #dce4ec;border-radius:8px;min-width:36px;min-height:36px;padding:5px 9px;font-size:13px;font-weight:650;background:white;color:#09243e;}
+.cah-listings-v2 .cah-page-nav button[aria-current=page] {background:#09243e;border-color:#09243e;color:white;}
+.cah-listings-v2 .cah-page-nav button:hover:not(:disabled):not([aria-current=page]) {border-color:#ecae40;background:#f8edda;}
+.cah-listings-v2 .cah-page-nav button:disabled {opacity:.45;cursor:not-allowed;}
+.cah-listings-v2 .cah-page-size {font-size:12px;border:1px solid #dce4ec;border-radius:8px;padding:8px 12px;background:#fff;}
+@media(max-width:1023px){.cah-listings-v2 .cah-listings-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.cah-listings-v2 .cah-listings-grid.is-list{grid-template-columns:1fr;}}
+@media(max-width:900px){.cah-listings-v2 .cah-listings-layout{grid-template-columns:1fr;}.cah-listings-v2 .cah-listings-banner-copy{padding:22px;}.cah-listings-v2 .cah-listings-toolbar{gap:10px;}}
+@media(max-width:540px){.cah-listings-v2 .cah-listings-grid{grid-template-columns:1fr;}.cah-listings-v2 .cah-listings-banner{grid-template-columns:1fr;}.cah-listings-v2 .cah-listings-art{height:155px;}.cah-listings-v2 .cah-listings-art-main{mask-image:none;}.cah-listings-v2 .cah-listings-topbar{gap:12px;}.cah-listings-v2 .cah-listings-toolbar{width:100%;justify-content:space-between;}.cah-listings-v2 .cah-listings-pagination{justify-content:center;}}
+
+/* LISTINGS FULL BACKGROUND START */
+
+.cah-listings-v2 .cah-listings-banner {
+    display: flex !important;
+    align-items: center;
+    min-height: 230px;
+    background:
+        linear-gradient(
+            90deg,
+            #f5f2eb 0%,
+            rgba(238,242,247,.98) 30%,
+            rgba(238,242,247,.88) 40%,
+            rgba(238,242,247,0) 62%
+        ),
+        url('/ca-hubb-design/listings-marketplace-bg.webp')
+        center right / cover no-repeat !important;
+}
+
+.cah-listings-v2 .cah-listings-banner-copy {
+    width: 55%;
+    position: relative;
+    z-index: 2;
+}
+
+.cah-listings-v2 .cah-listings-art {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    .cah-listings-v2 .cah-listings-banner {
+        min-height: 250px;
+        background:
+            linear-gradient(
+                90deg,
+                rgba(245,242,235,.97),
+                rgba(238,242,247,.78)
+            ),
+            url('/ca-hubb-design/listings-marketplace-bg.webp')
+            center / cover no-repeat !important;
+    }
+
+    .cah-listings-v2 .cah-listings-banner-copy {
+        width: 100%;
+    }
+}
+
+/* LISTINGS FULL BACKGROUND END */

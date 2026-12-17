@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import dynamic from "next/dynamic";
 import { ChevronDown, House, MapPin, Tag, Search, Mic } from "lucide-react";
-import { getCityData } from "@/redux/reducer/locationSlice";
+import useHeroLocation from "./useHeroLocation";
+import {applyHeroLocation} from "./heroLocation.mjs";
 import { categoryApi, getParentCategoriesApi } from "@/utils/api";
 import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
 import { searchPath } from "@/lib/seo-search-url";
@@ -22,7 +23,8 @@ async function categoryPath(slug) {
   return Array.isArray(result?.data?.data) ? result.data.data : [];
 }
 export default function PropertyHero() {
-  const location = useSelector(getCityData);
+  const {location,radius,saveLocation,resetLocation}=useHeroLocation("property");
+
   const language = useSelector(getCurrentLangCode);
   const [locationOpen, setLocationOpen] = useState(false);
   const [purpose, setPurpose] = useState(PURPOSES[0].slug);
@@ -78,10 +80,7 @@ export default function PropertyHero() {
   function navigateToResults(query = "") {
     const params = new URLSearchParams({ category });
     if (query.trim()) params.set("query", query.trim());
-    if (location?.areaId) { params.set("areaId", String(location.areaId)); if (location.area) params.set("area", location.area); }
-    else if (location?.city) params.set("city", location.city);
-    else if (location?.state) params.set("state", location.state);
-    else if (location?.country) params.set("country", location.country);
+    applyHeroLocation(params,location,radius);
     const range = price !== "" ? prices[Number(price)] : null;
     if (range) { params.set("min_price", String(range[0])); if (range[1] !== null) params.set("max_price", String(range[1])); }
     if (language && language !== "en") params.set("lang", language);
@@ -141,6 +140,6 @@ export default function PropertyHero() {
         </form>
       </div>
     </div>
-    {locationOpen && <LocationModal IsLocationModalOpen={locationOpen} setIsLocationModalOpen={setLocationOpen} stayOnPage />}
+    {locationOpen && <LocationModal IsLocationModalOpen={locationOpen} setIsLocationModalOpen={setLocationOpen} stayOnPage heroMode initialToolLocation={location} initialToolRadius={radius} onToolSave={saveLocation} onToolReset={()=>{resetLocation();setLocationOpen(false);}} />}
   </section>;
 }

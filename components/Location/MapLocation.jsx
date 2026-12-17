@@ -4,7 +4,7 @@ import { t } from "@/utils";
 import { MdArrowBack } from "react-icons/md";
 import SearchAutocomplete from "./SearchAutocomplete";
 import { BiCurrentLocation } from "react-icons/bi";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { getMaxRange, getMinRange } from "@/redux/reducer/settingSlice";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -17,11 +17,14 @@ import {
 import { Slider } from "../ui/slider";
 import dynamic from "next/dynamic";
 import { Button } from "../ui/button";
+import actionStyles from "./LocationActions.module.css";
 import { toast } from "sonner";
 import { usePathname } from "next/navigation";
 import { CurrentLanguageData, getIsRtl } from "@/redux/reducer/languageSlice";
 import { useNavigate } from "../Common/useNavigate";
 import useGetLocation from "../Layout/useGetLocation";
+import HeroCityPicker from "./HeroCityPicker";
+import {hasCoordinates} from "../PagesComponent/Home/heroLocation.mjs";
 
 const GetLocationWithMap = dynamic(() => import("./GetLocationWithMap"), {
   ssr: false,
@@ -35,21 +38,46 @@ const MapLocation = ({
   setIsMapLocation,
   IsPaidApi,
   stayOnPage = false,
+  heroMode = false,
+  onToolSave,
+  onToolReset,
+  initialToolRadius,
 }) => {
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const dispatch = useDispatch();
   const { navigate } = useNavigate();
   const pathname = usePathname();
   const radius = useSelector(getKilometerRange);
-  const [KmRange, setKmRange] = useState(radius || 0);
+  const [KmRange, setKmRange] = useState(initialToolRadius ?? radius ?? 0);
   const [IsFetchingLocation, setIsFetchingLocation] = useState(false);
   const min_range = useSelector(getMinRange);
   const max_range = useSelector(getMaxRange);
   const IsBrowserSupported = useSelector(getIsBrowserSupported);
   const isRTL = useSelector(getIsRtl);
   const { fetchLocationData } = useGetLocation();
+  const cityMode = heroMode && selectedCity?.searchMode === 'city';
+  const heroMin = Math.max(0,Number(min_range)||0);
+  const heroMax = Math.max(heroMin,Number(max_range)>0?Number(max_range):50);
+  const effectiveRange = heroMode ? Math.min(heroMax,Math.max(heroMin,Number(KmRange)||heroMin||50)) : KmRange;
+  const requestRef = useRef(0);
+  const [mapPending,setMapPending] = useState(false);
+  const selectMapAddress = data => { if(heroMode){requestRef.current++;setMapPending(false);setIsFetchingLocation(false);} setSelectedCity(heroMode ? {...data,searchMode:'map',formattedAddress:data?.formattedAddress||data?.address_translated||'Selected map location'} : data); };
+  const chooseCity = data => {requestRef.current++;setMapPending(false);setIsFetchingLocation(false);setSelectedCity(data);};
 
   const getCurrentLocation = async () => {
+    if(heroMode && navigator.geolocation){
+      const request=++requestRef.current;
+      setIsFetchingLocation(true);setMapPending(false);
+      navigator.geolocation.getCurrentPosition(async position=>{
+        if(request!==requestRef.current)return;
+        const {latitude,longitude}=position.coords;
+        let data={};
+        try{data=await fetchLocationData({lat:latitude,lng:longitude});}catch{}
+        if(request!==requestRef.current)return;
+        selectMapAddress({...data,lat:latitude,long:longitude,formattedAddress:data?.formattedAddress||data?.address_translated||'Current location'});
+      },()=>{if(request===requestRef.current){setIsFetchingLocation(false);toast.error(t('locationNotGranted'));}},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+      return;
+    }
     if (navigator.geolocation) {
       setIsFetchingLocation(true);
       navigator.geolocation.getCurrentPosition(
@@ -77,6 +105,14 @@ const MapLocation = ({
   };
 
   const getLocationWithMap = async (pos) => {
+    if(heroMode){
+      const request=++requestRef.current;
+      setMapPending(true);setIsFetchingLocation(false);
+      let data={};
+      try{data=await fetchLocationData(pos);}catch{}
+      if(request===requestRef.current)selectMapAddress({...data,lat:pos.lat,long:pos.lng});
+      return;
+    }
     try {
       const data = await fetchLocationData(pos);
       setSelectedCity(data);
@@ -86,12 +122,13 @@ const MapLocation = ({
   };
 
   const handleSave = () => {
-    const isInvalidLocation = !selectedCity?.lat || !selectedCity?.long;
+    const isInvalidLocation = heroMode ? (cityMode ? !selectedCity?.city : !hasCoordinates(selectedCity)) : (!selectedCity?.lat || !selectedCity?.long);
     if (isInvalidLocation) {
       toast.error(t("pleaseSelectLocation"));
       return;
     }
-    dispatch(setKilometerRange(KmRange));
+    if (onToolSave) { if (onToolSave(selectedCity, cityMode ? 0 : effectiveRange) !== false) OnHide(); return; }
+    dispatch(setKilometerRange(cityMode ? 0 : effectiveRange));
     saveCity(selectedCity);
     toast.success(t("locationSaved"));
     OnHide();
@@ -102,6 +139,8 @@ const MapLocation = ({
   };
 
   const handleReset = () => {
+    requestRef.current++; setMapPending(false); setIsFetchingLocation(false);
+    if (onToolSave) { if (onToolReset) onToolReset(); else setSelectedCity({}); return; }
     resetCityData();
     min_range > 0
       ? dispatch(setKilometerRange(min_range))
@@ -117,7 +156,7 @@ const MapLocation = ({
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 font-semibold text-xl">
-          {!IsPaidApi && (
+          {!IsPaidApi && !heroMode && (
             <button onClick={() => setIsMapLocation(false)}>
               <MdArrowBack size={20} className="rtl:scale-x-[-1]" />
             </button>
@@ -139,7 +178,7 @@ const MapLocation = ({
           <SearchAutocomplete
             saveOnSuggestionClick={false}
             OnHide={OnHide}
-            setSelectedLocation={setSelectedCity}
+            setSelectedLocation={selectMapAddress}
           />
         </div>
 
@@ -148,7 +187,7 @@ const MapLocation = ({
             <div className="border-r h-full" />
             <button
               className="flex-1 flex items-center justify-center"
-              onClick={getCurrentLocation}
+              onClick={getCurrentLocation} disabled={heroMode && IsFetchingLocation} aria-label="Current Location"
             >
               <div className="flex items-center gap-2 py-2 px-4">
                 <BiCurrentLocation className="size-5 shrink-0" />
@@ -162,30 +201,31 @@ const MapLocation = ({
           </>
         )}
       </div>
+      {heroMode && <HeroCityPicker selected={selectedCity} onSelect={chooseCity}/>}
       <GetLocationWithMap
-        KmRange={KmRange}
+        KmRange={cityMode ? 0 : effectiveRange}
         position={{ lat: selectedCity?.lat, lng: selectedCity?.long }}
         getLocationWithMap={getLocationWithMap}
       />
-      <div className="flex flex-col gap-4">
+      {cityMode ? <p className="text-sm text-[#52677b]">City-wide search selected. Click the map or use Current Location to search within a radius instead.</p> : <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 justify-between">
           <span>{t("rangeLabel")}</span>
-          <span>{KmRange} KM</span>
+          <span>{effectiveRange} KM</span>
         </div>
         <Slider
-          value={[KmRange]}
+          value={[effectiveRange]}
           onValueChange={(value) => setKmRange(value[0])}
-          max={max_range}
-          min={min_range}
+          max={heroMode ? heroMax : max_range}
+          min={heroMode ? heroMin : min_range}
           step={1}
           dir={isRTL ? "rtl" : "ltr"}
         />
-      </div>
+      </div>}
       <DialogFooter>
-        <Button variant="outline" onClick={handleReset}>
+        <Button type="button" variant="outline" className={actionStyles.secondary} onClick={handleReset}>
           {t("reset")}
         </Button>
-        <Button className="cah-map-action" onClick={handleSave}>{t("save")}</Button>
+        <Button type="button" className={actionStyles.primary} onClick={handleSave} disabled={heroMode && (mapPending || IsFetchingLocation)}>{t("save")}</Button>
       </DialogFooter>
     </>
   );

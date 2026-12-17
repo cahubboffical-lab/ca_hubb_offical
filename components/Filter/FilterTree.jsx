@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useNavigate } from "../Common/useNavigate";
 import useGetCategories from "../Layout/useGetCategories";
 
-const FilterTree = ({ extraDetails, setExtraDetails }) => {
+const FilterTree = ({ extraDetails, setExtraDetails, marketplace = false }) => {
   const { navigate } = useNavigate();
   const searchParams = useCategorySearchParams();
   const pathname = usePathname();
@@ -81,6 +81,7 @@ const FilterTree = ({ extraDetails, setExtraDetails }) => {
           <ul className="ltr:ml-3 rtl:mr-3 ltr:border-l rtl:border-r ltr:pl-2 rtl:pr-2 space-y-1">
             {cateData.map((category) => (
               <CategoryNode
+                marketplace={marketplace}
                 key={category.id + "filter-tree"}
                 category={category}
                 extraDetails={extraDetails}

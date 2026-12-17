@@ -1,3 +1,5 @@
+import { SlidersHorizontal, House, MapPin, Coins, CalendarDays, Gauge, ListFilter } from "lucide-react";
+import MarketplaceLocationSearch from "../PagesComponent/Ads/MarketplaceLocationSearch";
 import FilterTree from "./FilterTree";
 import { t } from "@/utils";
 import { useSelector } from "react-redux";
@@ -15,6 +17,8 @@ import RangeFilter from "./RangeFilter";
 import ExtraDetailsFilter from "./ExtraDetailsFilter";
 
 const Filter = ({
+  marketplace = false,
+  onReset,
   customFields,
   extraDetails,
   setExtraDetails,
@@ -40,43 +44,44 @@ const Filter = ({
   return (
     <div className="w-full border rounded-lg overflow-hidden">
       <div className="px-4 py-2 font-semibold border-b text-xl">
-        {t("filters")}
+        {marketplace ? <div className="cah-filter-heading"><span><SlidersHorizontal size={19}/> Filters</span><button type="button" onClick={onReset}>Clear All</button></div> : t("filters")}
       </div>
       <div className=" flex flex-col ">
         <Accordion
           type="multiple"
           defaultValue={
-            isLocationSelected ? ["location", "category"] : ["category"]
+            marketplace ? ["category", "location", "budget"] : isLocationSelected ? ["location", "category"] : ["category"]
           }
           className="w-full"
         >
           <AccordionItem value="category" className="border-b">
             <AccordionTrigger className="p-4">
-              <span className="font-semibold text-base">{t("category")}</span>
+              <span className="font-semibold text-base">{marketplace && <House size={16} className="cah-filter-icon" aria-hidden="true" />}{t("category")}</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-              <FilterTree key={langId} extraDetails={extraDetails} setExtraDetails={setExtraDetails} />
+              <FilterTree marketplace={marketplace} key={langId} extraDetails={extraDetails} setExtraDetails={setExtraDetails} />
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="location" className="border-b">
             <AccordionTrigger className="p-4">
-              <span className="font-semibold text-base">{t("location")}</span>
+              <span className="font-semibold text-base">{marketplace && <MapPin size={16} className="cah-filter-icon" aria-hidden="true" />}{t("location")}</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
+              {marketplace && <MarketplaceLocationSearch />}
               <LocationTree />
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="budget" className="border-b">
             <AccordionTrigger className="p-4">
-              <span className="font-semibold text-base">{t("budget")}</span>
+              <span className="font-semibold text-base">{marketplace && <Coins size={16} className="cah-filter-icon" aria-hidden="true" />}{t("budget")}</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-              <BudgetFilter />
+              <BudgetFilter marketplace={marketplace} />
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="date-posted" className="border-b">
             <AccordionTrigger className="p-4">
-              <span className="font-semibold text-base">{t("datePosted")}</span>
+              <span className="font-semibold text-base">{marketplace && <CalendarDays size={16} className="cah-filter-icon" aria-hidden="true" />}{t("datePosted")}</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
               <DatePostedFilter />
@@ -85,7 +90,7 @@ const Filter = ({
           <AccordionItem value="nearby-range" className="border-b">
             <AccordionTrigger className="p-4">
               <span className="font-semibold text-base">
-                {t("nearByKmRange")}
+                {marketplace && <Gauge size={16} className="cah-filter-icon" aria-hidden="true" />}{t("nearByKmRange")}
               </span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
@@ -96,7 +101,7 @@ const Filter = ({
             <AccordionItem value="extra-details">
               <AccordionTrigger className="p-4">
                 <span className="font-semibold text-base">
-                  {t("extradetails")}
+                  {marketplace && <ListFilter size={16} className="cah-filter-icon" aria-hidden="true" />}{t("extradetails")}
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">

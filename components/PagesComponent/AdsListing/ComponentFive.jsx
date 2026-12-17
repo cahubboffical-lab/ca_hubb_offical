@@ -5,7 +5,7 @@ import { BiMapPin } from "react-icons/bi";
 import { IoLocationOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { useSelector } from "react-redux";
-import ManualAddress from "./ManualAddress";
+import LocationModal from "@/components/Location/LocationModal";
 import { getIsBrowserSupported } from "@/redux/reducer/locationSlice";
 import { getIsPaidApi } from "@/redux/reducer/settingSlice";
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
@@ -160,12 +160,7 @@ const ComponentFive = ({
           </button>
         </div>
       </div>
-      <ManualAddress
-        key={showManualAddress}
-        showManualAddress={showManualAddress}
-        setShowManualAddress={setShowManualAddress}
-        setLocation={setLocation}
-      />
+      <LocationModal mode="address" IsLocationModalOpen={!!showManualAddress} setIsLocationModalOpen={setShowManualAddress} onAddressSave={setLocation} />
     </>
   );
 };
