@@ -46,7 +46,7 @@ export default function Footer() {
             <div className="cah-pf-contact">
               {settings?.company_address && <div><MapPin size={19} aria-hidden="true"/><span>{settings.company_address}</span></div>}
               {settings?.company_email && <a href={`mailto:${settings.company_email}`}><Mail size={19} aria-hidden="true"/><span>{settings.company_email}</span></a>}
-              <a href="https://wa.me/923238408148" target="_blank" rel="noopener noreferrer"><FaWhatsapp size={20} aria-hidden="true"/><span>03238408148</span></a>
+              <a href="https://wa.me/923238408148" target="_blank" rel="noopener noreferrer"><FaWhatsapp size={20} aria-hidden="true"/><span>+92 323 8408148</span></a>
             </div>
             <div className="cah-pf-socials">{socials.map(([label, href, asset]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`CA HUBB ${label}`}><img src={`/ca-hubb-design/footer-social/${asset}.svg`} width="32" height="32" alt=""/></a>)}</div>
           </div>
