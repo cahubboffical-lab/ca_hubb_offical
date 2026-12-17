@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-import { FaRegLightbulb } from "react-icons/fa";
 import { isPdf, t } from "@/utils/index";
 import { MdOutlineAttachFile } from "react-icons/md";
 import CustomLink from "@/components/Common/CustomLink";
@@ -8,15 +6,10 @@ import CustomImage from "@/components/Common/CustomImage";
 const ProductFeature = ({ filteredFields }) => {
   const fields = (filteredFields || []).filter((field) => field && (field.type === "fileinput" || field.translated_selected_values != null));
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border bg-[#F6F5FA]" aria-label="Product features">
-      <div className="flex flex-col gap-2 p-4">
-        <div>
-          <Badge className="bg-[#293850] rounded-lg gap-2 text-base text-white py-2 px-4">
-            <FaRegLightbulb />
-            {t("highlights")}
-          </Badge>
-        </div>
-        <div className="flex flex-col gap-6 items-start mt-6">
+    <section className="flex flex-col gap-2" aria-label="Product features">
+      <div className="flex flex-col gap-2">
+        
+        <div className="flex flex-col gap-5 items-start">
           {fields.map((feature, index) => {
             return (
               <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 w-full" key={index}>
