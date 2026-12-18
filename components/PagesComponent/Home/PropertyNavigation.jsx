@@ -69,6 +69,7 @@ export default function PropertyNavigation() {
           <CustomLink href={categoryHref(slug)} className={styles.all} onClick={() => setOpen(null)}>View all properties for {label === "Buy" ? "sale" : "rent"} →</CustomLink>
         </div>}
       </div>)}
+      <CustomLink className={styles.trigger} href="/property/short-stay" aria-current={pathname?.startsWith("/property/short-stay") ? "page" : undefined} onClick={() => setOpen(null)}>Short Stay</CustomLink>
       <CustomLink className={styles.trigger} href="/ads/offices" onClick={() => setOpen(null)}>Commercial</CustomLink>
       <CustomLink className={styles.trigger} href="/blogs?tag=property" onClick={() => setOpen(null)}>Blogs</CustomLink>
     </nav>
