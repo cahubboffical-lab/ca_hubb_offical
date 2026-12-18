@@ -18,7 +18,7 @@ import dynamic from "next/dynamic";
 import LatestNews from "./LatestNews";
 import CommunitySection from "./CommunitySection";
 import HomeServices from "./HomeServices";
-import RealFeaturedListings from "./RealFeaturedListings";
+
 import FuelPrices from "./FuelPrices";
 
 const OfferSlider = dynamic(() => import("./OfferSlider"), {
@@ -116,7 +116,7 @@ const Home = ({ heroMode = "home" }) => {
       )}
       <div className="ca-bento-after-hero">
       <PopularCategories />
-      <RealFeaturedListings scope={heroMode === "electronics" ? "electronics" : undefined} />
+
       {IsFeaturedLoading ? (
         <FeaturedSectionsSkeleton />
       ) : (
@@ -135,7 +135,7 @@ const Home = ({ heroMode = "home" }) => {
         <CAHubbToolsV30 />
       </div>
       <CommunitySection />
-      
+
       </div>
       </div>
     </>
