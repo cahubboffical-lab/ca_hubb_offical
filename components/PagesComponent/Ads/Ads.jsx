@@ -613,7 +613,7 @@ const Ads = () => {
           <div className="cah-listings-banner-copy">
             <span>EXPLORE CLASSIFIED ADS</span>
             <h2>Buy, Sell &amp; Discover Everything in One Place</h2>
-            <p>Cars, properties, electronics and more â€” easily, safely and quickly.</p>
+            <p>Cars, properties, electronics and more easily, safely and quickly.</p>
           </div>
 
         </section>
