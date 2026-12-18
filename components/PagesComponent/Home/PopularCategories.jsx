@@ -5,6 +5,7 @@ import PopularCategoryCard from "@/components/PagesComponent/Home/PopularCategor
 import { t } from "@/utils";
 import { getIsRtl } from "@/redux/reducer/languageSlice.js";
 import { Loader2 } from "lucide-react";
+import { Carousel, CarouselContent, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import useGetCategories from "@/components/Layout/useGetCategories.jsx";
 
 const slugify = (value) =>
@@ -44,7 +45,8 @@ const PopularCategories = () => {
         <h5 className="text-xl sm:text-2xl font-medium">{t("popularCategories")}</h5>
       </div>
 
-      <div className="ca-popular-grid">
+      <Carousel className="ca-popular-carousel" opts={{ align: "start", containScroll: "trimSnaps", direction: isRTL ? "rtl" : "ltr", slidesToScroll: "auto" }}>
+      <CarouselContent className="ca-popular-grid">
         {cateData.map((item) => {
           const translatedName = item?.translated_name || item?.name || "category";
           const slug = item?.slug || slugify(translatedName);
@@ -59,7 +61,10 @@ const PopularCategories = () => {
             </div>
           );
         })}
-      </div>
+      </CarouselContent>
+      <CarouselPrevious className={isRTL ? "ca-popular-arrow ca-popular-right rotate-180" : "ca-popular-arrow ca-popular-left"} />
+      <CarouselNext className={isRTL ? "ca-popular-arrow ca-popular-left rotate-180" : "ca-popular-arrow ca-popular-right"} />
+      </Carousel>
 
       {canLoadMore && (
         <div className="ca-popular-load-wrap">
