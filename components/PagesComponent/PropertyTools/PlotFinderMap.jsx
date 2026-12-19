@@ -54,7 +54,8 @@ function Focus({focus,boundaries}) {
                 features:data
             }).getBounds();
 
-            if(bounds.isValid()){
+            if(bounds.isValid() &&
+                L.latLngBounds([[23.5,60.5],[37.5,78.5]]).contains(bounds)){
                 map.fitBounds(bounds,{
                     maxZoom:focus.selected?19:16,
                     padding:[45,45],
@@ -196,7 +197,7 @@ function Zoom(){
 
     useEffect(()=>{
         const control=L.control.zoom({
-            position:'bottomright'
+            position:'topright'
         }).addTo(map);
 
         return ()=>control.remove();
@@ -231,7 +232,12 @@ export default function PlotFinderMap({
 
     return <MapContainer
         center={[30.3753,69.3451]}
-        zoom={5}
+        zoom={6}
+        minZoom={5}
+        maxZoom={19}
+        maxBounds={[[23.5,60.5],[37.5,78.5]]}
+        maxBoundsViscosity={1}
+        worldCopyJump={false}
         style={{height:'100%',width:'100%'}}
         scrollWheelZoom
         zoomControl={false}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<defs>
+<linearGradient id="silver" x2="1" y2="1">
+<stop stop-color="#fff"/>
+<stop offset=".5" stop-color="#dbe2eb"/>
+<stop offset="1" stop-color="#94a3b8"/>
+</linearGradient>
+<linearGradient id="steel" x2="1" y2="0">
+<stop stop-color="#64748b"/>
+<stop offset=".4" stop-color="#e2e8f0"/>
+<stop offset="1" stop-color="#94a3b8"/>
+</linearGradient>
+<linearGradient id="dark" x2="1" y2="1">
+<stop stop-color="#526074"/>
+<stop offset="1" stop-color="#111827"/>
+</linearGradient>
+<linearGradient id="gold" x2="1" y2="1">
+<stop stop-color="#f5e8d0"/>
+<stop offset=".5" stop-color="#a78b70"/>
+<stop offset="1" stop-color="#292524"/>
+</linearGradient>
+<linearGradient id="purple" x2="1" y2="1">
+<stop stop-color="#312e81"/>
+<stop offset=".5" stop-color="#7c3aed"/>
+<stop offset="1" stop-color="#ec4899"/>
+</linearGradient>
+<linearGradient id="sunset" x2="0" y2="1">
+<stop stop-color="#818cf8"/>
+<stop offset=".55" stop-color="#f9a8d4"/>
+<stop offset="1" stop-color="#fdba74"/>
+</linearGradient>
+<radialGradient id="lens">
+<stop stop-color="#0f172a"/>
+<stop offset=".5" stop-color="#0e7490"/>
+<stop offset=".8" stop-color="#14532d"/>
+<stop offset="1" stop-color="#172033"/>
+</radialGradient>
+</defs><ellipse cx="48" cy="92" rx="35" ry="3" fill="#94a3b8" opacity=".15"/>
+<rect x="6" y="7" width="37" height="80" rx="4" fill="url(#steel)" stroke="#64748b"/>
+<path d="M6 34H43" stroke="#475569"/>
+<rect x="34" y="15" width="4" height="13" rx="2" fill="#334155"/>
+<rect x="34" y="41" width="4" height="21" rx="2" fill="#334155"/>
+<rect x="49" y="31" width="42" height="56" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="53" y="35" width="34" height="10" rx="2" fill="#dbe2eb"/>
+<circle cx="59" cy="40" r="4" fill="#64748b"/>
+<rect x="70" y="37" width="14" height="5" rx="1" fill="#1e293b"/>
+<circle cx="70" cy="64" r="17" fill="#64748b"/>
+<circle cx="70" cy="64" r="13" fill="#172033"/>
+<circle cx="70" cy="64" r="10" fill="#64748b"/>
+<path d="M61 67Q69 53 79 64V72H61Z" fill="#dbeafe" opacity=".65"/></svg>

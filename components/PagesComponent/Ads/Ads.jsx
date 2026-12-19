@@ -47,6 +47,45 @@ import { seoData, t } from "@/utils";
 import { getSelectedLocation } from "@/redux/reducer/globalStateSlice";
 import { generateKeywords } from "@/utils/generateKeywords";
 
+// CAHUBB_CATEGORY_BANNER_V14
+const listingBanners = {
+  "vehicles": {
+    "label": "EXPLORE VEHICLES",
+    "first": "Buy, Sell & Discover",
+    "second": "Your Next Vehicle",
+    "description": "Cars, bikes and commercial vehicles.",
+    "image": "/ca-hubb-landing-hero/motors.webp"
+  },
+  "property": {
+    "label": "EXPLORE PROPERTY",
+    "first": "Find Your Next",
+    "second": "Dream Property",
+    "description": "Houses, apartments, plots and more.",
+    "image": "/ca-hubb-landing-hero/property.webp"
+  },
+  "electronics": {
+    "label": "EXPLORE ELECTRONICS",
+    "first": "Discover the Best",
+    "second": "in Electronics",
+    "description": "Computers, appliances and accessories.",
+    "image": "/ca-hubb-landing-hero/electronics-hero.webp"
+  },
+  "mobiles": {
+    "label": "EXPLORE MOBILES",
+    "first": "Find Your Next",
+    "second": "Mobile Phone",
+    "description": "Smartphones and mobile accessories.",
+    "image": "/ca-hubb-hero-v85/iphone.jpg"
+  },
+  "general": {
+    "label": "EXPLORE CLASSIFIED ADS",
+    "first": "Buy, Sell & Discover",
+    "second": "Everything in One Place",
+    "description": "Cars, properties, electronics and more easily, safely and quickly.",
+    "image": "/ca-hubb-design/listings-marketplace-bg.webp"
+  }
+};
+
 const Ads = () => {
   const dispatch = useDispatch();
   const searchParams = useCategorySearchParams();
@@ -136,6 +175,42 @@ const Ads = () => {
   const category =
     BreadcrumbPath.length > 1 &&
     BreadcrumbPath[BreadcrumbPath.length - 1]?.name;
+
+  const bannerCategory = useMemo(() => {
+    if (!slug) return "general";
+
+    const direct = String(slug).toLowerCase();
+    const path = BreadcrumbPath.filter(item => !item.isAllCategories);
+
+    const leaf = path.at(-1);
+    const leafSlug = String(leaf?.slug || "")
+      .split("/").filter(Boolean).at(-1);
+
+    const verifiedPath = leafSlug &&
+      backendCategorySlug(leafSlug) === slug;
+
+    const names = verifiedPath
+      ? path.map(item => item.name || "").join(" ").toLowerCase()
+      : "";
+
+    const value = direct + " " + names;
+
+    if (/\b(mobiles?|mobile phones?|smartphones?)\b/.test(value))
+      return "mobiles";
+
+    if (/\b(vehicles?|motors?|cars?|motorcycles?|bikes?)\b/.test(value))
+      return "vehicles";
+
+    if (/\b(property|properties|real estate|houses?|plots?|apartments?|flats?)\b/.test(value))
+      return "property";
+
+    if (/\b(electronics|computers?|laptops?|appliances?|cameras?)\b/.test(value))
+      return "electronics";
+
+    return "general";
+  }, [slug, BreadcrumbPath]);
+
+  const banner = listingBanners[bannerCategory];
 
   const [customFields, setCustomFields] = useState([]);
 
@@ -260,7 +335,7 @@ const Ads = () => {
         category_ids: categoryIds,
         filter: true,
       });
-      const data = res?.data?.data;
+      const data = Array.isArray(res?.data?.data) ? res.data.data : [];
       setCustomFields(data);
       const isShowCustomfieldFilter =
         data.length > 0 &&
@@ -609,11 +684,14 @@ const Ads = () => {
     <Layout>
       <BreadCrumb />
       <div className="container cah-listings-v2">
-        <section className="cah-listings-banner">
+        <section className="cah-listings-banner" style={{ "--cah-listing-banner-image": `url("${banner.image}")` }}>
           <div className="cah-listings-banner-copy">
-            <span>EXPLORE CLASSIFIED ADS</span>
-            <h2>Buy, Sell &amp; Discover Everything in One Place</h2>
-            <p>Cars, properties, electronics and more easily, safely and quickly.</p>
+            <span>{banner.label}</span>
+            <h2 className="cah-balanced-heading">
+              <span>{banner.first}</span>
+              <span>{banner.second}</span>
+            </h2>
+            <p>{banner.description}</p>
           </div>
 
         </section>
@@ -625,7 +703,7 @@ const Ads = () => {
               !advertisements.error &&
               advertisements.total !== null && (
                 <span className="cah-listings-count">
-                  {advertisements.total.toLocaleString()} Results
+                  {advertisements.total.toLocaleString()} {advertisements.total === 1 ? "Listing" : "Listings"}
                 </span>
             )}
           </div>
@@ -750,8 +828,9 @@ const Ads = () => {
                     >
                       <span>
                         {t("location")}:{" "}
-                        {selectedLocation?.translated_name ||
-                          selectedLocation?.name}
+                        {[area, city, state, country]
+                          .filter(Boolean)
+                          .join(", ")}
                       </span>
                       <IoIosCloseCircle
                         size={22}

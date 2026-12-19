@@ -143,15 +143,31 @@ const ChatMessages = ({
   const [IsLoading, setIsLoading] = useState(false);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const lastMessageDate = useRef(null);
-  const isAskForReview =
-    !isSelling &&
-    selectedChatDetails?.item?.status === "sold out" &&
-    !selectedChatDetails?.item?.review &&
-    Number(selectedChatDetails?.item?.sold_to) ===
-      Number(selectedChatDetails?.buyer_id);
-
+  // CAHUBB_REVIEW_V15
   const user = useSelector(userSignUpData);
   const userId = user?.id;
+
+  const buyerId = Number(selectedChatDetails?.buyer_id);
+  const soldTo = Number(selectedChatDetails?.item?.sold_to);
+
+  const isAskForReview =
+    !isSelling &&
+    Number(userId) > 0 &&
+    buyerId > 0 &&
+    soldTo > 0 &&
+    Number(userId) === buyerId &&
+    buyerId === soldTo &&
+    Number(selectedChatDetails?.seller_id) !== buyerId &&
+    selectedChatDetails?.item?.status === "sold out" &&
+    !selectedChatDetails?.item?.review;
+
+  useEffect(() => {
+    setShowReviewDialog(false);
+  }, [selectedChatDetails?.id]);
+
+  useEffect(() => {
+    if (!isAskForReview) setShowReviewDialog(false);
+  }, [isAskForReview]);
 
   useEffect(() => {
     if (selectedChatDetails?.id) {
@@ -214,20 +230,6 @@ const ChatMessages = ({
           <ChatMessagesSkeleton />
         ) : (
           <>
-            {/* Show review dialog if open */}
-            {showReviewDialog && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/20 p-4">
-                <div className="w-full max-w-md">
-                  <GiveReview
-                    itemId={selectedChatDetails?.item_id}
-                    sellerId={selectedChatDetails?.seller_id}
-                    onClose={() => setShowReviewDialog(false)}
-                    onSuccess={handleReviewSuccess}
-                  />
-                </div>
-              </div>
-            )}
-
             {/* button to load previous messages */}
             {hasMoreChatMessages && !IsLoading && (
               <div className="absolute top-3 left-0 right-0 z-10 flex justify-center pb-2">
@@ -324,12 +326,32 @@ const ChatMessages = ({
         )}
       </div>
       {isAskForReview && (
-        <GiveReview
-          key={`review-${selectedChatDetails?.id}`}
-          itemId={selectedChatDetails?.item_id}
-          setSelectedChatDetails={setSelectedChatDetails}
-          setBuyer={setBuyer}
-        />
+        <div className="border-t bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-primary">Rate Seller</p>
+              <p className="text-sm text-muted-foreground">
+                Share your experience with this seller.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="bg-primary text-white rounded-md px-4 py-2 text-sm font-medium"
+              aria-expanded={showReviewDialog}
+              onClick={() => setShowReviewDialog(v => !v)}
+            >
+              {showReviewDialog ? "Close Review" : "Write a Review"}
+            </button>
+          </div>
+          {showReviewDialog && (
+            <GiveReview
+              key={`review-${selectedChatDetails?.id}`}
+              itemId={selectedChatDetails?.item_id}
+              setSelectedChatDetails={setSelectedChatDetails}
+              setBuyer={setBuyer}
+            />
+          )}
+        </div>
       )}
       <SendMessage
         key={`send-${selectedChatDetails?.id}`}

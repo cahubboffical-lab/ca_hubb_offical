@@ -10,7 +10,7 @@ import { settingsData } from "@/redux/reducer/settingSlice";
 import { t } from "@/utils";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { useSelector } from "react-redux";
-import LanguageDropdown from "../../Common/LanguageDropdown";
+
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
 import CustomImage from "@/components/Common/CustomImage";
 
@@ -90,9 +90,7 @@ const LandingMobileMenu = ({ isOpen, setIsOpen, activeSection }) => {
             >
               {t("blog")}
             </li>
-            <li className="py-3">
-              <LanguageDropdown />
-            </li>
+
           </div>
         </div>
       </SheetContent>

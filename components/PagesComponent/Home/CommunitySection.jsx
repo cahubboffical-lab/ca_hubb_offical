@@ -61,6 +61,8 @@ const formatDate = (value) => {
 export default function CommunitySection({newsOnly=false} = {}) {
   const [lang, setLang] = useState("en");
   const [news, setNews] = useState([]);
+  // CAHUBB_MOBILE_NEWS_V21
+  const [showMoreNews, setShowMoreNews] = useState(false);
 
   const [blogs, setBlogs] = useState([]);
   const [newsLoading, setNewsLoading] = useState(true);
@@ -119,7 +121,7 @@ export default function CommunitySection({newsOnly=false} = {}) {
       ? formatDate(item.created_at) : "";
     return (
       <Link key={item.id} href={seoLanguageUrl(newsPath(item), lang)}
-        className={`${newsStyles.article} ${newsStyles[variant]}`}>
+        className={`${newsStyles.article} ${newsStyles[variant]} ${!newsOnly && uniqueNews.findIndex(row => row.id === item.id) >= 3 ? newsStyles.extraNews : ""}`}>
         {item.cover_image ? <img className={newsStyles.image} src={item.cover_image} alt="" loading="lazy" />
           : <span className={`${newsStyles.image} ${newsStyles.placeholder}`} aria-hidden="true" />}
         <div className={newsStyles.copy}>
@@ -141,10 +143,10 @@ export default function CommunitySection({newsOnly=false} = {}) {
         <div className="ca-community-news-panel">
           <div className="ca-community-panel-head">
             <h3>Latest News</h3>
-            <Link href={seoLanguageUrl(`/news`, lang)}>View More</Link>
+            <Link className={!newsOnly ? newsStyles.desktopMore : undefined} href={seoLanguageUrl(`/news`, lang)}>View More</Link>
           </div>
 
-          <div className={newsStyles.grid} data-columns={columns.length || 1}>
+          <div className={newsStyles.grid} data-columns={columns.length || 1} data-news-expanded={showMoreNews}>
             {newsLoading && <p className="ca-community-status">Loading latest news...</p>}
             {!newsLoading && uniqueNews.length === 0 && (
               <p className="ca-community-status">No news available right now.</p>
@@ -157,8 +159,28 @@ export default function CommunitySection({newsOnly=false} = {}) {
               </div>
             ))}
           </div>
-          
-        </div>
+
+
+          {!newsOnly && !newsLoading && uniqueNews.length > 3 && (
+            <button
+              type="button"
+              className={newsStyles.mobileMore}
+              aria-expanded={showMoreNews}
+              onClick={() => setShowMoreNews(value => !value)}
+            >
+              {showMoreNews ? "Show Less" : "View More"}
+              <span aria-hidden="true">{showMoreNews ? " -" : " +"}</span>
+            </button>
+          )}
+          {!newsOnly && !newsLoading && uniqueNews.length > 0 && (
+            <Link
+              className={newsStyles.mobileAll}
+              href={seoLanguageUrl("/news", lang)}
+            >
+              View All News
+            </Link>
+          )}
+          </div>
 
         {!newsOnly && <div className="ca-community-blogs-panel">
           <div className="ca-community-panel-head">

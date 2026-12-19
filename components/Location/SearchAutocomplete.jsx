@@ -1,7 +1,7 @@
 import { saveCity } from "@/redux/reducer/locationSlice";
 import { getIsPaidApi } from "@/redux/reducer/settingSlice";
 import { t } from "@/utils";
-import { getLocationApi } from "@/utils/api";
+import { getLocationApi, getCitiesApi } from "@/utils/api";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -22,6 +22,7 @@ const SearchAutocomplete = ({
   OnHide,
   setSelectedLocation,
   stayOnPage = false,
+  unifiedSearch = false,
 }) => {
   const isSuggestionClick = useRef(false);
   const IsPaidApi = useSelector(getIsPaidApi);
@@ -69,16 +70,36 @@ const SearchAutocomplete = ({
           if (!sessionTokenRef.current) {
             sessionTokenRef.current = generateSessionToken();
           }
+          const cityRequest = unifiedSearch
+            ? getCitiesApi.getCities({ search: debouncedSearch.trim() })
+                .then(res => {
+                  const rows = res?.data?.data?.data;
+                  return Array.isArray(rows) ? rows.filter(c => c?.name).map(c => ({
+                    description: [
+                      c.translated_name || c.name,
+                      typeof c.state === "string" ? c.state : c.state?.name || c.state_name,
+                      typeof c.country === "string" ? c.country : c.country?.name || c.country_name
+                    ].filter(Boolean).join(", "),
+                    cityRecord: c
+                  })) : [];
+                }).catch(() => [])
+            : Promise.resolve([]);
+
           const response = await getLocationApi.getLocation({
             search: debouncedSearch,
             lang: "en",
             // Only include sessiontoken for Google Places API (IsPaidApi)
             ...(IsPaidApi && { session_id: sessionTokenRef.current }),
+          }).catch(error => {
+            if (!unifiedSearch) throw error;
+            return null;
           });
+
+          const citySuggestions = await cityRequest;
 
           if (IsPaidApi) {
             const results = response?.data?.data?.predictions || [];
-            setAutoState({ suggestions: results, loading: false, show: true });
+            setAutoState({ suggestions: [...citySuggestions, ...results], loading: false, show: true });
           } else {
             const results = response?.data?.data || [];
             const formattedResults = results.map((result) => ({
@@ -93,7 +114,7 @@ const SearchAutocomplete = ({
               original: result,
             }));
             setAutoState({
-              suggestions: formattedResults,
+              suggestions: [...citySuggestions, ...formattedResults],
               loading: false,
               show: true,
             });
@@ -110,10 +131,34 @@ const SearchAutocomplete = ({
     };
 
     fetchSuggestions();
-  }, [debouncedSearch, IsPaidApi]);
+  }, [debouncedSearch, IsPaidApi, unifiedSearch]);
 
   const handleSuggestionClick = async (suggestion) => {
     isSuggestionClick.current = true;
+
+    if (unifiedSearch && suggestion.cityRecord) {
+      const c = suggestion.cityRecord;
+      const nameOf = x => typeof x === "string" ? x : x?.name || "";
+
+      setSearch(suggestion.description || c.name);
+      setAutoState({ suggestions: [], loading: false, show: false });
+
+      setSelectedLocation({
+        city: c.name,
+        cityId: c.id,
+        state: nameOf(c.state) || nameOf(c.state_name),
+        country: nameOf(c.country) || nameOf(c.country_name) || nameOf(c.state?.country),
+        lat: c.latitude ?? "",
+        long: c.longitude ?? "",
+        area: "",
+        areaId: "",
+        formattedAddress: suggestion.description,
+        searchMode: "city"
+      });
+
+      sessionTokenRef.current = null;
+      return;
+    }
 
     if (IsPaidApi) {
       // Use the same session token from autocomplete request
@@ -128,7 +173,7 @@ const SearchAutocomplete = ({
       });
 
       const result = response?.data?.data?.results?.[0];
-      const addressComponents = result.address_components || [];
+      const addressComponents = result?.address_components || [];
 
       const getAddressComponent = (type) => {
         const component = addressComponents.find((comp) =>
@@ -198,7 +243,7 @@ const SearchAutocomplete = ({
           shouldFilter={false} // VERY IMPORTANT
         >
           <CommandInput
-            placeholder={t("selectLocation")}
+            placeholder={unifiedSearch ? "Search city, area or address" : t("selectLocation")}
             value={search}
             onValueChange={(value) => {
               setSearch(value);

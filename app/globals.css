@@ -5043,3 +5043,261 @@ main:has(> div > header > h1) > div.max-w-7xl {
     transform: none !important;
     margin: 0 !important;
 }
+
+
+/* CAHUBB_PLOT_SUPPORT_V1 */
+.cah-v27-dock.cah-plot-support {
+  right: 16px;
+  bottom: 24px;
+}
+
+.cah-plot-support .cah-v62-typing-label {
+  display: none !important;
+}
+
+.cah-plot-support .cah-v27-actions {
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cah-plot-support .cah-v27-actions > a,
+.cah-plot-support .cah-v27-actions > button {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 760px) {
+  .cah-v27-dock.cah-plot-support {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* CAHUBB_JOB_SALARY_V16 */
+.cah-job-salary {
+ font-size: clamp(20px, 2.5vw, 30px);
+ line-height: 1.35;
+ letter-spacing: -0.02em;
+ font-variant-numeric: tabular-nums;
+ min-width: 0;
+ white-space: normal !important;
+ word-break: normal !important;
+ overflow-wrap: normal !important;
+}
+.cah-chat-salary {
+ max-width: 180px;
+ text-align: end;
+ font-weight: 600;
+ line-height: 1.5;
+ white-space: normal !important;
+ word-break: normal !important;
+ overflow-wrap: normal !important;
+}
+@media(max-width:640px){
+ .cah-job-salary {
+  font-size: 20px;
+ }
+ .cah-chat-salary {
+  max-width: 125px;
+  font-size: 12px;
+ }
+}
+
+
+/* CAHUBB_SERVICE_MOBILE_V19 - Issues 19 and 20 */
+@media (max-width: 768px) {
+
+ .cah-service-mobile-v19 .ca-v7-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-hero-intro,
+ .cah-service-mobile-v19 .ca-v7-hero-art,
+ .cah-service-mobile-v19 .ca-v7-points {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-hero-intro {
+  order: 0 !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-hero-art {
+  order: 1 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  padding: 8px 0 !important;
+  overflow: hidden !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-hero-art img {
+  display: block !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 340px !important;
+  height: auto !important;
+  max-height: 220px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  margin: 0 auto !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-points {
+  order: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  clear: both !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-points li {
+  position: static !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+ }
+
+ .cah-service-mobile-v19 .cah-v47-hero-action {
+  order: 3 !important;
+  position: static !important;
+  transform: none !important;
+  max-width: 100% !important;
+ }
+
+ .cah-service-mobile-v19 .ca-v7-detail-body {
+  padding-bottom: 90px !important;
+ }
+
+ .cah-service-support-v19 .cah-v62-typing-label {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+ }
+
+ .cah-v27-dock.cah-service-support-v19 {
+  right: 12px !important;
+  bottom: calc(75px + env(safe-area-inset-bottom, 0px)) !important;
+ }
+
+ .cah-service-support-v19 .cah-v27-actions {
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+ }
+
+ .cah-service-support-v19 .cah-v27-actions > a,
+ .cah-service-support-v19 .cah-v27-actions > button {
+  width: 44px !important;
+  height: 44px !important;
+  flex-shrink: 0 !important;
+ }
+}
+/* END CAHUBB_SERVICE_MOBILE_V19 */
+
+
+/* CAHUBB_CATEGORY_DROPDOWN_V24 */
+
+.cah-v24-category-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 25%);
+  grid-template-rows: auto 1fr;
+  min-height: 300px;
+  max-height: 65vh;
+  overflow: auto;
+  padding: 20px 24px;
+  gap: 12px 24px;
+  box-sizing: border-box;
+}
+
+.cah-v24-category-heading {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cah-v24-category-heading p {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 0;
+  color: #293850;
+}
+
+.cah-v24-category-links {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.cah-v24-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  align-items: start;
+  gap: 22px 24px;
+  width: 100%;
+}
+
+.cah-v24-category-grid a {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.cah-v24-category-art {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: 100%;
+  max-width: 240px;
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.cah-v24-category-art img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 240px !important;
+  max-height: 200px !important;
+  object-fit: contain !important;
+  object-position: right bottom !important;
+}
+
+@media (max-width: 1200px) {
+  .cah-v24-category-panel {
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 12px 16px;
+    padding: 16px;
+  }
+
+  .cah-v24-category-art {
+    height: 160px;
+  }
+
+  .cah-v24-category-grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px;
+  }
+}
