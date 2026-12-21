@@ -1,0 +1,277 @@
+.studio {
+  --studio-navy: #293850;
+  --studio-gold: #ECAE40;
+  --studio-text: #17283D;
+  --studio-muted: #64748B;
+
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 36px 24px 28px;
+  background: #FFFFFF;
+  border: 1px solid #E8EBEF;
+  border-radius: 22px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.studio .heading {
+  text-align: center;
+  background: transparent;
+  padding: 0;
+  margin: 0 0 34px;
+}
+
+.studio .heading h2 {
+  margin: 0 0 10px;
+  color: var(--studio-text);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+
+.studio .heading p {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+
+.studio .card {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 330px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 20px;
+  gap: 16px;
+  border: 1px solid #E3E7EC;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: var(--studio-navy);
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.studio .card:not(:disabled):hover {
+  transform: translateY(-5px);
+  border-color: var(--studio-gold);
+  box-shadow: 0 14px 30px rgba(41, 56, 80, 0.10);
+}
+
+.studio .card:focus-visible {
+  outline: 3px solid var(--studio-gold);
+  outline-offset: 4px;
+}
+
+.studio .card:disabled {
+  cursor: not-allowed;
+}
+
+.cardTop {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: #64748B;
+}
+
+.illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 128px;
+  flex-shrink: 0;
+  background: #F5F7F9;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.illustration svg {
+  display: block;
+  width: 140px;
+  height: 105px;
+  transition: transform 220ms ease;
+}
+
+.card:not(:disabled):hover .illustration svg {
+  transform: scale(1.06);
+}
+
+.cardTitle {
+  display: block;
+  color: var(--studio-navy);
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.4px;
+}
+
+.description {
+  display: block;
+  flex: 1;
+  min-height: 48px;
+  color: #64748B;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.cardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #E3E7EC;
+  padding-top: 17px;
+  color: var(--studio-navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardBottom svg {
+  flex-shrink: 0;
+  transition: transform 220ms ease;
+}
+
+.card:not(:disabled):hover .cardBottom svg {
+  transform: translate(2px, -2px);
+}
+
+.studio .featured {
+  background: #293850;
+  border-color: #293850;
+  color: #FFFFFF;
+}
+
+.featured .cardTop {
+  color: #ECAE40;
+}
+
+.featured .illustration {
+  background: #34455E;
+}
+
+.featured .cardTitle {
+  color: #FFFFFF;
+}
+
+.featured .description {
+  color: #D0D9E5;
+}
+
+.featured .cardBottom {
+  border-color: #536278;
+  color: #ECAE40;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.footer svg {
+  color: #B68A32;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .studio {
+    padding: 28px 18px;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  .studio .card {
+    padding: 15px;
+  }
+
+  .cardTitle {
+    font-size: 20px;
+  }
+
+  .illustration {
+    height: 112px;
+  }
+}
+
+@media (max-width: 680px) {
+  .studio {
+    padding: 24px 14px;
+    border-radius: 16px;
+  }
+
+  .studio .heading {
+    margin-bottom: 24px;
+  }
+
+  .studio .heading p {
+    font-size: 13px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .studio .card {
+    min-height: auto;
+    padding: 18px;
+    gap: 13px;
+  }
+
+  .illustration {
+    height: 120px;
+  }
+
+  .description {
+    min-height: 0;
+  }
+
+  .footer {
+    font-size: 11px;
+    margin-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .card,
+  .illustration svg,
+  .cardBottom svg {
+    transition: none;
+  }
+
+  .studio .card:hover {
+    transform: none;
+  }
+}

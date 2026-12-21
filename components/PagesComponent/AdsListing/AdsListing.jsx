@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import ComponentOne from "./ComponentOne";
+import ListingMethod from "./ListingMethod";
+import ListingAssistant from "./ListingAssistant";
 import {
   addItemApi,
   categoryApi,
@@ -46,6 +48,8 @@ const AdsListing = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [isLoadMoreCat, setIsLoadMoreCat] = useState(false);
   const [categoryPath, setCategoryPath] = useState([]);
+  const [listingMethod, setListingMethod] = useState(null);
+  const choosingMethod = listingMethod === null;
   const [currentPage, setCurrentPage] = useState();
   const [lastPage, setLastPage] = useState();
   const [disabledTab, setDisabledTab] = useState({
@@ -242,7 +246,7 @@ const AdsListing = () => {
       const res = await getCurrenciesApi.getCurrencies(params);
       const currenciesData = res?.data?.data || [];
       setCurrencies(currenciesData);
-      // 🚫 IMPORTANT: If no currencies, REMOVE currency_id
+      // ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â« IMPORTANT: If no currencies, REMOVE currency_id
       if (currenciesData.length === 0) {
         setTranslations((prev) => {
           const updated = { ...prev };
@@ -255,7 +259,7 @@ const AdsListing = () => {
         });
         return;
       }
-      // ✅ Normal case: set default currency
+      // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Normal case: set default currency
       const defaultCurrency =
         currenciesData.find((c) => c.selected == 1) || currenciesData[0];
 
@@ -389,7 +393,7 @@ const AdsListing = () => {
         location: true,
       });
     }
-    // ✅ SINGLE CATEGORY EDGE CASE
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ SINGLE CATEGORY EDGE CASE
 
     const index = categoryPath.findIndex((item) => item.id === id);
 
@@ -400,7 +404,7 @@ const AdsListing = () => {
       return;
     }
 
-    // ✅ NORMAL BACK-NAVIGATION FLOW
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ NORMAL BACK-NAVIGATION FLOW
     const secondLast = categoryPath[index - 1];
 
     if (secondLast) {
@@ -445,7 +449,7 @@ const AdsListing = () => {
       return setStep(2);
     }
 
-    // ✅ Validate phone number ONLY if user entered one as it is optional
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Validate phone number ONLY if user entered one as it is optional
     if (Boolean(contact) && !isValidPhoneNumber(`+${country_code}${contact}`)) {
       toast.error(t("invalidPhoneNumber"));
       return setStep(2);
@@ -679,7 +683,47 @@ const AdsListing = () => {
       <div className="container">
         <div className="flex flex-col gap-8 mt-8">
           <h1 className="text-2xl font-medium">{t("adListing")}</h1>
-          <div className="flex flex-col gap-6 border rounded-md p-4">
+          {choosingMethod && <ListingMethod onSelect={setListingMethod} />}
+          {!choosingMethod && (
+            <button type="button" className="self-start rounded-lg border px-4 py-2 text-sm font-medium text-primary" onClick={() => setListingMethod(null)}>
+              Back to Listing Methods
+            </button>
+          )}
+          {(listingMethod === "chat" || listingMethod === "voice") && (
+            <ListingAssistant
+              mode={listingMethod}
+              uploadedImages={uploadedImages}
+              setUploadedImages={setUploadedImages}
+              otherImages={otherImages}
+              setOtherImages={setOtherImages}
+              onManual={() => setListingMethod("manual")}
+              onCreateDraft={(draft) => {
+                const name = String(draft.name || "").trim();
+                const description = String(draft.description || "").trim();
+                const price = String(draft.price || "").trim();
+
+                const slug = name.toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-+|-+$/g, "");
+
+                setLangId(defaultLangId);
+
+                setTranslations(prev => ({
+                  ...prev,
+                  [defaultLangId]: {
+                    ...prev[defaultLangId],
+                    name,
+                    description,
+                    price,
+                    slug
+                  }
+                }));
+
+                setListingMethod("manual");
+              }}
+            />
+          )}
+          <div hidden={listingMethod !== "manual"} className={`flex flex-col gap-6 border rounded-md p-4 ${listingMethod !== "manual" ? "!hidden" : ""}`}>
             <div className="flex items-center gap-3 justify-between bg-muted px-4 py-2 rounded-md flex-wrap">
               <div className="flex items-center gap-3 flex-wrap">
                 <div
