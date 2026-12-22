@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import ComponentOne from "./ComponentOne";
+import ListingMethod from "./ListingMethod";
+import ListingAssistant from "./ListingAssistant";
 import {
   addItemApi,
   categoryApi,
@@ -46,6 +48,10 @@ const AdsListing = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [isLoadMoreCat, setIsLoadMoreCat] = useState(false);
   const [categoryPath, setCategoryPath] = useState([]);
+  const [listingMethod, setListingMethod] = useState(null);
+  const [aiMessages, setAiMessages] = useState([]);
+  const [aiFieldsReady, setAiFieldsReady] = useState("");
+  const choosingMethod = listingMethod === null;
   const [currentPage, setCurrentPage] = useState();
   const [lastPage, setLastPage] = useState();
   const [disabledTab, setDisabledTab] = useState({
@@ -242,7 +248,7 @@ const AdsListing = () => {
       const res = await getCurrenciesApi.getCurrencies(params);
       const currenciesData = res?.data?.data || [];
       setCurrencies(currenciesData);
-      // 🚫 IMPORTANT: If no currencies, REMOVE currency_id
+      // ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â« IMPORTANT: If no currencies, REMOVE currency_id
       if (currenciesData.length === 0) {
         setTranslations((prev) => {
           const updated = { ...prev };
@@ -255,7 +261,7 @@ const AdsListing = () => {
         });
         return;
       }
-      // ✅ Normal case: set default currency
+      // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Normal case: set default currency
       const defaultCurrency =
         currenciesData.find((c) => c.selected == 1) || currenciesData[0];
 
@@ -324,7 +330,9 @@ const AdsListing = () => {
         category_ids: allCategoryIdsString,
       });
       const data = res?.data?.data;
+      if (!Array.isArray(data)) throw new Error("Invalid category fields");
       setCustomFields(data);
+      setAiFieldsReady(allCategoryIdsString);
 
       const initializedDetails = {};
 
@@ -368,6 +376,8 @@ const AdsListing = () => {
 
   const handleSelectedTabClick = (id) => {
     setCustomFields([]);
+    setAiFieldsReady("");
+    setAiMessages([]);
     setLangId(defaultLangId);
     setTranslations({
       [defaultLangId]: {
@@ -389,7 +399,7 @@ const AdsListing = () => {
         location: true,
       });
     }
-    // ✅ SINGLE CATEGORY EDGE CASE
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ SINGLE CATEGORY EDGE CASE
 
     const index = categoryPath.findIndex((item) => item.id === id);
 
@@ -400,7 +410,7 @@ const AdsListing = () => {
       return;
     }
 
-    // ✅ NORMAL BACK-NAVIGATION FLOW
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ NORMAL BACK-NAVIGATION FLOW
     const secondLast = categoryPath[index - 1];
 
     if (secondLast) {
@@ -445,7 +455,7 @@ const AdsListing = () => {
       return setStep(2);
     }
 
-    // ✅ Validate phone number ONLY if user entered one as it is optional
+    // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Validate phone number ONLY if user entered one as it is optional
     if (Boolean(contact) && !isValidPhoneNumber(`+${country_code}${contact}`)) {
       toast.error(t("invalidPhoneNumber"));
       return setStep(2);
@@ -645,6 +655,8 @@ const AdsListing = () => {
 
   const handleDeatilsBack = () => {
     setCustomFields([]);
+    setAiFieldsReady("");
+    setAiMessages([]);
     setLangId(defaultLangId);
     setTranslations({
       [defaultLangId]: {
@@ -679,7 +691,73 @@ const AdsListing = () => {
       <div className="container">
         <div className="flex flex-col gap-8 mt-8">
           <h1 className="text-2xl font-medium">{t("adListing")}</h1>
-          <div className="flex flex-col gap-6 border rounded-md p-4">
+          {choosingMethod && <ListingMethod onSelect={setListingMethod} />}
+          {!choosingMethod && (
+            <button type="button" className="self-start rounded-lg border px-4 py-2 text-sm font-medium text-primary" onClick={() => setListingMethod(null)}>
+              Back to Listing Methods
+            </button>
+          )}
+          {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady !== allCategoryIdsString && <p>Loading category requirements...</p>}
+          {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady === allCategoryIdsString && (
+            <ListingAssistant
+              mode={listingMethod}
+              messages={aiMessages}
+              setMessages={setAiMessages}
+              listingSchema={{ category: categoryPath.map(c => c.name), priceRequired: !isPriceOptional && !is_job_category, job: is_job_category, fields: customFields.map(f => ({id: f.id, name: f.name, type: f.type, required: Number(f.required ?? f.is_required) === 1, values: f.values})) }}
+              uploadedImages={uploadedImages}
+              setUploadedImages={setUploadedImages}
+              otherImages={otherImages}
+              setOtherImages={setOtherImages}
+              onManual={() => setListingMethod("manual")}
+              onCreateDraft={(draft) => {
+                const name = String(draft.name || "").trim();
+                const description = String(draft.description || "").trim();
+                const price = String(draft.price || "").trim();
+
+                if (!defaultLangId) return "Listing language is not ready.";
+                if (!isPriceOptional && !is_job_category && (!price || !Number.isFinite(Number(price)) || Number(price) < 0)) return "Please provide a valid asking price.";
+                const values = {...(extraDetails[defaultLangId] || {})};
+                for (const f of customFields) {
+                  const v = draft.fields?.[f.id];
+                  if (f.type === "fileinput") continue;
+                  if (f.type === "checkbox") {
+                    if (Array.isArray(v) && v.every(x => f.values?.includes(x))) values[f.id] = v;
+                  } else if (typeof v === "string" || typeof v === "number") {
+                    const s = String(v).trim();
+                    if (!s) continue;
+                    if (["dropdown", "radio"].includes(f.type) && !f.values?.includes(s)) continue;
+                    if (f.type === "number" && !Number.isFinite(Number(s))) continue;
+                    values[f.id] = s;
+                  }
+                }
+                const nextExtra = {...extraDetails, [defaultLangId]: values};
+                const missing = customFields.filter(f => Number(f.required ?? f.is_required) === 1 && f.type !== "fileinput" && (Array.isArray(values[f.id]) ? !values[f.id].length : !String(values[f.id] ?? "").trim()));
+                if (missing.length) return "Missing required information: " + missing.map(f => f.translated_name || f.name).join(", ");
+                if (!window.confirm("Review the prepared listing in the existing form? Confirm location and any required documents before posting.")) return null;
+                setExtraDetails(nextExtra);
+                const slug = name.toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-+|-+$/g, "");
+
+                setLangId(defaultLangId);
+
+                setTranslations(prev => ({
+                  ...prev,
+                  [defaultLangId]: {
+                    ...prev[defaultLangId],
+                    name,
+                    description,
+                    price,
+                    ...(is_job_category ? {min_salary: String(draft.min_salary || ""), max_salary: String(draft.max_salary || "")} : {}),
+                    slug
+                  }
+                }));
+
+                setListingMethod("manual");
+              }}
+            />
+          )}
+          <div hidden={listingMethod !== "manual" && !(listingMethod && step === 1)} className={`flex flex-col gap-6 border rounded-md p-4 ${listingMethod !== "manual" && !(listingMethod && step === 1) ? "!hidden" : ""}`}>
             <div className="flex items-center gap-3 justify-between bg-muted px-4 py-2 rounded-md flex-wrap">
               <div className="flex items-center gap-3 flex-wrap">
                 <div
