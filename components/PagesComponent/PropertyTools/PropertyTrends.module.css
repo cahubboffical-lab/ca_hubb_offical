@@ -29,3 +29,32 @@
 }
 
 /* END CAHUBB PRIMARY HOVER STANDARD */
+
+
+/* CAHUBB_TRENDS_V2 */
+.barSlot {
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
+.barSlot:hover>div,
+.barSlot:focus-visible>div {
+  background:#ac7419;
+}
+.barSlot:focus-visible {
+  outline:2px solid #ecae40;
+}
+@media(min-width:801px){
+  .page {
+    padding-right:85px;
+  }
+}
+@media(max-width:800px){
+  .page {
+    padding-bottom:150px;
+  }
+}
+body:has(.page) :global(.cah-v27-dock) :global(.cah-v62-typing-label) {
+  display:none!important;
+}

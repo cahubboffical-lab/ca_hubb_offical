@@ -2,6 +2,7 @@ import { SlidersHorizontal, House, MapPin, Coins, CalendarDays, Gauge, ListFilte
 import MarketplaceLocationSearch from "../PagesComponent/Ads/MarketplaceLocationSearch";
 import FilterTree from "./FilterTree";
 import { t } from "@/utils";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
 import {
@@ -41,6 +42,25 @@ const Filter = ({
 
   const isLocationSelected = country || state || city || area;
 
+  // CAHUBB_CATEGORY_FILTER_V14
+  const [expanded, setExpanded] = useState(
+    marketplace
+      ? ["category", "location", "budget"]
+      : isLocationSelected
+        ? ["location", "category"]
+        : ["category"]
+  );
+
+  useEffect(() => {
+    if (marketplace && isShowCustomfieldFilter) {
+      setExpanded(previous =>
+        previous.includes("extra-details")
+          ? previous
+          : [...previous, "extra-details"]
+      );
+    }
+  }, [marketplace, isShowCustomfieldFilter, customFields]);
+
   return (
     <div className="w-full border rounded-lg overflow-hidden">
       <div className="px-4 py-2 font-semibold border-b text-xl">
@@ -49,9 +69,8 @@ const Filter = ({
       <div className=" flex flex-col ">
         <Accordion
           type="multiple"
-          defaultValue={
-            marketplace ? ["category", "location", "budget"] : isLocationSelected ? ["location", "category"] : ["category"]
-          }
+          value={expanded}
+          onValueChange={setExpanded}
           className="w-full"
         >
           <AccordionItem value="category" className="border-b">
@@ -101,7 +120,7 @@ const Filter = ({
             <AccordionItem value="extra-details">
               <AccordionTrigger className="p-4">
                 <span className="font-semibold text-base">
-                  {marketplace && <ListFilter size={16} className="cah-filter-icon" aria-hidden="true" />}{t("extradetails")}
+                  {marketplace && <ListFilter size={16} className="cah-filter-icon" aria-hidden="true" />}{marketplace ? "Category Filters" : t("extradetails")}
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4">

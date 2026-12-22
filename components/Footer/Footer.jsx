@@ -13,7 +13,13 @@ const quickIcons = { aboutUs: Info, contactUs: Mail, subscription: Layers, ourBl
 const explore = [
   ["Browse Listings", "/ads", Search], ["Post an Ad", "/ad-listing", SquarePlus],
   ["Car Inspection", "/services/car-inspection", Car], ["Car Registration", "/services/car-registration", Contact],
-  ["Latest News", "/news", Newspaper], ["Sitemap", "/sitemap", Network]
+  ["Latest News", "/news", Newspaper],
+  ["Motors", "/motors", Car],
+  ["Property", "/property", MapPin],
+  ["Electronics", "/electronics", Layers],
+  ["Short Stay", "/property/short-stay", MapPin],
+  ["Property Area Guide", "/property/tools/area-guide", BookOpen],
+  ["Sitemap", "/sitemap", Network]
 ];
 const socials = [
   ["Instagram", "https://www.instagram.com/cahubbofficial?fqnt=YnRncTdtNGV5dmg2", "instagram"],
@@ -63,7 +69,7 @@ export default function Footer() {
         .cah-pf-grid>div{min-width:0;padding:0 18px}.cah-pf-grid>div:first-child{padding-inline-start:0}.cah-pf-grid>div:last-child{padding-inline-end:0}.cah-pf-column{border-inline-start:1px solid rgba(255,255,255,.23)}
         .cah-pf-brand img{display:block;width:82px;height:auto;max-height:88px;object-fit:contain;margin-bottom:10px}.cah-pf-grid p{font-size:13px;line-height:1.55;color:#d5dfea;margin:0;overflow-wrap:anywhere}
         .cah-pf-column h3{font-size:17px;font-weight:600;color:#fff;margin:0 0 13px;line-height:1.25}.cah-pf-column h3:after{content:"";display:block;width:32px;height:3px;border-radius:3px;background:#ECAE40;margin-top:8px}
-        .cah-pf-column nav,.cah-pf-contact{display:flex;flex-direction:column;gap:10px}.cah-pf-column nav a,.cah-pf-contact a,.cah-pf-contact>div{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.4;color:#e0e7ef;text-decoration:none;overflow-wrap:anywhere}.cah-pf-column svg{flex-shrink:0}.cah-pf-contact svg{color:white}.cah-pf-contact span{min-width:0}.cah-pf-socials{display:flex;align-items:center;gap:12px;margin-top:16px}.cah-pf-socials img{display:block;width:30px;height:30px;object-fit:contain}.cah-pf-stores{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}.cah-pf-stores img{display:block;width:143px;max-width:100%;height:auto}.cah-premium-footer a:hover{color:#ECAE40}.cah-premium-footer :is(a,button):focus-visible{outline:2px solid #ECAE40;outline-offset:4px}
+        .cah-pf-column nav,.cah-pf-contact{display:flex;flex-direction:column;gap:10px}.cah-pf-column nav a,.cah-pf-contact a,.cah-pf-contact>div{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.4;color:#e0e7ef;text-decoration:none;overflow-wrap:anywhere}.cah-pf-column svg{flex-shrink:0}.cah-pf-contact svg{color:white}.cah-pf-contact span{min-width:0}.cah-pf-socials{display:flex;align-items:center;gap:12px;margin-top:16px}.cah-pf-socials img{display:block;width:30px;height:30px;object-fit:contain}.cah-pf-socials a[aria-label="CA HUBB TikTok"] img{transform:scale(1.12)}.cah-pf-stores{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}.cah-pf-stores img{display:block;width:143px;max-width:100%;height:auto}.cah-premium-footer a:hover{color:#ECAE40}.cah-premium-footer :is(a,button):focus-visible{outline:2px solid #ECAE40;outline-offset:4px}
         .cah-pf-bottom{border-top:1px solid rgba(255,255,255,.23);background:#061b2e}.cah-pf-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}.cah-pf-bottom p{margin:0;color:#e0e7ef;font-size:13px}.cah-pf-bottom button{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border:2px solid #ECAE40;color:#ECAE40;background:transparent;border-radius:50%;cursor:pointer}.cah-pf-bottom button:hover{background:#ECAE40;color:#0B1E34}
         @media(max-width:1100px){.cah-pf-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:25px}.cah-pf-grid>div:nth-child(4){border-inline-start:0;padding-inline-start:0}}
         @media(max-width:650px){.cah-pf-main{padding:22px 0 55px}.cah-pf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.cah-pf-grid>div{padding:0;border:0}.cah-pf-brand,.cah-pf-app{grid-column:1/-1}.cah-pf-stores{flex-direction:row;flex-wrap:wrap}.cah-pf-main:after{height:55px}.cah-pf-column h3{font-size:16px}.cah-pf-bottom p{font-size:12px}}

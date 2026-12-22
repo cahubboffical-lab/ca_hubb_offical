@@ -16,7 +16,7 @@ import { useSearchParams } from "next/navigation";
 import CustomLink from "@/components/Common/CustomLink";
 import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
 
-const BreadCrumb = ({ title2 }) => {
+const BreadCrumb = ({ title2, parentLink }) => {
   const langCode = useSelector(getCurrentLangCode);
   const searchParams = useCategorySearchParams();
   const BreadcrumbPath = useSelector(
@@ -30,6 +30,14 @@ const BreadCrumb = ({ title2 }) => {
       href: "/",
       isLink: true,
     },
+    ...(title2 && parentLink
+      ? [{
+          title: parentLink.title,
+          key: "custom-parent",
+          href: parentLink.href,
+          isLink: true,
+        }]
+      : []),
     ...(title2
       ? [
           {

@@ -32,6 +32,36 @@ const ContactUs = () => {
   const [IsLoading, setIsLoading] = useState(false);
   const contactUs = settings?.contact_us;
 
+  const normalizePhone = (value) => {
+    const digits = String(value || "").replace(/\D/g, "");
+
+    if (digits.startsWith("0092")) {
+      return digits.slice(2);
+    }
+
+    if (digits.length === 11 && digits.startsWith("03")) {
+      return "92" + digits.slice(1);
+    }
+
+    return digits;
+  };
+
+  const primaryPhone =
+    settings?.company_tel1?.trim() || "+92 323 8408148";
+
+  const secondaryPhone = settings?.company_tel2?.trim();
+
+  const whatsappNumber = "923238408148";
+
+  const showSecondaryPhone =
+    secondaryPhone &&
+    normalizePhone(secondaryPhone) !== normalizePhone(primaryPhone);
+
+  const whatsappAlreadyDisplayed =
+    normalizePhone(primaryPhone) === whatsappNumber ||
+    (showSecondaryPhone &&
+      normalizePhone(secondaryPhone) === whatsappNumber);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -262,7 +292,71 @@ const ContactUs = () => {
             </h2>
             <div className="space-y-6">
               <div className="max-w-full prose lg:prose-lg prose-invert">
-                {parse(contactUs || "")}
+                {parse(contactUs || "", {
+                  replace: (node) => {
+                    if (
+                      node.name === "a" &&
+                      /^mailto:/i.test(node.attribs?.href || "")
+                    ) {
+                      const emailText = (node.children || [])
+                        .map((child) => child.data || "")
+                        .join("")
+                        .trim();
+
+                      if (
+                        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailText)
+                      ) {
+                        return (
+                          <a
+                            href={`mailto:${emailText}`}
+                            className="text-sm text-white/65 underline hover:text-primary"
+                          >
+                            {emailText}
+                          </a>
+                        );
+                      }
+                    }
+
+                    if (node.type !== "text" || !node.data) {
+                      return;
+                    }
+
+                    let parent = node.parent;
+
+                    while (parent) {
+                      if (["a", "script", "style"].includes(parent.name)) {
+                        return;
+                      }
+
+                      parent = parent.parent;
+                    }
+
+                    const pattern =
+                      /((?:https?:\/\/)?(?:www\.)?cahubb\.com)/gi;
+
+                    const parts = node.data.split(pattern);
+
+                    if (parts.length === 1) return;
+
+                    return (
+                      <>
+                        {parts.map((part, index) =>
+                          index % 2 === 1 ? (
+                            <a
+                              key={index}
+                              href="https://cahubb.com"
+                              className="underline hover:text-primary"
+                            >
+                              {part}
+                            </a>
+                          ) : (
+                            part
+                          )
+                        )}
+                      </>
+                    );
+                  },
+                })}
               </div>
 
               {settings?.company_address && (
@@ -296,18 +390,18 @@ const ContactUs = () => {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Link
-                    href={`tel:${settings?.company_tel1?.trim() || "+923238408148"}`}
+                    href={`tel:+${normalizePhone(primaryPhone)}`}
                     className="text-sm text-white/65 hover:text-primary"
                   >
-                    {settings?.company_tel1?.trim() || "+92 323 8408148"}
+                    {primaryPhone}
                   </Link>
 
-                  {settings?.company_tel2?.trim() && (
+                  {showSecondaryPhone && (
                     <Link
-                      href={`tel:${settings.company_tel2}`}
+                      href={`tel:+${normalizePhone(secondaryPhone)}`}
                       className="text-sm text-white/65 hover:text-primary"
                     >
-                      {settings.company_tel2}
+                      {secondaryPhone}
                     </Link>
                   )}
 
@@ -317,7 +411,7 @@ const ContactUs = () => {
                     rel="noopener noreferrer"
                     className="text-sm text-white/65 hover:text-primary"
                   >
-                    WhatsApp: +92 323 8408148
+                    {whatsappAlreadyDisplayed ? "Chat on WhatsApp" : "WhatsApp: +92 323 8408148"}
                   </a>
                 </div>
               </div>

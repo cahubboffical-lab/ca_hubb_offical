@@ -35,7 +35,7 @@ const MapClickHandler = ({ onMapClick }) => {
   return null;
 };
 
-const GetLocationWithMap = ({ position, getLocationWithMap, KmRange }) => {
+const GetLocationWithMap = ({ position, getLocationWithMap, KmRange, explicitSelection = false }) => {
   const latitude = useSelector(getDefaultLatitude);
   const longitude = useSelector(getDefaultLongitude);
   const globalPos = useSelector(getCityData);
@@ -46,17 +46,29 @@ const GetLocationWithMap = ({ position, getLocationWithMap, KmRange }) => {
     lng: globalPos?.long,
   };
 
-  const markerLatLong =
-    position?.lat && position?.lng ? position : placeHolderPos;
+  const validPoint = p =>
+    p?.lat != null && p?.lng != null &&
+    String(p.lat).trim() !== "" &&
+    String(p.lng).trim() !== "" &&
+    Number.isFinite(Number(p.lat)) &&
+    Number.isFinite(Number(p.lng)) &&
+    Math.abs(Number(p.lat)) <= 90 &&
+    Math.abs(Number(p.lng)) <= 180;
+
+  const markerLatLong = validPoint(position)
+    ? { lat: Number(position.lat), lng: Number(position.lng) }
+    : explicitSelection ? {} : placeHolderPos;
+
+  const showMarker = !explicitSelection || validPoint(markerLatLong);
 
   useEffect(() => {
-    if (mapRef.current && markerLatLong.lat && markerLatLong.lng) {
+    if (mapRef.current && validPoint(markerLatLong)) {
       mapRef.current.flyTo(
         [markerLatLong.lat, markerLatLong.lng],
-        mapRef.current.getZoom()
+        explicitSelection ? 12 : mapRef.current.getZoom()
       );
     }
-  }, [markerLatLong?.lat, markerLatLong?.lng]);
+  }, [markerLatLong?.lat, markerLatLong?.lng, explicitSelection]);
 
   const containerStyle = {
     width: "100%",
@@ -77,7 +89,7 @@ const GetLocationWithMap = ({ position, getLocationWithMap, KmRange }) => {
     <MapContainer
       style={containerStyle}
       center={[markerLatLong?.lat || latitude, markerLatLong?.lng || longitude]}
-      zoom={6}
+      zoom={explicitSelection && showMarker ? 12 : 6}
       ref={mapRef}
       whenCreated={(mapInstance) => {
         mapRef.current = mapInstance;
@@ -88,13 +100,13 @@ const GetLocationWithMap = ({ position, getLocationWithMap, KmRange }) => {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <MapClickHandler onMapClick={handleMapClick} />
-      <Marker
+      {showMarker && <Marker
         position={[
           markerLatLong?.lat || latitude,
           markerLatLong?.lng || longitude,
         ]}
-      ></Marker>
-      <Circle
+      ></Marker>}
+      {showMarker && (!explicitSelection || Number(KmRange) > 0) && <Circle
         center={[
           markerLatLong?.lat || latitude,
           markerLatLong?.lng || longitude,
@@ -109,7 +121,7 @@ const GetLocationWithMap = ({ position, getLocationWithMap, KmRange }) => {
             .trim(),
           fillOpacity: 0.2,
         }}
-      />
+      />}
     </MapContainer>
   );
 };

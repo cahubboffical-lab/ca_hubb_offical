@@ -14,34 +14,30 @@ const RangeFilter = () => {
   const isRTL = useSelector(getIsRtl);
 
   const kmRange = searchParams.get("km_range");
-  const areaId = searchParams.get("areaId");
   const lat = searchParams.get("lat");
   const lng = searchParams.get("lng");
 
   const min = useSelector(getMinRange);
   const max = useSelector(getMaxRange);
 
-  const [value, setValue] = useState([kmRange || min]);
+  const [value, setValue] = useState([Number(kmRange || min || 0)]);
   const [error, setError] = useState("");
 
   const handleRangeApply = () => {
-    if (!areaId) {
-      setError(t("pleaseSelectArea"));
-      return;
-    }
-
     const isInvalidCoord = (value) =>
       value === null ||
       value === undefined ||
       value === "" ||
-      isNaN(Number(value));
+      String(value).trim() === "" ||
+      !Number.isFinite(Number(value));
 
     if (isInvalidCoord(lat) || isInvalidCoord(lng)) {
       setError(t("InvalidLatOrLng"));
       return;
     }
     const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("km_range", value);
+    newSearchParams.set("km_range", String(value[0]));
+    newSearchParams.delete("page");
     window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
     setError("");
   };

@@ -1,3 +1,4 @@
+import { formatJobSalary, isJobListing } from "@/lib/job-salary.mjs";
 import { HiOutlineDotsVertical } from "react-icons/hi";
 import { t } from "@/utils";
 import {
@@ -24,6 +25,7 @@ const SelectedChatHeader = ({
   const isBlocked = selectedChat?.user_blocked;
   const userData = isSelling ? selectedChat?.buyer : selectedChat?.seller;
   const itemData = selectedChat?.item;
+  const isJob = isJobListing(itemData);
   const isRTL = useSelector(getIsRtl);
 
   const handleBlockUser = async (id) => {
@@ -126,8 +128,8 @@ const SelectedChatHeader = ({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="text-xs whitespace-nowrap">
-          {itemData?.formatted_price}
+        <div className={isJob ? "text-xs cah-chat-salary" : "text-xs whitespace-nowrap"}>
+          {isJob ? formatJobSalary(itemData) : itemData?.formatted_price}
         </div>
       </div>
     </div>
@@ -135,3 +137,5 @@ const SelectedChatHeader = ({
 };
 
 export default SelectedChatHeader;
+
+// CAHUBB_CHAT_SALARY_V17

@@ -4,7 +4,7 @@ import { calculateRatingPercentages, t } from "@/utils";
 import { TiStarFullOutline } from "react-icons/ti";
 import { Progress } from "@/components/ui/progress";
 
-const RatingsSummary = ({ averageRating, reviews }) => {
+const RatingsSummary = ({ averageRating, reviews, totalReviews }) => {
 
 
     const { ratingCount, ratingPercentages } = reviews?.length
@@ -16,14 +16,19 @@ const RatingsSummary = ({ averageRating, reviews }) => {
         <div className="grid grid-cols-1 md:grid-cols-12 p-4 rounded-xl border">
             {/* Average Rating Section */}
             <div className="col-span-4 border-b md:border-b-0 ltr:md:border-r rtl:md:border-l pb-4 md:pb-0 ltr:md:pr-4 rtl:md:pl-4">
-                <h1 className="font-bold text-6xl text-center">{Number(averageRating).toFixed(2)}</h1>
+                <h1 className="font-bold text-6xl text-center">{Number(averageRating).toFixed(1)}</h1>
                 <div className="mt-4 flex flex-col items-center justify-center gap-1">
                     <StarRating rating={Number(averageRating)} size={40} />
-                    <p className="text-sm">{reviews.length} {t('ratings')}</p>
+                    <p className="text-sm">{totalReviews ?? reviews.length} {t('ratings')}</p>
                 </div>
             </div>
 
             {/* Rating Progress Bars Section */}
+            {Number(totalReviews) > reviews.length && (
+                <p className="col-span-12 text-xs text-muted-foreground mt-2">
+                    Rating breakdown is based on currently loaded reviews.
+                </p>
+            )}
             <div className="col-span-8 pt-4 md:pt-0 ltr:md:pl-8 rtl:md:pr-8">
                 <div className="flex flex-col gap-2">
                     {[5, 4, 3, 2, 1].map((rating) => (

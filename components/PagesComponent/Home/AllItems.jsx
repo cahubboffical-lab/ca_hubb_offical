@@ -12,8 +12,45 @@ import { allItemApi } from "@/utils/api";
 import { Info, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getCityData, getKilometerRange } from "@/redux/reducer/locationSlice";
-import { scopeCategories, scopedPages, mergeItems } from "@/lib/marketplace-listing-scope";
+import { scopeCategories, scopedPages, mergeItems, unpackListings, inScope } from "@/lib/marketplace-listing-scope";
 import { useDispatch, useSelector } from "react-redux";
+// CAHUBB_ELECTRONICS_LISTINGS_V2
+async function electronicsPages(cats,cursor,params){
+ const allowed=new Set(cats.map(c=>String(c.id)));
+ const next={...cursor};
+ const items=[];
+ const pending=cats.filter(c=>Number(cursor[c.id])>0);
+
+ for(let i=0;i<pending.length;i+=4){
+  const batch=pending.slice(i,i+4);
+  const responses=await Promise.all(batch.map(async c=>{
+   const page=Number(cursor[c.id]);
+   const response=await allItemApi.getItems({
+    ...params,
+    category_id:c.id,
+    page,
+    sort_by:"new-to-old"
+   });
+   return {c,page,data:unpackListings(response)};
+  }));
+
+  for(const {c,page,data} of responses){
+   items.push(...data.data.filter(item=>
+    item?.id!=null && inScope(item,allowed)
+   ));
+   next[c.id]=page<Number(data.last_page||1)?page+1:null;
+  }
+ }
+
+ return {
+  items:mergeItems([],items).sort((a,b)=>
+   (Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)
+  ),
+  next,
+  message:""
+ };
+}
+
 const AllItems = ({ cityData: suppliedCity, KmRange: suppliedRange, category }) => {
   const savedCity = useSelector(getCityData);
   const savedRange = useSelector(getKilometerRange);
@@ -66,7 +103,9 @@ const AllItems = ({ cityData: suppliedCity, KmRange: suppliedRange, category }) 
           cats = await scopeCategories(category);
           next = Object.fromEntries(cats.map(c => [c.id, 1]));
         }
-        const result = await scopedPages(cats, next, params);
+        const result = category === "electronics"
+          ? await electronicsPages(cats,next,params)
+          : await scopedPages(cats,next,params);
         if (request !== requestRef.current) return;
         scopeRef.current = {cats, next: result.next};
         setAllItem(prev => mergeItems(page === 1 ? [] : prev, result.items));
@@ -151,7 +190,7 @@ const AllItems = ({ cityData: suppliedCity, KmRange: suppliedRange, category }) 
   return (
     <section className="container mt-12">
       <h5 className="text-xl sm:text-2xl font-medium">
-        All Listings
+        {category === "electronics" ? "Latest Electronics Listings" : "All Listings"}
       </h5>
 
       {/* Location Alert - shows when items are from different location */}

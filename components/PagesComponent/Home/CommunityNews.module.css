@@ -46,3 +46,63 @@
   .secondary .image { aspect-ratio: 1; }
   .article:not(.lead) { grid-template-columns: 84px minmax(0, 1fr); }
 }
+
+
+/* CAHUBB_MOBILE_NEWS_V21 */
+.mobileMore,
+.mobileAll {
+ display: none !important;
+}
+
+@media (max-width: 700px) {
+
+ .grid[data-news-expanded="false"] .extraNews {
+  display: none !important;
+ }
+
+ .grid[data-news-expanded="false"] > .column:not(:has(.article:not(.extraNews))) {
+  display: none !important;
+ }
+
+ .desktopMore {
+  display: none !important;
+ }
+
+ .mobileMore {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 1px solid #d5e0e7;
+  border-radius: 10px;
+  background: #293850;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+ }
+
+ .mobileMore:active {
+  background: #ecae40;
+  color: #293850;
+ }
+
+ .mobileMore:focus-visible {
+  outline: 2px solid #ecae40;
+  outline-offset: 3px;
+ }
+
+ .mobileAll {
+  display: block !important;
+  margin-top: 12px;
+  text-align: center;
+  color: #293850;
+  font-size: 13px;
+  font-weight: 600;
+ }
+}
+/* END CAHUBB_MOBILE_NEWS_V21 */

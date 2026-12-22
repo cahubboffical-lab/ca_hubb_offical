@@ -22,7 +22,17 @@ const Tags = ({ tag, langCode }) => {
     try {
       setIsLoading(true);
       const res = await getBlogTagsApi.getBlogs();
-      setBlogTags(res?.data?.data);
+      setBlogTags(
+        Array.isArray(res?.data?.data)
+          ? res.data.data.filter(
+              (item) =>
+                typeof item?.label === "string" &&
+                item.label.trim().length > 0 &&
+                item.value != null &&
+                String(item.value).trim().length > 0
+            )
+          : []
+      );
     } catch (error) {
       console.log(error);
     } finally {

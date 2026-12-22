@@ -10,7 +10,7 @@ import {
 import { t } from "@/utils";
 import { useState } from "react";
 import { GiHamburgerMenu } from "react-icons/gi";
-import LanguageDropdown from "../../Common/LanguageDropdown";
+
 import { GrLocation } from "react-icons/gr";
 import {
   IoIosAddCircleOutline,
@@ -125,6 +125,34 @@ const HomeMobileMenu = ({
         <MdWorkOutline size={24} />
         <span>{t("jobApplications")}</span>
       </CustomLink>
+      {/* CAHUBB_SHORT_STAY_MENU_V18 */}
+      <CustomLink
+        href="/property/short-stay/host"
+        className="flex items-center gap-1 py-4"
+        onClick={() => setIsOpen(false)}
+      >
+        <LiaAdSolid size={24} />
+        <span>My Short Stays</span>
+      </CustomLink>
+
+      <CustomLink
+        href="/property/short-stay/requests"
+        className="flex items-center gap-1 py-4"
+        onClick={() => setIsOpen(false)}
+      >
+        <BiReceipt size={24} />
+        <span>My Stay Bookings</span>
+      </CustomLink>
+
+      <CustomLink
+        href="/property/short-stay/payment-history"
+        className="flex items-center gap-1 py-4"
+        onClick={() => setIsOpen(false)}
+      >
+        <BiDollarCircle size={24} />
+        <span>Stay Payments</span>
+      </CustomLink>
+
       <button onClick={handleSignOut} className="flex items-center gap-1 py-4">
         <RiLogoutCircleLine size={24} />
         <span>{t("signOut")}</span>
@@ -189,9 +217,7 @@ const HomeMobileMenu = ({
                 <button onClick={handleRegister}>{t("register")}</button>
               </div>
             )}
-            <div className="flex-shrink-0">
-              <LanguageDropdown />
-            </div>
+
           </div>
 
           <div
