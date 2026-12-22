@@ -27,8 +27,7 @@ function ChatPhoto({ file }) {
   );
 }
 
-export default function ListingAssistant({ mode, onManual, uploadedImages, setUploadedImages, otherImages, setOtherImages, onCreateDraft }) {
-  const [messages, setMessages] = useState([]);
+export default function ListingAssistant({ mode, onManual, uploadedImages, setUploadedImages, otherImages, setOtherImages, onCreateDraft, listingSchema, messages, setMessages }) {
   const [input, setInput] = useState("");
   const photoInput = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -170,12 +169,14 @@ export default function ListingAssistant({ mode, onManual, uploadedImages, setUp
       const conversation = messages
         .map(m => `${m.role}: ${m.text || ""}`)
         .join("\n")
-        .slice(-2900);
+        .slice(-18000);
 
       const instruction = `
 Extract listing details from this conversation.
 Return ONLY a valid JSON object:
-{"name":"","description":"","price":""}
+{"name":"","description":"","price":"","fields":{},"min_salary":"","max_salary":""}
+Category requirements: ${JSON.stringify(listingSchema)}
+Generate title and description yourself from confirmed facts. Do not require user to write them.
 Price must contain digits only.
 Use only confirmed information.
 Do not invent missing information.
@@ -187,7 +188,7 @@ ${conversation}
       const response = await fetch("/api/listing-ai", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({message: instruction})
+        body: JSON.stringify({operation: "draft", message: instruction})
       });
 
       const data = await response.json();
@@ -222,11 +223,8 @@ ${conversation}
         throw new Error("Please confirm the listing price.");
       }
 
-      if (!window.confirm(
-        "Review your AI-generated details in the listing form? Nothing will be published yet."
-      )) return;
-
-      onCreateDraft(draft);
+      const missing = onCreateDraft(draft);
+      if (missing) throw new Error(missing);
 
     } catch (e) {
       setError(e.message);
@@ -277,13 +275,16 @@ ${conversation}
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: history
+          language: [...messages].reverse().find(m => m.role === "assistant" && m.language)?.language,
+          latestInput: originalInput,
+          photoCount: currentPhotos.length,
+          message: "Application category requirements: " + JSON.stringify(listingSchema) + "\n" + history
             .map(m => [
               `${m.role}: ${m.text || ""}`,
               m.aiContext || ""
             ].filter(Boolean).join("\n"))
             .join("\n")
-            .slice(-3900)
+            .slice(-18000)
         })
       });
 
@@ -301,7 +302,8 @@ ${conversation}
         ...history,
         {
           role: "assistant",
-          text: data.text
+          text: data.text,
+          language: data.language
         }
       ]);
 
@@ -715,7 +717,7 @@ ${conversation}
               borderRadius: "10px",
               fontWeight: 600,
               marginTop: "12px",
-              opacity: busy ? 0.6 : 1
+              opacity: busy || recording || !uploadedImages?.length ? 0.6 : 1
             }}
           >
             {busy ? "Preparing listing..." : "Review & Create Listing"}
