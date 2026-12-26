@@ -15,7 +15,7 @@ export function restoreSmartListingCopy(value) {
     };
 }
 const labels = {
-    house: "house", apartment: "apartment", guesthouse: "guesthouse", farmhouse: "farmhouse",
+    house: "house", villa: "villa", hotel: "hotel", apartment: "apartment", guesthouse: "guesthouse", farmhouse: "farmhouse",
     cottage: "cottage", other: "home", "house-room": "private room in a house",
     "apartment-room": "private room in an apartment", "guesthouse-room": "guesthouse room",
     "farmhouse-room": "farmhouse room", "other-room": "private room",

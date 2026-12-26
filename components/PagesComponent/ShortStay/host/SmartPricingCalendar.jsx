@@ -18,7 +18,7 @@ export function defaultPricingAvailability() {
             monthly: "",
         },
         blockedDates: [],
-        bookingMode: "instant",
+        bookingMode: "request",
         minNights: 1,
         advanceMonths: 6,
         allowSameDay: true,
@@ -81,7 +81,7 @@ function localDateKey(date) {
     const d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
 }
-export default function PricingAvailability({ value, onChange, }) {
+export default function PricingAvailability({ value, onChange, supportedPlans, }) {
     const [displayMonth, setDisplayMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
     const [summaryOpen, setSummaryOpen] = useState(true);
     const today = localDateKey(new Date());
@@ -93,7 +93,7 @@ export default function PricingAvailability({ value, onChange, }) {
         setDisplayMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
     }
     function toggleBlocked(date) {
-        if (date < today)
+        if (date < today || !value.blockedDates.includes(date))
             return;
         update("blockedDates", value.blockedDates.includes(date)
             ? value.blockedDates.filter((item) => item !== date)
@@ -122,7 +122,7 @@ export default function PricingAvailability({ value, onChange, }) {
       </header>
 
       {/* Rental plans */}
-      <section className="space-y-4">
+      <section id="stay-plans" className="space-y-4">
         <h3 className="text-lg font-semibold text-[#09243E] dark:text-foreground">
           Rental plans
         </h3>
@@ -134,7 +134,8 @@ export default function PricingAvailability({ value, onChange, }) {
         <div className="grid grid-cols-2 gap-3">
           {planOptions.map(({ id, title, description, icon: Icon }) => {
             const selected = value.plans[id];
-            return (<button key={id} type="button" aria-pressed={selected} onClick={() => update("plans", {
+            const supported=supportedPlans?.includes(id==="day24"?"24h":id);
+            return (<button key={id} type="button" aria-pressed={selected} disabled={!selected&&!supported} onClick={() => update("plans", {
                     ...value.plans,
                     [id]: !selected,
                 })} className={`min-h-32 rounded-xl border-2 p-4 text-left transition ${selected
@@ -151,7 +152,7 @@ export default function PricingAvailability({ value, onChange, }) {
                 </p>
 
                 <p className="mt-1 text-xs text-gray-500 dark:text-muted-foreground">
-                  {description}
+                  {supported?description:"Not currently supported"}
                 </p>
               </button>);
         })}
@@ -228,7 +229,7 @@ export default function PricingAvailability({ value, onChange, }) {
             const date = localDateKey(new Date(year, month, day));
             const blocked = value.blockedDates.includes(date);
             const past = date < today;
-            return (<button type="button" key={date} disabled={past} aria-label={`${date}, ${blocked ? "blocked" : "available"}`} aria-pressed={blocked} onClick={() => toggleBlocked(date)} className={`aspect-square w-full rounded-xl border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECAE40] ${past
+            return (<button type="button" key={date} disabled={!blocked} aria-label={`${date}, ${blocked ? "blocked" : "available"}`} aria-pressed={blocked} onClick={() => toggleBlocked(date)} className={`aspect-square w-full rounded-xl border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECAE40] ${past
                     ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 dark:border-border dark:bg-card"
                     : blocked
                         ? "border-amber-500 bg-amber-200 font-bold text-amber-950 line-through shadow-sm"
@@ -255,7 +256,7 @@ export default function PricingAvailability({ value, onChange, }) {
 
         <p className="text-xs text-gray-500 dark:text-muted-foreground">
           {value.blockedDates.length} manually blocked dates.
-          Dates represent your actual calendar month, but availability is draft-only. Full 24-hour
+          New blocks are unavailable in this listing API; existing blocks can be removed. Full 24-hour
           stays will require time-based booking conflict checks.
         </p>
       </section>
@@ -266,7 +267,7 @@ export default function PricingAvailability({ value, onChange, }) {
           Booking preferences
         </h3>
 
-        <div className="space-y-3">
+        <div id="stay-booking-mode" className="space-y-3">
           <p className="text-sm font-semibold text-[#09243E] dark:text-foreground">
             Booking confirmation
           </p>
@@ -280,10 +281,10 @@ export default function PricingAvailability({ value, onChange, }) {
             {
                 id: "instant",
                 title: "Instant Booking",
-                description: "Eligible bookings confirm automatically.",
+                description: "Not available with the current listing API.",
             },
         ].map((option) => (<label key={option.id} className="flex cursor-pointer gap-3 rounded-xl border p-4">
-              <input type="radio" name="bookingMode" checked={value.bookingMode === option.id} onChange={() => update("bookingMode", option.id)} className="accent-[#ECAE40]"/>
+              <input type="radio" name="bookingMode" checked={value.bookingMode === option.id} disabled={option.id==="instant"} onChange={() => update("bookingMode", option.id)} className="accent-[#ECAE40]"/>
 
               <span>
                 <span className="block font-medium text-[#09243E] dark:text-foreground">
@@ -314,10 +315,10 @@ export default function PricingAvailability({ value, onChange, }) {
         </div>
 
         <label className="flex items-center gap-3 text-sm text-[#09243E] dark:text-foreground">
-          <input type="checkbox" checked={value.allowSameDay} onChange={(e) => update("allowSameDay", e.target.checked)} className="accent-[#ECAE40]"/>
-          Allow same-day booking requests
+          <input type="checkbox" disabled checked={value.allowSameDay} onChange={(e) => update("allowSameDay", e.target.checked)} className="accent-[#ECAE40]"/>
+          Allow same-day booking requests (required by current API)
         </label>
-        <label className="flex items-center gap-3 text-sm text-[#09243E] dark:text-foreground"><input type="checkbox" checked={value.allowFuture !== false} onChange={e => update("allowFuture", e.target.checked)} className="accent-[#ECAE40]"/>Allow future bookings</label>
+        <label className="flex items-center gap-3 text-sm text-[#09243E] dark:text-foreground"><input type="checkbox" disabled checked={value.allowFuture !== false} onChange={e => update("allowFuture", e.target.checked)} className="accent-[#ECAE40]"/>Allow future bookings (required by current API)</label>
         <label className="block text-sm font-medium">Preparation gap (minutes)<input type="number" min={30} max={10080} step={1} value={value.preparationMinutes ?? 30} onChange={e => update("preparationMinutes", Number(e.target.value))} className="mt-2 w-full rounded-xl border px-4 py-3"/><span className="block text-xs text-slate-500 dark:text-muted-foreground">At least 30 minutes between separate bookings.</span></label>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -405,8 +406,6 @@ export default function PricingAvailability({ value, onChange, }) {
           {[
             { key: "smoking", label: "Smoking allowed" },
             { key: "parties", label: "Parties allowed" },
-            { key: "pets", label: "Pets allowed" },
-            { key: "children", label: "Children allowed" },
         ].map((rule) => (<label key={rule.key} className="flex items-center gap-3 rounded-xl border p-4 text-sm text-[#09243E] dark:text-foreground">
               <input type="checkbox" checked={value.rules[rule.key]} onChange={(e) => update("rules", {
                 ...value.rules,

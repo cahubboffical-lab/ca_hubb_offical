@@ -8,7 +8,11 @@ import SmartTitleDescriptionStep, { emptySmartListingCopy, restoreSmartListingCo
 import SmartPhotoTourStep, { clearSmartPhotoTour } from "./SmartPhotoTourStep";
 import SmartRoomsStep, { defaultSmartRooms, restoreSmartRooms } from "./SmartRoomsStep";
 import SmartLocationStep, { emptySmartLocation, restoreSmartLocation, } from "./SmartLocationStep";
-import { useEffect, useState } from "react";
+import Api from "@/api/AxiosInterceptors";
+import { metadata, errorText, validatePhotos } from "../core/laravelListingSubmission.mjs";
+import { readSmartStayLocalPhotos } from "../core/smart-stay-photo-bridge";
+import { categoryFor, selectedCategory, inventoryIssue, locationIssue, pricingIssue, wizardFields, finalPayloadIssue } from "../core/smartWizardValidation.mjs";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bed, BedDouble, Building2, createLucideIcon, Check, CheckCircle2, DoorOpen, Hotel, House, RotateCcw, UsersRound, } from "lucide-react";
 const STORAGE_KEY = () => draftKey("cahubb-smart-stay-draft-v1");
 const steps = [
@@ -62,7 +66,9 @@ const categoryOptions = {
         { id: "apartment", icon: Building2, title: "Apartment", description: "A complete apartment, flat or penthouse." },
         { id: "guesthouse", icon: GuesthouseIcon, title: "Guesthouse", description: "An entire guesthouse for exclusive use." },
         { id: "farmhouse", icon: FarmhouseIcon, title: "Farmhouse", description: "A farmhouse with private guest accommodation." },
-        { id: "cottage", icon: CottageIcon, title: "Cottage", description: "A small independent holiday home." },
+        { id: "villa", icon: House, title: "Villa", description: "A complete villa." },
+        { id: "hotel", icon: Hotel, title: "Hotel", description: "Hotel accommodation." },
+        { id: "cottage", icon: CottageIcon, title: "Cottage", description: "Choose a matching official category when available." },
         { id: "other", icon: OtherPlaceIcon, title: "Other entire place", description: "Another kind of complete accommodation." },
     ],
     private: [
@@ -92,6 +98,12 @@ export default function SmartStayClient() {
         ...emptySmartLocation,
     });
     const [propertyCategory, setPropertyCategory] = useState("");
+    const [officialCategoryId,setOfficialCategoryId]=useState("");
+    const [meta,setMeta]=useState(null),[metaError,setMetaError]=useState(""),[retryMeta,setRetryMeta]=useState(0);
+    const [notice,setNotice]=useState(null),[checking,setChecking]=useState(false),[reviewReady,setReviewReady]=useState(false);
+    const photoGuard=useRef(null);
+    const navLock=useRef(false),restored=useRef(false);
+    useEffect(()=>{const ctrl=new AbortController();setMeta(null);setMetaError("");metadata(Api,ctrl.signal).then(v=>{if(!ctrl.signal.aborted)setMeta(v);}).catch(e=>{if(!ctrl.signal.aborted)setMetaError(errorText(e));});return()=>ctrl.abort();},[retryMeta]);
     const [loaded, setLoaded] = useState(false);
     const [saveStatus, setSaveStatus] = useState("loading");
     useEffect(() => {
@@ -105,6 +117,7 @@ export default function SmartStayClient() {
                         const matchingCategory = categoryOptions[draft.accommodationType]
                             .find((item) => item.id === draft.propertyCategory);
                         setPropertyCategory(matchingCategory?.id ?? "");
+                        setOfficialCategoryId(String(draft.officialCategoryId||""));
                         setLocation(restoreSmartLocation(draft.location));
                         setPricingDetails(restoreSmartPricing(draft.pricingDetails));
                         setRoomsDetails(restoreSmartRooms(draft.roomsDetails));
@@ -147,6 +160,7 @@ export default function SmartStayClient() {
                     version: 1,
                     accommodationType: selection,
                     propertyCategory,
+                    officialCategoryId,
                     location,
                     roomsDetails,
                     listingCopy,
@@ -162,146 +176,86 @@ export default function SmartStayClient() {
             }
         }, 350);
         return () => window.clearTimeout(timer);
-    }, [loaded, selection, propertyCategory, location, roomsDetails, listingCopy, pricingDetails, maxReached, step]);
+    }, [loaded, selection, propertyCategory, officialCategoryId, location, roomsDetails, listingCopy, pricingDetails, maxReached, step]);
     function chooseType(value) {
         if (value !== selection) {
             setPropertyCategory("");
+            setOfficialCategoryId("");
         }
         setSelection(value);
         setSaveStatus("saving");
     }
     function chooseCategory(id) {
         setPropertyCategory(id);
+        setOfficialCategoryId("");
         setSaveStatus("saving");
     }
     function changeLocation(next) {
         setLocation(next);
         setSaveStatus("saving");
     }
-    // SMART_STAY_NAV_GUARD_V1: The lower Next button is the only way to unlock a new step.
-    function requiredStepError(forStep) {
-        if (forStep === 1 && !selection)
-            return "Choose an accommodation type.";
-        if (forStep === 2 && !propertyCategory)
-            return "Choose a property category.";
-        if (forStep === 3 && (location.city.trim().length < 2 ||
-            location.area.trim().length < 2 ||
-            location.address.trim().length < 5))
-            return "Enter a city, area and complete street address before continuing.";
-        if (forStep === 4) {
-            const r = roomsDetails.rooms;
-            const propertyType = selection === "private" ? "Private Room" : selection === "hostel" ? "Shared Room" : propertyCategory === "apartment" ? "Apartment" : "House";
-            const spaceType = selection === "private" ? "Private Room" : selection === "hostel" ? "Shared Room" : "Entire Place";
-            if (!validRoomsGuests(r, propertyType, spaceType)) {
-                return "Complete guest counts, bedrooms, beds, bathrooms and furnishing details.";
-            }
-            const configuredBeds = Object.values(roomsDetails.bedTypes).reduce((sum, n) => sum + n, 0);
-            const capacityIssue = smartCapacityIssue(r, configuredBeds);
-            if (capacityIssue)
-                return capacityIssue;
-            if (selection !== "entire" && (!roomsDetails.privacy.bathroom ||
-                !roomsDetails.privacy.entrance ||
-                !roomsDetails.privacy.bedroomLock ||
-                (selection === "private" && !roomsDetails.privacy.occupants)))
-                return "Complete the room privacy, entrance, bathroom and occupancy details.";
-        }
-        if (forStep === 6 && (listingCopy.title.trim().length < 10 ||
-            listingCopy.title.trim().length > 80 ||
-            listingCopy.description.trim().length < 50 ||
-            listingCopy.description.trim().length > 1500))
-            return "Complete the title (10â€“80 characters) and description (50â€“1,500 characters).";
-        if (forStep === 7 && (!validSmartPricing(pricingDetails) || pricingDetails.acceptedPayments.length === 0)) {
-            return "Select a rental plan, enter valid rates, and choose a payment preference.";
-        }
-        // Step 5 photos live in IndexedDB; check them when Next is clicked.
-        return "";
+    const input={type:selection,category:propertyCategory,categoryId:officialCategoryId,location,rooms:roomsDetails,copy:listingCopy,pricing:pricingDetails,meta};
+    const issue=(field,message)=>({field,message});
+    function requiredStepError(n){
+      if(n===1&&!validType(selection))return issue("stay-accommodation","Choose an accommodation type.");
+      if(n===2){
+        if(!meta)return issue("stay-category",metaError?"Unable to load official categories. Retry.":"Loading official categories. Please wait.");
+        if(!propertyCategory)return issue("stay-category","Choose a property category.");
+        if(!selectedCategory(selection,propertyCategory,meta,officialCategoryId))return issue("stay-category-official","Select a matching official property category.");
+      }
+      if(n===3)return locationIssue(location);
+      if(n===4){
+        const r=roomsDetails.rooms, kind=selection==="private"?"Private Room":selection==="hostel"?"Shared Room":propertyCategory==="apartment"?"Apartment":"House";
+        const space=selection==="private"?"Private Room":selection==="hostel"?"Shared Room":"Entire Place";
+        if(!["Furnished","Semi-furnished","Unfurnished"].includes(r.furnishing))return issue("furnishing","Select your furnishing type.");
+        if(!validRoomsGuests(r,kind,space))return issue("stay-guest-count","Complete the guest counts, bedrooms, beds, bathrooms and furnishing selection.");
+        const cap=smartCapacityIssue(r,Object.values(roomsDetails.bedTypes).reduce((a,b)=>a+Number(b),0));
+        if(cap)return issue("stay-bed-types",cap);
+        const inventory=inventoryIssue(selection,roomsDetails);if(inventory)return inventory;
+        if(selection!=="entire")for(const k of [...(selection==="private"?["occupants"]:[]),"bedroomLock","bathroom","entrance"])if(!roomsDetails.privacy[k])return issue("stay-privacy-"+k,"Select the required "+({occupants:"occupancy",bedroomLock:"bedroom lock",bathroom:"bathroom",entrance:"entrance"})[k]+" arrangement.");
+      }
+      if(n===6){
+        if(listingCopy.title.trim().length<10||listingCopy.title.trim().length>80)return issue("smart-stay-title","Enter a listing title of 10–80 characters.");
+        if(listingCopy.description.trim().length<50||listingCopy.description.trim().length>1500)return issue("smart-stay-description","Enter a description of 50–1,500 characters.");
+      }
+      if(n===7){
+        const p=pricingIssue(pricingDetails,meta);if(p)return p;
+        if(!validSmartPricing(pricingDetails))return issue("stay-supported-settings","Check rental plan prices and booking settings.");
+        const f=finalPayloadIssue(input);if(f)return issue("stay-supported-settings",f.message);
+      }
+      return null;
     }
-    async function hasSavedPhoto() {
-        return new Promise((resolve, reject) => {
-            try {
-                const request = indexedDB.open(draftKey("cahubb-smart-stay-photo-tour-v1"), 1);
-                request.onupgradeneeded = () => {
-                    if (!request.result.objectStoreNames.contains("draft")) {
-                        request.result.createObjectStore("draft");
-                    }
-                };
-                request.onerror = () => reject(new Error("Photo storage is not available."));
-                request.onsuccess = () => {
-                    const db = request.result;
-                    try {
-                        const tx = db.transaction("draft", "readonly");
-                        const read = tx.objectStore("draft").get("photo-tour");
-                        read.onsuccess = () => {
-                            const result = read.result;
-                            resolve(Array.isArray(result?.photos) && result.photos.length > 0);
-                            db.close();
-                        };
-                        read.onerror = () => {
-                            db.close();
-                            reject(new Error("Saved photos could not be checked."));
-                        };
-                    }
-                    catch (error) {
-                        db.close();
-                        reject(error);
-                    }
-                };
-            }
-            catch (error) {
-                reject(error);
-            }
-        });
+    function showIssue(n,error){
+      setReviewReady(false);setStep(n);setNotice({...error,step:n});setSaveStatus("saving");
     }
+    function focusIssue(){
+      const field=notice?.field;setNotice(null);
+      window.setTimeout(()=>{const el=document.getElementById(field)||document.getElementById("stay-active-step");if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});const focus=el.matches("input,textarea,button,select")?el:el.querySelector("input:not([type=hidden]),select,textarea,button:not([disabled])");focus?.focus({preventScroll:true});if(field==="stay-bed-types"&&el.tagName==="BUTTON")el.click();el.classList.add("ring-2","ring-red-500","rounded-lg");el.setAttribute("aria-invalid","true");window.setTimeout(()=>{el.classList.remove("ring-2","ring-red-500");el.removeAttribute("aria-invalid");},3500);},100);
+    }
+    async function checkPhotos(){try{if(photoGuard.current)await photoGuard.current();const photos=await readSmartStayLocalPhotos();await validatePhotos(photos);return null;}catch(e){return issue("stay-photo-upload",errorText(e));}}
+    // Old drafts may have reached Review under weaker validation. Reopen the first incomplete step.
+    useEffect(()=>{
+      if(!loaded||!meta||restored.current)return;
+      restored.current=true;
+      for(let n=1;n<step;n++){const error=requiredStepError(n);if(error){showIssue(n,error);return;}}
+      if(step>5){navLock.current=true;setChecking(true);void checkPhotos().then(error=>{if(error)showIssue(5,error);else if(step===8)setReviewReady(true);}).finally(()=>{navLock.current=false;setChecking(false);});}
+    },[loaded,meta]);
     async function changeStep(next, fromNextButton = false) {
-        if (next < 1 || next > 8)
-            return;
-        // Numbered step buttons and Edit buttons can only open previously reached steps.
-        if (!fromNextButton && next > maxReached)
-            return;
-        if (fromNextButton && (next !== step + 1 || step >= 8))
-            return;
-        // AUTO_FILL_STEP6_V1: Generate from entered facts on first visit only.
-        // Never overwrite a host's existing title, description, or highlights.
-        if (next === 6 &&
-            step !== 6 &&
-            propertyCategory &&
-            !listingCopy.title.trim() &&
-            !listingCopy.description.trim() &&
-            listingCopy.highlights.length === 0) {
-            setListingCopy(suggestedListingCopy(selection, propertyCategory, location, roomsDetails));
-            setSaveStatus("saving");
+      if(navLock.current||next===step||next<1||next>8||(!fromNextButton&&next>maxReached)||(fromNextButton&&next!==step+1))return;
+      if(next<=step){setReviewReady(false);setNotice(null);setStep(next);setSaveStatus("saving");window.scrollTo({top:0,behavior:"smooth"});return;}
+      navLock.current=true;setChecking(true);
+      try{
+        // Recheck every preceding step, even when the numbered navigation already unlocked it.
+        for(let n=1;n<next;n++){
+          const error= n===5?await checkPhotos():requiredStepError(n);
+          if(error){showIssue(n,error);return;}
         }
-        if (next >= 3 && !propertyCategory)
-            return;
-        if (next === 4 && (location.city.trim().length < 2 || location.area.trim().length < 2 || location.address.trim().length < 5)) {
-            window.alert("Confirm city, area and street address before continuing to rooms.");
-            return;
-        }
-        if (fromNextButton) {
-            const error = requiredStepError(step);
-            if (error) {
-                window.alert(error);
-                return;
-            }
-            if (step === 5) {
-                try {
-                    if (!(await hasSavedPhoto())) {
-                        window.alert("Upload at least one property photo before continuing.");
-                        return;
-                    }
-                }
-                catch {
-                    window.alert("Unable to verify saved photos. Please check browser storage and try again.");
-                    return;
-                }
-            }
-            setMaxReached((previous) => Math.max(previous, next));
-        }
-        setStep(next);
-        setSaveStatus("saving");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if(next===6&&!listingCopy.title.trim()&&!listingCopy.description.trim()&&!listingCopy.highlights.length)setListingCopy(suggestedListingCopy(selection,propertyCategory,location,roomsDetails));
+        setReviewReady(next===8);setNotice(null);setMaxReached(old=>Math.max(old,next));setStep(next);setSaveStatus("saving");window.scrollTo({top:0,behavior:"smooth"});
+      }finally{navLock.current=false;setChecking(false);}
     }
     function resetDraft() {
+        setReviewReady(false);
         if (!window.confirm("Start a new draft? Your current saved selection will be cleared.")) {
             return;
         }
@@ -313,6 +267,8 @@ export default function SmartStayClient() {
         }
         setSelection("entire");
         setPropertyCategory("");
+        setOfficialCategoryId("");
+        setNotice(null);
         setLocation({ ...emptySmartLocation });
         setRoomsDetails(defaultSmartRooms());
         setListingCopy({ ...emptySmartListingCopy, highlights: [] });
@@ -341,7 +297,7 @@ export default function SmartStayClient() {
                 </>) : saveStatus === "saving" ? ("Saving...") : ("Loading draft...")}
             </span>
 
-            <button type="button" onClick={resetDraft} disabled={!loaded} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-border dark:bg-card dark:text-foreground">
+            <button type="button" onClick={resetDraft} disabled={!loaded || checking} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-border dark:bg-card dark:text-foreground">
               <RotateCcw className="size-3.5"/>
               Restart
             </button>
@@ -357,7 +313,7 @@ export default function SmartStayClient() {
             const complete = number < step;
             const active = number === step;
             const accessible = loaded && number <= maxReached;
-            return (<button key={label} type="button" disabled={!accessible || !loaded} onClick={() => changeStep(number)} aria-current={active ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-2 text-center disabled:cursor-default">
+            return (<button key={label} type="button" disabled={!accessible || !loaded || checking} onClick={() => changeStep(number)} aria-current={active ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-2 text-center disabled:cursor-default">
                     <span className={`flex size-10 items-center justify-center rounded-full border text-sm font-semibold transition ${complete
                     ? "border-[#09243E] bg-[#09243E] text-white"
                     : active
@@ -387,7 +343,7 @@ export default function SmartStayClient() {
         </section>
 
         {/* ACTIVE WIZARD CONTENT */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 md:p-7 dark:border-border dark:bg-card dark:text-foreground">
+        <section id="stay-active-step" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 md:p-7 dark:border-border dark:bg-card dark:text-foreground">
           {step === 1 ? (<>
               <h1 className="text-2xl font-bold tracking-tight text-[#09243E] md:text-3xl dark:text-foreground">
                 What type of place will guests have?
@@ -397,7 +353,7 @@ export default function SmartStayClient() {
                 Choose the accommodation guests will be booking.
               </p>
 
-              <div className="mt-7 space-y-3">
+              <div id="stay-accommodation" className="mt-7 space-y-3">
                 {options.map((option) => {
                 const Icon = option.icon;
                 const active = selection === option.value;
@@ -436,7 +392,7 @@ export default function SmartStayClient() {
                 Choose the option that best describes your accommodation.
               </p>
 
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div id="stay-category" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {categoryOptions[selection].map((item) => {
                 const active = propertyCategory === item.id;
                 const Icon = item.icon;
@@ -459,29 +415,29 @@ export default function SmartStayClient() {
             })}
               </div>
 
+              {metaError&&<p role="alert" className="text-red-700 text-sm">{metaError} <button type="button" onClick={()=>setRetryMeta(n=>n+1)} className="underline">Retry</button></p>}
+              {!meta&&!metaError&&<p role="status" className="text-sm">Loading official categories…</p>}
+              {propertyCategory&&meta&&!categoryFor(selection,propertyCategory,meta)&&<label className="block text-sm font-semibold">Official category *<select id="stay-category-official" value={officialCategoryId} onChange={e=>setOfficialCategoryId(e.target.value)} className="mt-2 w-full rounded-xl border p-3"><option value="">Select category</option>{meta.categories.filter(c=>selection==="entire"?!["privateroom","sharedroom","hostel"].includes(c.name.toLowerCase().replace(/[^a-z]/g,"")):true).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+              {propertyCategory&&meta&&selectedCategory(selection,propertyCategory,meta,officialCategoryId)&&<p className="text-sm">Official category: {selectedCategory(selection,propertyCategory,meta,officialCategoryId).name}</p>}
               {propertyCategory && (<p className="mt-5 flex items-center gap-2 text-sm text-green-700 dark:text-[#86EFAC]">
                   <CheckCircle2 className="size-4"/>
                   Selected: {categoryOptions[selection].find((item) => item.id === propertyCategory)?.title}
                 </p>)}
 
-            </>) : step === 3 ? (<SmartLocationStep value={location} onChange={changeLocation}/>) : step === 4 ? (<SmartRoomsStep type={selection} category={propertyCategory} value={roomsDetails} onChange={(next) => { setRoomsDetails(next); setSaveStatus("saving"); }}/>) : step === 5 ? (<SmartPhotoTourStep bedrooms={selection === "private" ? 1 : roomsDetails.rooms.bedrooms} bathrooms={roomsDetails.rooms.bathrooms}/>) : step === 6 ? (<SmartTitleDescriptionStep type={selection} category={propertyCategory} location={location} rooms={roomsDetails} value={listingCopy} onChange={(next) => { setListingCopy(next); setSaveStatus("saving"); }}/>) : step === 7 ? (<SmartPricingStep value={pricingDetails} onChange={(next) => { setPricingDetails(next); setSaveStatus("saving"); }}/>) : (<SmartReviewStep accommodationType={selection} category={propertyCategory} location={location} rooms={roomsDetails} listingCopy={listingCopy} pricing={pricingDetails} onEdit={changeStep}/>)}
+            </>) : step === 3 ? (<SmartLocationStep value={location} onChange={changeLocation}/>) : step === 4 ? (<SmartRoomsStep meta={meta} type={selection} category={propertyCategory} value={roomsDetails} onChange={(next) => { setRoomsDetails(next); setSaveStatus("saving"); }}/>) : step === 5 ? (<SmartPhotoTourStep validationRef={photoGuard} bedrooms={selection === "private" ? 1 : roomsDetails.rooms.bedrooms} bathrooms={roomsDetails.rooms.bathrooms}/>) : step === 6 ? (<SmartTitleDescriptionStep type={selection} category={propertyCategory} location={location} rooms={roomsDetails} value={listingCopy} onChange={(next) => { setListingCopy(next); setSaveStatus("saving"); }}/>) : step === 7 ? (<SmartPricingStep meta={meta} value={pricingDetails} onChange={(next) => { setPricingDetails(next); setSaveStatus("saving"); }}/>) : (<SmartReviewStep fields={meta&&reviewReady?wizardFields(input):null} officialCategory={selectedCategory(selection,propertyCategory,meta,officialCategoryId)?.name} accommodationType={selection} category={propertyCategory} location={location} rooms={roomsDetails} listingCopy={listingCopy} pricing={pricingDetails} onEdit={changeStep}/>)}
 
-          {/* CAHUBB_STEP_VALIDATION_V1 */}
-          {loaded && requiredStepError(step) && (
-            <p id="cah-stay-step-error" role="status" className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900">
-              {requiredStepError(step)}
-            </p>
-          )}
+          {metaError&&step!==2&&<p role="alert" className="mt-3 text-sm text-red-700">{metaError} <button type="button" className="underline" onClick={()=>setRetryMeta(n=>n+1)}>Retry official metadata</button></p>}
+          {notice&&notice.step===step&&<div role="alertdialog" aria-modal="true" aria-label="Required information" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4"><div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-card"><h2 className="font-bold text-lg">Complete {steps[step-1]}</h2><p className="mt-3 text-sm">{notice.message}</p><button autoFocus type="button" onClick={focusIssue} className="pv-primary-button mt-5 w-full px-5 py-3 font-semibold">Go to field</button></div></div>}
           <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-border">
-            <button type="button" onClick={() => changeStep(step - 1)} disabled={!loaded || step === 1} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold disabled:opacity-40 dark:border-border">
+            <button type="button" onClick={() => changeStep(step - 1)} disabled={!loaded || checking || step === 1} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold disabled:opacity-40 dark:border-border">
               <ArrowLeft className="size-4"/>
               Back
             </button>
 
-            <button type="button" disabled={!loaded || step === 8} aria-describedby={requiredStepError(step) ? "cah-stay-step-error" : undefined} onClick={() => changeStep(step + 1, true)} className="pv-primary-button inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-50 dark:focus-visible:ring-2 dark:focus-visible:ring-ring">
-              Next
+            {step!==8&&<button type="button" disabled={!loaded || checking} onClick={() => changeStep(step + 1, true)} className="pv-primary-button inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-50 dark:focus-visible:ring-2 dark:focus-visible:ring-ring">
+              {checking?"Checking…":"Next"}
               <ArrowRight className="size-4"/>
-            </button>
+            </button>}
           </div>
         </section>
       </div>
