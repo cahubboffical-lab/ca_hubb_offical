@@ -93,7 +93,7 @@ function validTour(data) {
     const rooms = Array.isArray(raw.rooms) ? raw.rooms.filter((r) => typeof r === "string") : [];
     return { photos, coverId: typeof raw.coverId === "string" ? raw.coverId : null, rooms: [...new Set([...DEFAULT_ROOMS, ...rooms, ...photos.map(p => p.room)])] };
 }
-export default function SmartPhotoTourStep({ bedrooms, bathrooms }) {
+export default function SmartPhotoTourStep({ bedrooms, bathrooms, validationRef }) {
     const [tour, setTour] = useState({ photos: [], coverId: null, rooms: DEFAULT_ROOMS });
     const [ready, setReady] = useState(false);
     const [status, setStatus] = useState("Loading photo draft...");
@@ -154,6 +154,12 @@ export default function SmartPhotoTourStep({ bedrooms, bathrooms }) {
             createdUrls.clear();
         };
     }, []);
+    useEffect(()=>{
+      if(!validationRef)return;
+      const validate=async()=>{if(!ready)throw new Error("Wait for your saved photos to load.");await queue.current;};
+      validationRef.current=validate;
+      return()=>{if(validationRef.current===validate)validationRef.current=null;};
+    },[ready,validationRef]);
     function urlOf(photo) {
         return photoUrls[photo.id] ?? "";
     }
@@ -179,6 +185,7 @@ export default function SmartPhotoTourStep({ bedrooms, bathrooms }) {
         const rejected = [];
         const known = new Set(tourRef.current.photos.map(p => `${p.filename}:${p.blob.size}`));
         for (const file of Array.from(files)) {
+            if(tourRef.current.photos.length+good.length>=50){rejected.push("Maximum 50 photos");break;}
             if (!ACCEPTED.includes(file.type)) {
                 rejected.push(`${file.name}: unsupported format`);
                 continue;
@@ -227,11 +234,11 @@ export default function SmartPhotoTourStep({ bedrooms, bathrooms }) {
     const coverUrl = cover ? urlOf(cover) : "";
     function closeModals() { setEditingId(null); setConfirmDelete(null); setAddingRoom(false); setPreview(false); }
     return <div className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-[#ECAE40] dark:text-[#F1CC79]">Smart photo tour</p><h1 className="mt-2 text-2xl font-bold text-[#09243E] md:text-3xl dark:text-foreground">Show guests around your place</h1><p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Add as many photos as you need. We suggest room names from filenames; you can edit everything.</p></div><span role="status" className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-[#09243E] dark:bg-muted dark:text-foreground">{status}</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-[#ECAE40] dark:text-[#F1CC79]">Smart photo tour</p><h1 className="mt-2 text-2xl font-bold text-[#09243E] md:text-3xl dark:text-foreground">Show guests around your place</h1><p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Add 1–50 real property photos. We suggest room names from filenames; you can edit everything.</p></div><span role="status" className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-[#09243E] dark:bg-muted dark:text-foreground">{status}</span></div>
     <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:bg-background dark:text-foreground dark:border-border" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
       <ImagePlus className="mx-auto size-10 text-[#ECAE40] dark:text-[#F1CC79]"/><h2 className="mt-2 text-lg font-bold text-[#09243E] dark:text-foreground">Upload your property photos</h2><p className="mt-1 text-sm text-slate-600 dark:text-muted-foreground">Drag photos here or choose multiple images from your phone or computer.</p>
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={e => addFiles(e.currentTarget.files)}/>
-      <button type="button" disabled={!ready} onClick={() => inputRef.current?.click()} className="pv-primary-button mt-4 inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold dark:focus-visible:ring-2 dark:focus-visible:ring-ring"><Camera className="size-4"/> Choose photos</button>
+      <button id="stay-photo-upload" type="button" disabled={!ready} onClick={() => inputRef.current?.click()} className="pv-primary-button mt-4 inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold dark:focus-visible:ring-2 dark:focus-visible:ring-ring"><Camera className="size-4"/> Choose photos</button>
       <p className="mt-3 text-xs text-slate-500 dark:text-muted-foreground">No fixed photo-count limit · JPG, PNG, WebP · 15 MB maximum per file · Browser storage depends on device capacity</p>
     </div>
     {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-[#302719] dark:text-[#F1CC79]">{error}</p>}
