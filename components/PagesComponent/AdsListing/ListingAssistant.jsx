@@ -185,7 +185,7 @@ Conversation:
 ${conversation}
 `;
 
-      const response = await fetch("/api/listing-ai", {
+      const response = await listingAiFetch({
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({operation: "draft", message: instruction})
@@ -269,7 +269,7 @@ ${conversation}
     setError("");
 
     try {
-      const response = await fetch("/api/listing-ai", {
+      const response = await listingAiFetch({
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -371,7 +371,7 @@ ${conversation}
 
           form.append("audio", audio, `recording.${extension}`);
 
-          const response = await fetch("/api/listing-ai", {
+          const response = await listingAiFetch({
             method: "POST",
             body: form
           });
@@ -731,4 +731,12 @@ ${conversation}
       </div>
     </section>
   );
+}
+async function listingAiFetch(options) {
+  const { store } = await import("@/redux/store");
+  const token = store.getState()?.UserSignup?.data?.token;
+  if (!token) throw new Error("Please log in to use AI listing.");
+  const headers = new Headers(options.headers);
+  headers.set("Authorization", "Bearer " + token);
+  return fetch("/api/listing-ai", { ...options, headers, redirect: "error" });
 }

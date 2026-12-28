@@ -143,7 +143,7 @@ function Illustration({ type }) {
 }
 
 export default function ListingMethod({ onSelect }) {
-  const aiEnabled = process.env.NODE_ENV === "development";
+  const aiEnabled = process.env.NEXT_PUBLIC_LISTING_AI_ENABLED !== "false";
 
   return (
     <section
