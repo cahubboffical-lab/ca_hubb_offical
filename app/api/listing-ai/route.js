@@ -1,3 +1,6 @@
+import { appendFileSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 function getLatestUserMessage(message) {
   const turns = [...message.matchAll(
@@ -110,13 +113,40 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  // Local development only until production authentication
-  // and persistent rate limiting are implemented.
-  if (process.env.NODE_ENV !== "development") {
-    return Response.json(
-      { error: "AI is not enabled in production yet." },
-      { status: 403 }
-    );
+  if (process.env.NEXT_PUBLIC_LISTING_AI_ENABLED === "false") {
+    return Response.json({ error: "AI listing is disabled." }, { status: 403 });
+  }
+  const authorization = request.headers.get("authorization") || "";
+  const unauthorized = () => Response.json({ error: "Please log in to use AI listing." }, { status: 401 });
+  if (!/^Bearer [^\s,]+$/i.test(authorization)) return unauthorized();
+  try {
+    const auth = await fetch("https://admin.cahubb.com/api/get-user-info", {
+      headers: { Accept: "application/json", Authorization: authorization },
+      cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(8000)
+    });
+    if ([401, 403, 302].includes(auth.status)) return unauthorized();
+    if (!auth.ok) throw new Error("Authentication unavailable");
+    const profile = await auth.json();
+    const id = String(profile?.data?.id);
+    if (profile?.error !== false || !/^[1-9][0-9]{0,18}$/.test(id)) return unauthorized();
+
+    // One byte per request, shared by workers on the same filesystem.
+    const dir = join(homedir(), ".cahubb-ai-limits");
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const minute = Math.floor(Date.now() / 60000);
+    const file = join(dir, id + "-" + minute);
+    if (Math.random() < 0.02) {
+      for (const name of readdirSync(dir)) {
+        if (/^[0-9]+-[0-9]+$/.test(name) && Number(name.split("-")[1]) < minute - 1)
+          rmSync(join(dir, name), { force: true });
+      }
+    }
+    appendFileSync(file, ".", { mode: 0o600 });
+    if (statSync(file).size > 12) {
+      return Response.json({ error: "Please wait a minute before trying again." }, { status: 429 });
+    }
+  } catch {
+    return Response.json({ error: "AI access check unavailable. Please retry." }, { status: 503 });
   }
 
   const key = process.env.GROQ_API_KEY;
