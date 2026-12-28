@@ -93,6 +93,7 @@ function LocationMarker({focus}) {
         label.textContent=focus.label;
 
         marker.bindTooltip(label,{
+            permanent:focus.level==='city',
             direction:'top',
             offset:[0,-10]
         });

@@ -5,6 +5,7 @@ import { seoPriceCurrency } from "@/lib/seo-product-currency";
 import Layout from "@/components/Layout/Layout";
 import StructuredData from "@/components/Layout/StructuredData";
 import Home from "@/components/PagesComponent/Home/Home";
+import StartupAd from "@/components/PagesComponent/Home/StartupAd";
 import { SEO_REVALIDATE_SECONDS } from "@/lib/constants";
 
 export const generateMetadata = async ({ searchParams }) => {
@@ -203,6 +204,7 @@ export default async function HomePage({ searchParams }) {
       {jsonLd && <StructuredData data={jsonLd} />}
       <Layout>
         <Home productItemsData={productItemsData} />
+        <StartupAd />
       </Layout>
     </>
   );

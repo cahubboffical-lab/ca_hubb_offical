@@ -312,7 +312,7 @@
         justify-content: center;
     }
 }
-/* CAHUBB LISTINGS V3 â€” page-scoped refinements */
+/* CAHUBB LISTINGS V3 Ã¢â‚¬â€ page-scoped refinements */
 .cah-listings-v2 { --listing-gold:#ecae40; --listing-navy:#09243e; --listing-border:#dce4ec; }
 .cah-listings-v2 .cah-listings-banner { position:relative; grid-template-columns:1fr 1.15fr; min-height:215px; background:linear-gradient(110deg,#f7f3eb 0%,#eef2f7 55%,#f0d8a9 100%); border-radius:15px; margin-bottom:28px; }
 .cah-listings-v2 .cah-listings-banner-copy {padding:30px 32px;}
@@ -597,4 +597,54 @@ body:has(.cah-listings-v2) .cah-v62-typing-label {
   .cah-listings-v2 .cah-listings-banner-copy {
     width: 100%;
   }
+}
+
+/* CA HUBB Compact Empty State */
+.cah-listings-empty:has(.cah-global-empty-state) {
+    background: #ffffff !important;
+    border: 1px solid #e5eaf0 !important;
+    border-radius: 14px;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 20px 16px !important;
+    gap: 8px !important;
+    box-shadow: none !important;
+}
+
+.cah-listings-empty > .cah-global-empty-state {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 4px 12px !important;
+}
+
+.cah-listings-empty .cah-global-empty-state h3 {
+    color: #09243e;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.cah-listings-empty .cah-global-empty-state p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.cah-listings-empty:has(.cah-global-empty-state) button {
+    background: #09243e;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.cah-listings-empty:has(.cah-global-empty-state) button:hover {
+    background: #173b58;
+}
+
+@media (max-width: 640px) {
+    .cah-listings-empty:has(.cah-global-empty-state) {
+        padding: 16px 12px !important;
+    }
+
+    .cah-listings-empty .cah-global-empty-state h3 {
+        font-size: 18px;
+    }
 }

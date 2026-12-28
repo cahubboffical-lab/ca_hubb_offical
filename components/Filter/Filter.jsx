@@ -1,5 +1,5 @@
 import { SlidersHorizontal, House, MapPin, Coins, CalendarDays, Gauge, ListFilter } from "lucide-react";
-import MarketplaceLocationSearch from "../PagesComponent/Ads/MarketplaceLocationSearch";
+
 import FilterTree from "./FilterTree";
 import { t } from "@/utils";
 import { useEffect, useState } from "react";
@@ -86,7 +86,7 @@ const Filter = ({
               <span className="font-semibold text-base">{marketplace && <MapPin size={16} className="cah-filter-icon" aria-hidden="true" />}{t("location")}</span>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-              {marketplace && <MarketplaceLocationSearch />}
+
               <LocationTree />
             </AccordionContent>
           </AccordionItem>

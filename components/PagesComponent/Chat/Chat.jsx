@@ -10,8 +10,10 @@ import { getCurrentLangCode } from "@/redux/reducer/languageSlice";
 import { useMediaQuery } from "usehooks-ts";
 import { chatListApi } from "@/utils/api";
 import { useNavigate } from "@/components/Common/useNavigate";
+import ShortStayMessagesClient from "@/components/PagesComponent/ShortStay/core/ShortStayMessagesClient";
+import { STAY_CHAT_TAB, stayChatParams } from "@/components/PagesComponent/ShortStay/core/laravelStayChat.mjs";
 
-const Chat = () => {
+const MarketplaceChat = () => {
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("activeTab") || "selling";
   const chatId = Number(searchParams.get("chatid")) || "";
@@ -170,4 +172,11 @@ const Chat = () => {
   );
 };
 
+const Chat = () => {
+  const searchParams = useSearchParams();
+  if (searchParams.get("activeTab") === STAY_CHAT_TAB) {
+    return <div style={{width:"100%",minWidth:0}}><ShortStayMessagesClient embedded {...stayChatParams(searchParams)} /></div>;
+  }
+  return <MarketplaceChat />;
+};
 export default Chat;

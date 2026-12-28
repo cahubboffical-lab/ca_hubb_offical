@@ -11,14 +11,11 @@ import { FaWhatsapp } from "react-icons/fa";
 
 const quickIcons = { aboutUs: Info, contactUs: Mail, subscription: Layers, ourBlog: BookOpen, faqs: CircleHelp };
 const explore = [
-  ["Browse Listings", "/ads", Search], ["Post an Ad", "/ad-listing", SquarePlus],
-  ["Car Inspection", "/services/car-inspection", Car], ["Car Registration", "/services/car-registration", Contact],
-  ["Latest News", "/news", Newspaper],
-  ["Motors", "/motors", Car],
-  ["Property", "/property", MapPin],
-  ["Electronics", "/electronics", Layers],
+  ["Browse Listings", "/ads", Search],
+  ["Post an Ad", "/ad-listing", SquarePlus],
   ["Short Stay", "/property/short-stay", MapPin],
-  ["Property Area Guide", "/property/tools/area-guide", BookOpen],
+  ["Car Inspection", "/services/car-inspection", Car],
+  ["Car Registration", "/services/car-registration", Contact],
   ["Sitemap", "/sitemap", Network]
 ];
 const socials = [
@@ -41,7 +38,7 @@ export default function Footer() {
           </div>
           <div className="cah-pf-column">
             <h3>{t("quickLinks")}</h3>
-            <nav aria-label="Quick Links">{quickLinks.map(link => { const Icon = quickIcons[link.labelKey]; return <CustomLink key={link.id} href={link.href}>{Icon && <Icon aria-hidden="true" size={17}/>}<span>{t(link.labelKey)}</span></CustomLink>; })}</nav>
+            <nav aria-label="Quick Links">{quickLinks.map(link => { const Icon = quickIcons[link.labelKey]; return <div key={link.id} style={{display:"contents"}}><CustomLink href={link.href}>{Icon && <Icon aria-hidden="true" size={17}/>}<span>{t(link.labelKey)}</span></CustomLink>{link.labelKey === "contactUs" && <CustomLink href="/news"><Newspaper aria-hidden="true" size={17}/><span>Latest News</span></CustomLink>}</div>; })}</nav>
           </div>
           <div className="cah-pf-column">
             <h3>Explore CA HUBB</h3>

@@ -684,7 +684,7 @@ const Ads = () => {
     <Layout>
       <BreadCrumb />
       <div className="container cah-listings-v2">
-        <section className="cah-listings-banner" style={{ "--cah-listing-banner-image": `url("${banner.image}")` }}>
+        <section className="cah-listings-banner" style={{ "--cah-listing-banner-image": `url("/ca-hubb-design/listings-marketplace-bg.webp")` }}>
           <div className="cah-listings-banner-copy">
             <span>{banner.label}</span>
             <h2 className="cah-balanced-heading">
@@ -1009,7 +1009,7 @@ const Ads = () => {
                       ) : (
                         <>
                           <NoData name={t("advertisement")} />
-                          <p>No approved listings match your filters.</p>
+
                           <button type="button" onClick={handleClearAll}>
                             Clear Filters
                           </button>
