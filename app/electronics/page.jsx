@@ -1,5 +1,5 @@
 import Layout from '@/components/Layout/Layout';
-import Home from '@/components/PagesComponent/Home/Home';
+import Home from '@/components/PagesComponent/Home/ElectronicsLegacyHome';
 
 export const metadata = {
   title: 'CA HUBB Electronics',

@@ -479,7 +479,7 @@ const AdsListing = () => {
         toast.error(t("completeDetails")); // Price is required
         return setStep(2);
       }
-      if (!isEmpty(price) && isNegative(price)) {
+      if (!isEmpty(price) && !/^[0-9]{1,10}$/.test(String(price))) {
         toast.error(t("enterValidPrice"));
         return setStep(2);
       }

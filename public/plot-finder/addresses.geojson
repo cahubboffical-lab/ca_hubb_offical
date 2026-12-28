@@ -1,0 +1,265 @@
+{
+    "features":  [
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:4421088540",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "St 86 Sec K Ph 1",
+                                            "number":  "302k",
+                                            "phase":  "1",
+                                            "block":  "K",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.3940673,
+                                                              31.4746449
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:4677326966",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 8 Sec W Ph 3",
+                                            "number":  "824",
+                                            "phase":  "3",
+                                            "block":  "W",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.3819281,
+                                                              31.4802367
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:4929574263",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 149 Section H Community Ph 1",
+                                            "number":  "168",
+                                            "phase":  "1",
+                                            "block":  "H",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.396013,
+                                                              31.4825832
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:5184128883",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "St 162 Sec M Ph 1",
+                                            "number":  "206",
+                                            "phase":  "1",
+                                            "block":  "M",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.3992507,
+                                                              31.485213
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:6436846471",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 13 Sector Q Phase 2",
+                                            "number":  "214",
+                                            "phase":  "2",
+                                            "block":  "Q",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.4095092,
+                                                              31.4818529
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:8789468648",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "St 137 Sec N Ph 1",
+                                            "number":  "245",
+                                            "phase":  "1",
+                                            "block":  "N",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.3997373,
+                                                              31.4877342
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:8904990208",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 170 Sec L Ph 1",
+                                            "number":  "28",
+                                            "phase":  "1",
+                                            "block":  "L",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.4047422,
+                                                              31.482568
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:node:9019967281",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Lalik chowk, Sector R DHA Phase 2",
+                                            "number":  "301",
+                                            "phase":  "2",
+                                            "block":  "R",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.4012686,
+                                                              31.4756262
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:way:552582822",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 5 Sector U Phase 2",
+                                            "number":  "207",
+                                            "phase":  "2",
+                                            "block":  "U",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.40867318,
+                                                              31.47314624
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:way:552589257",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 4 Sector U Phase 2",
+                                            "number":  "176",
+                                            "phase":  "2",
+                                            "block":  "U",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.409943740000017,
+                                                              31.47515088
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:way:552817973",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Street 37, Sector S Phase 2",
+                                            "number":  "86",
+                                            "phase":  "2",
+                                            "block":  "S",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.39968712,
+                                                              31.4740828
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:way:795095862",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "St 17 Sec Z Ph 3",
+                                            "number":  "930",
+                                            "phase":  "3",
+                                            "block":  "Z",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.3828828,
+                                                              31.47439948
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     },
+                     {
+                         "properties":  {
+                                            "id":  "osm:way:1464376788",
+                                            "society":  "DHA",
+                                            "source":  "OpenStreetMap",
+                                            "street":  "Sector D Dha Phase 1, Lahore, Pakistan",
+                                            "number":  "91",
+                                            "phase":  "1",
+                                            "block":  "D",
+                                            "city":  "Lahore"
+                                        },
+                         "type":  "Feature",
+                         "geometry":  {
+                                          "coordinates":  [
+                                                              74.389022685714281,
+                                                              31.486468714285717
+                                                          ],
+                                          "type":  "Point"
+                                      }
+                     }
+                 ],
+    "type":  "FeatureCollection"
+}

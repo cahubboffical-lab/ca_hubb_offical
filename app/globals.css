@@ -5301,3 +5301,543 @@ main:has(> div > header > h1) > div.max-w-7xl {
     gap: 16px;
   }
 }
+
+/* Car Inspection responsive banner alignment */
+@media (min-width: 751px) {
+    .ca-v7-hero.cah-inspection-centered {
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
+        grid-template-rows: auto auto auto;
+    }
+
+    .cah-inspection-centered > .ca-v7-hero-intro {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .cah-inspection-centered > .ca-v7-points {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+
+    .cah-inspection-centered > .cah-v47-hero-action {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+    }
+
+    .cah-inspection-centered > .ca-v7-hero-art {
+        grid-column: 2 !important;
+        grid-row: 1 / 4 !important;
+        align-self: center !important;
+        justify-self: center !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 460px !important;
+        height: auto !important;
+        transform: translateY(-12%) !important;
+    }
+}
+
+
+
+/* CA HUBB Car Inspection mobile optimization */
+@media (max-width: 750px) {
+
+    .ca-v7-hero.cah-inspection-centered {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        padding: 18px !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: hidden !important;
+    }
+
+    .cah-inspection-centered > .ca-v7-hero-intro {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-intro h2 {
+        font-size: 24px !important;
+        margin: 0 0 12px !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-intro h3 {
+        font-size: 20px !important;
+        line-height: 1.35 !important;
+        margin: 0 0 12px !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-intro p {
+        font-size: 14px !important;
+        margin: 0 !important;
+    }
+
+    .cah-inspection-centered > .ca-v7-hero-art {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 170px !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        overflow: hidden !important;
+        position: relative !important;
+        inset: auto !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 320px !important;
+        height: auto !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        transform: translateY(-15%) scale(1.1) !important;
+        background: transparent !important;
+    }
+
+    .cah-inspection-centered > .ca-v7-points {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 10px !important;
+    }
+
+    .cah-inspection-centered .ca-v7-points li {
+        font-size: 14px !important;
+        gap: 10px !important;
+    }
+
+    .cah-inspection-centered > .cah-v47-hero-action {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 46px !important;
+        margin: 4px 0 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* Car Inspection mobile image correction */
+@media (max-width: 750px) {
+    .cah-inspection-centered > .ca-v7-hero-art {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 300px !important;
+        height: auto !important;
+        transform: none !important;
+        object-fit: contain !important;
+        position: static !important;
+        margin: 0 auto !important;
+    }
+}
+
+
+/* Car Inspection mobile image correction */
+@media (max-width: 750px) {
+    .cah-inspection-centered > .ca-v7-hero-art {
+        height: 160px !important;
+        min-height: 160px !important;
+        max-height: 160px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        flex: 0 0 160px !important;
+    }
+
+    .cah-inspection-centered .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 300px !important;
+        height: auto !important;
+        flex-shrink: 0 !important;
+        transform: none !important;
+        object-fit: contain !important;
+        position: static !important;
+        margin: 0 auto !important;
+    }
+}
+
+
+/* Car Registration desktop alignment */
+@media (min-width: 751px) {
+
+    .ca-v7-hero.cah-registration-hero {
+        position: relative !important;
+        grid-template-columns: minmax(0, 1fr) 32% !important;
+    }
+
+    .cah-registration-hero > .ca-v7-hero-art {
+        position: absolute !important;
+        top: 50% !important;
+        right: 4% !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 28% !important;
+        height: auto !important;
+        max-width: 380px !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: translateY(-50%) !important;
+        background: transparent !important;
+        overflow: visible !important;
+    }
+
+    .cah-registration-hero > .ca-v7-hero-art img {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        transform: none !important;
+        background: transparent !important;
+    }
+}
+
+
+/* CA HUBB unified service banner */
+
+.ca-v7-hero.cah-unified-service-hero {
+    position: relative !important;
+}
+
+.cah-unified-service-hero > .ca-v7-hero-art {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    mix-blend-mode: multiply;
+    overflow: visible !important;
+}
+
+.cah-unified-service-hero .ca-v7-hero-art img {
+    display: block !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    position: static !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+/* Desktop */
+@media (min-width: 751px) {
+
+    .ca-v7-hero.cah-unified-service-hero {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) minmax(200px,30%) !important;
+        grid-template-rows: auto auto auto !important;
+        column-gap: 24px !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-hero-intro {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-points {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+
+    .cah-unified-service-hero > .cah-v47-hero-action,
+    .cah-unified-service-hero > .ca-v7-unavailable {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-hero-art {
+        grid-column: 2 !important;
+        grid-row: 1 / 4 !important;
+        position: static !important;
+        inset: auto !important;
+        align-self: center !important;
+        justify-self: center !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        transform: none !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 360px !important;
+        height: auto !important;
+        max-height: 300px !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 750px) {
+
+    .ca-v7-hero.cah-unified-service-hero {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        padding: 18px !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-hero-intro {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-hero-intro h2 {
+        font-size: 24px !important;
+        margin: 0 0 12px !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-hero-intro h3 {
+        font-size: 20px !important;
+        line-height: 1.35 !important;
+        margin: 0 0 12px !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-hero-intro p {
+        font-size: 14px !important;
+        margin: 0 !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-hero-art {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 160px !important;
+        min-height: 160px !important;
+        max-height: 160px !important;
+        flex: 0 0 160px !important;
+        transform: none !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 300px !important;
+        height: auto !important;
+        max-height: none !important;
+        flex-shrink: 0 !important;
+    }
+
+    .cah-unified-service-hero > .ca-v7-points {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 10px !important;
+    }
+
+    .cah-unified-service-hero .ca-v7-points li {
+        font-size: 14px !important;
+        gap: 10px !important;
+    }
+
+    .cah-unified-service-hero > .cah-v47-hero-action {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 46px !important;
+        margin: 4px 0 0 !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
+    }
+}
+
+/* CA HUBB Startup Advertisement */
+.cah-startup-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(480px, 88vw);
+    max-height: 88dvh;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    overflow: visible;
+    z-index: 99999;
+    box-shadow: 0 20px 70px rgba(0,0,0,.35);
+}
+
+.cah-startup-dialog::backdrop {
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(3px);
+}
+
+.cah-startup-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #09243e;
+    font-size: 26px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 3px 12px rgba(0,0,0,.25);
+}
+
+@media (max-width: 750px) {
+    .cah-startup-dialog {
+        width: min(360px, 86vw);
+    }
+}
+
+
+/* CA HUBB Startup Ad 24 Hour Hide */
+
+.cah-startup-footer {
+    background: #ffffff;
+    padding: 13px 16px;
+    text-align: center;
+    border-radius: 0 0 12px 12px;
+    border-top: 1px solid #e8edf2;
+}
+
+.cah-startup-hide {
+    background: transparent;
+    border: none;
+    color: #09243e;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+.cah-startup-hide:hover {
+    color: #b88628;
+    text-decoration: underline;
+}
+
+.cah-startup-hide:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+
+/* CA HUBB Startup Ad Compact Footer */
+
+.cah-startup-dialog {
+    background: #09243e;
+    border-radius: 12px;
+}
+
+.cah-startup-dialog > a {
+    display: block;
+    cursor: pointer;
+}
+
+.cah-startup-dialog > a > img {
+    transition: opacity .2s ease;
+}
+
+.cah-startup-dialog > a:hover > img {
+    opacity: .96;
+}
+
+.cah-startup-footer {
+    background: transparent;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.cah-startup-hide {
+    background: transparent;
+    color: rgba(255,255,255,.75);
+    font-size: 11px;
+    font-weight: 400;
+    padding: 4px 8px;
+    line-height: 1.4;
+}
+
+.cah-startup-hide:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+
+/* Startup Advertisement Desktop Size */
+
+@media (min-width: 1024px) {
+    .cah-startup-dialog {
+        width: min(760px, 85vw) !important;
+        max-width: 760px !important;
+        max-height: 90dvh;
+    }
+
+    .cah-startup-dialog img {
+        width: 100%;
+        max-height: 78dvh !important;
+        object-fit: contain;
+    }
+}
+
+.cah-startup-dialog {
+    border: none !important;
+    outline: none;
+}
+
+.cah-startup-footer {
+    padding: 4px 8px;
+}
+
+.cah-startup-hide {
+    font-size: 11px;
+    padding: 3px 8px;
+}
+
+.cah-startup-dialog > a {
+    display: block;
+    cursor: pointer;
+}
+
+
+/* Startup Ad Close Button Fix */
+
+.cah-startup-close {
+    border: none !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    outline: none;
+}
+
+.cah-startup-close:focus,
+.cah-startup-close:active {
+    box-shadow: none !important;
+    outline: none;
+}
+
+.cah-startup-close:focus-visible {
+    outline: 2px solid #ecae40;
+    outline-offset: 3px;
+}
