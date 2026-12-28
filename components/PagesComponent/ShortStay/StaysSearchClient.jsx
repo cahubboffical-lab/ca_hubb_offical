@@ -17,6 +17,8 @@ import { searchStayAvailability, getStayReviewSummary } from "@/components/Pages
 import { filterStayCandidates } from "@/components/PagesComponent/ShortStay/core/public-stay-search";
 import SmartStaySearchBar from "./SmartStaySearchBar";
 import LocalMap from "@/components/PagesComponent/ShortStay/core/LocalMap";
+import { priceLabel, planLabel } from "@/components/PagesComponent/ShortStay/core/laravelStayLifecycle.mjs";
+import { useLaravelFavorites } from "@/components/PagesComponent/ShortStay/core/useLaravelFavorites";
 import { readPublicCatalog } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
 import { stayTypes } from "@/components/PagesComponent/ShortStay/core/stays-demo";
 const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
@@ -71,7 +73,7 @@ function StayCard({ stay, view, saved, selected, onSave, onSelect, detailHref })
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
         <h3 className="line-clamp-2 min-h-[38px] text-[13px] font-bold leading-[19px] text-[#09243E] dark:text-foreground">{stay.title}</h3>
-        <span className="text-[15px] font-bold leading-5 text-gold">{formatPkr(stay.price)} <span className="text-[11px] font-medium text-muted-foreground">{stay.plans.includes("nightly") ? "/ night" : "/ night equiv."}</span></span>
+        <span className="text-[15px] font-bold leading-5 text-gold">{priceLabel(stay)} <span className="text-[11px] font-medium text-muted-foreground">{planLabel(stay)}</span></span>
         <p className="flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="size-3.5 shrink-0"/><span className="line-clamp-1">{stay.area}, {stay.city}</span></p>
         <div className="mt-auto flex items-center justify-between border-t border-border pt-2 text-xs text-muted-foreground">
           <span className="line-clamp-1">{stay.bedrooms} Beds | {stay.bathrooms} Baths | {stay.guests} Guests</span>
@@ -96,7 +98,7 @@ function StayCard({ stay, view, saved, selected, onSave, onSelect, detailHref })
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-600 sm:mt-3 sm:gap-x-3 sm:gap-y-1.5 sm:text-[11px] dark:text-muted-foreground"><span className="inline-flex items-center gap-1"><BedDouble className="size-3.5"/>{stay.bedrooms} bedrooms</span><span className="inline-flex items-center gap-1"><Bath className="size-3.5"/>{stay.bathrooms} baths</span><span className="inline-flex items-center gap-1"><Users className="size-3.5"/>{stay.guests} guests</span></div>
       {<p className={view === "list" ? "mt-2 hidden text-xs leading-5 text-slate-500 sm:line-clamp-2 dark:text-muted-foreground" : "mt-2 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-muted-foreground"}>{stay.description}</p>}
       <div className={view === "list" ? "hidden sm:mt-3 sm:flex sm:flex-wrap sm:gap-1.5" : "mt-3 flex flex-wrap gap-1.5"}>{stay.amenities.slice(0, 3).map(a => <span key={a} className="rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-600 dark:bg-background dark:text-muted-foreground">{a}</span>)}</div>
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3 sm:mt-3 dark:border-border"><div><p className="text-sm font-extrabold text-[#09243E] sm:text-base dark:text-foreground">{formatPkr(stay.price)} <span className="text-[10px] font-normal text-slate-500 dark:text-muted-foreground">{stay.plans.includes("nightly") ? "/ night" : "/ night equivalent"}</span></p><p className="text-[10px] text-slate-400 dark:text-muted-foreground">{stay.isDemo ? "Illustrative rate" : "Host asking rate"}</p></div>{onSelect ? <button type="button" onClick={onSelect} className="relative z-20 rounded-lg border border-[#ECAE40] px-2.5 py-2 text-xs font-bold text-[#AC7419]">Locate on map</button> : <span aria-hidden="true" className="inline-flex items-center gap-1 rounded-lg border border-[#ECAE40] px-2.5 py-2 text-xs font-bold text-[#AC7419] hover:bg-amber-50 dark:hover:bg-[#302719]">Details <ArrowRight className="size-3.5"/></span>}</div>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3 sm:mt-3 dark:border-border"><div><p className="text-sm font-extrabold text-[#09243E] sm:text-base dark:text-foreground">{priceLabel(stay)} <span className="text-[10px] font-normal text-slate-500 dark:text-muted-foreground">{planLabel(stay)}</span></p><p className="text-[10px] text-slate-400 dark:text-muted-foreground">{stay.isDemo ? "Illustrative rate" : "Host asking rate"}</p></div>{onSelect ? <button type="button" onClick={onSelect} className="relative z-20 rounded-lg border border-[#ECAE40] px-2.5 py-2 text-xs font-bold text-[#AC7419]">Locate on map</button> : <span aria-hidden="true" className="inline-flex items-center gap-1 rounded-lg border border-[#ECAE40] px-2.5 py-2 text-xs font-bold text-[#AC7419] hover:bg-amber-50 dark:hover:bg-[#302719]">Details <ArrowRight className="size-3.5"/></span>}</div>
     </div>
   </article>;
 }
@@ -181,9 +183,9 @@ function MapWithAreaPins({ stays, selected, onSelect, onClose, saved, onSave, de
             <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-border">
               <div>
                 <p className="text-base font-extrabold">
-                  {formatPkr(selectedStay.price)}
+                  {priceLabel(selectedStay)}
                   <span className="ml-1 text-[10px] font-normal text-slate-500 dark:text-muted-foreground">
-                    / night
+                    {planLabel(selectedStay)}
                   </span>
                 </p>
                 <p className="text-[10px] text-slate-500 dark:text-muted-foreground">
@@ -287,23 +289,7 @@ export default function StaysSearchClient() {
     const [selected, setSelected] = useState(null);
     /* PV_RECENTLY_VIEWED_STAYS_V2 */
     const [recentlyViewed, setRecentlyViewed] = useState([]);
-    const [saved, setSaved] = useState([]);
-    const [savedReady, setSavedReady] = useState(false);
-    useEffect(() => { try {
-        const value = JSON.parse(localStorage.getItem("cahubb-short-stay-favourites-v1") || "[]");
-        if (Array.isArray(value))
-            setSaved(value.filter(x => typeof x === "string"));
-    }
-    catch { }
-    finally {
-        setSavedReady(true);
-    } }, []);
-    useEffect(() => { if (savedReady) {
-        try {
-            localStorage.setItem("cahubb-short-stay-favourites-v1", JSON.stringify(saved));
-        }
-        catch { }
-    } }, [saved, savedReady]);
+    const {saved,toggle:toggleFavorite,notice:favoriteNotice}=useLaravelFavorites();
     const [checkInTime, setCheckInTime] = useState("");
     const [checkOutTime, setCheckOutTime] = useState("");
     const [searchPlan, setSearchPlan] = useState("");
@@ -445,9 +431,9 @@ export default function StaysSearchClient() {
             return [];
         const list = candidates.filter(s => !staysFirebaseEnabled || !hasDates || verified?.ids.includes(s.id));
         if (sort === "low")
-            list.sort((a, b) => a.price - b.price);
+            list.sort((a, b) => (a.pricePlan==="nightly"?a.price:Infinity) - (b.pricePlan==="nightly"?b.price:Infinity));
         if (sort === "high")
-            list.sort((a, b) => b.price - a.price);
+            list.sort((a, b) => (b.pricePlan==="nightly"?b.price:-Infinity) - (a.pricePlan==="nightly"?a.price:-Infinity));
         if (sort === "capacity")
             list.sort((a, b) => b.guests - a.guests);
         if (sort === "bedrooms")
@@ -491,7 +477,7 @@ export default function StaysSearchClient() {
       </MobileSafeSelect>
     </section>
     <section className="border-t pt-4"><h4 className="mb-2 text-sm font-bold">City / destination</h4><MobileSafeSelect aria-label="Filter by city" className="w-full rounded-lg border border-slate-200 p-2 text-sm dark:border-border" value={city} onChange={e => { setCity(e.target.value); setLimit(24); }}><option value="">All destinations</option>{locations.map(c => <option key={c}>{c}</option>)}</MobileSafeSelect></section>
-    <section className="border-t pt-4"><h4 className="mb-2 text-sm font-bold">Nightly equivalent price (PKR)</h4><div className="grid grid-cols-2 gap-2"><input aria-label="Minimum nightly price" className="w-full rounded-lg border p-2 text-sm" type="number" min="0" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)}/><input aria-label="Maximum nightly price" className="w-full rounded-lg border p-2 text-sm" type="number" min="0" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)}/></div>{priceError && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-[#FCA5A5]">Maximum must be at least minimum.</p>}</section>
+    <section className="border-t pt-4"><h4 className="mb-2 text-sm font-bold">Nightly price (PKR)</h4><div className="grid grid-cols-2 gap-2"><input aria-label="Minimum nightly price" className="w-full rounded-lg border p-2 text-sm" type="number" min="0" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)}/><input aria-label="Maximum nightly price" className="w-full rounded-lg border p-2 text-sm" type="number" min="0" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)}/></div>{priceError && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-[#FCA5A5]">Maximum must be at least minimum.</p>}</section>
     <section className="border-t pt-4"><h4 className="mb-2 text-sm font-bold">Bedrooms</h4><div className="flex flex-wrap gap-1.5">{[0, 1, 2, 3, 4].map(n => <button key={n} type="button" onClick={() => setBedrooms(n)} className={`rounded-lg border px-2.5 py-2 text-xs ${n === bedrooms ? "border-[#ECAE40] bg-amber-50 font-bold dark:bg-[#302719]" : "border-slate-200 dark:border-border"}`}>{n === 0 ? "Any" : `${n}+`}</button>)}</div></section>
     <section className="border-t pt-4"><h4 className="mb-2 text-sm font-bold">Bathrooms</h4><div className="flex flex-wrap gap-1.5">{[0, 1, 2, 3].map(n => <button key={n} type="button" onClick={() => setBathrooms(n)} className={`rounded-lg border px-2.5 py-2 text-xs ${n === bathrooms ? "border-[#ECAE40] bg-amber-50 font-bold dark:bg-[#302719]" : "border-slate-200 dark:border-border"}`}>{n === 0 ? "Any" : `${n}+`}</button>)}</div></section>
     <section className="border-t pt-4"><button type="button" onClick={() => setMoreAmenities(v => !v)} className="mb-2 flex w-full items-center justify-between text-sm font-bold">Amenities <ChevronDown className={`size-4 ${moreAmenities ? "rotate-180" : ""}`}/></button><div className="space-y-1.5">{availableAmenities.slice(0, moreAmenities ? 100 : 6).map(a => <label key={a} className="flex items-center gap-2 text-xs text-slate-600 dark:text-muted-foreground"><input type="checkbox" checked={amenities.includes(a)} onChange={() => toggle(amenities, a, setAmenities)} className="accent-[#ECAE40]"/>{a}</label>)}</div></section>
@@ -506,6 +492,7 @@ export default function StaysSearchClient() {
       <div className="cah-stays-hero mb-5 flex flex-wrap items-end justify-between gap-4 rounded-2xl p-6 sm:p-8"><div><p className="text-xs font-bold uppercase tracking-[.13em] text-[#AC7419] dark:text-[#F1CC79]">CA HUBB / Short Stays</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Explore places to stay</h1><p className="mt-1 text-sm text-slate-500 dark:text-muted-foreground">Discover homes, apartments, rooms and guest stays across Pakistan.</p></div><div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
   <Link href="/property/short-stay/requests" className="flex-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-bold text-[#09243E] hover:bg-slate-50 sm:flex-none dark:border-border dark:bg-card dark:hover:bg-muted dark:text-foreground">My Bookings</Link>
   <Link href="/property/short-stay/host" className="flex-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-bold text-[#09243E] hover:bg-slate-50 sm:flex-none dark:border-border dark:bg-card dark:hover:bg-muted dark:text-foreground">Host Dashboard</Link>
+  <Link href="/property/short-stay/messages" className="flex-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-bold text-[#09243E] sm:flex-none dark:bg-card dark:text-foreground">Messages</Link>
   <Link href="/property/short-stay/host/new/smart" className="pv-stay-add-button w-full rounded-xl bg-[#09243E] px-4 py-3 text-center text-sm font-bold text-white sm:w-auto">+ Add Short Stay</Link>
     </div></div>
       {staysFirebaseEnabled && <ActiveReservationBanner />}
@@ -517,7 +504,7 @@ export default function StaysSearchClient() {
       {hasDates && availabilityError && <div role="alert" className="mb-3 rounded bg-red-50 p-3 text-sm text-red-800 dark:bg-[#3B2026] dark:text-[#FCA5A5]">{availabilityError} <button className="underline" onClick={() => { setAvailabilityError(""); setRetry(v => v + 1); }}>Retry</button></div>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">{results.length} {"stays"} to explore</h2><p className="mt-1 text-xs text-slate-500 dark:text-muted-foreground">{"Live listings and availability are not connected yet."}</p></div><div className="flex items-center gap-2"><MobileSafeSelect aria-label="Sort stays" value={sort} onChange={e => setSort(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-2.5 text-xs dark:border-border dark:bg-card dark:text-foreground"><option value="recommended">Recommended</option><option value="low">Price: low first</option><option value="high">Price: high first</option><option value="bedrooms">Most bedrooms</option><option value="capacity">Most guests</option></MobileSafeSelect><div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-border dark:bg-card dark:text-foreground"><button type="button" title="Map view" aria-label="Map view" aria-pressed={view === "map"} onClick={() => setView("map")} className={`rounded-lg p-2 ${view === "map" ? "bg-amber-100" : ""}`}><MapPinned className="size-4"/></button><button type="button" title="Grid view" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`rounded-lg p-2 ${view === "grid" ? "bg-amber-100 dark:bg-[#302719]" : ""}`}><LayoutGrid className="size-4"/></button><button type="button" title="List view" aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")} className={`rounded-lg p-2 ${view === "list" ? "bg-amber-100 dark:bg-[#302719]" : ""}`}><List className="size-4"/></button></div></div></div>
       {loadError && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-[#3B2026] dark:text-[#FCA5A5]">Unable to load stays: {loadError}</p>}
-      {(loading || checking) ? <div className="rounded-xl bg-white p-10 text-sm text-slate-500 dark:bg-card dark:text-muted-foreground">{checking ? "Checking availability…" : "Loading approved properties…"}</div> : view === "map" ? <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-border dark:bg-card dark:text-foreground"><div className="flex items-center justify-between gap-2 border-b p-3"><div><h2 className="font-extrabold">Explore on map</h2><p className="text-xs text-slate-500 dark:text-muted-foreground">Select a listing or an approximate neighborhood pin</p></div><button type="button" onClick={() => setView("grid")} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold"><X className="size-4"/> Close map</button></div><div className="grid min-h-[610px] lg:grid-cols-[220px_minmax(270px,380px)_minmax(0,1fr)]"><aside className="hidden max-h-[76vh] overflow-y-auto border-r p-4 lg:block">{filterContent}</aside><div className="max-h-[76vh] min-h-[350px] space-y-3 overflow-y-auto border-r bg-slate-50 p-3 dark:bg-background dark:text-foreground"><h3 className="mb-1 text-sm font-bold">{results.length} matching listings</h3>{results.map(s => <StayCard detailHref={detailHref} key={s.id} stay={s} view="map" selected={selected === s.id} saved={saved.includes(s.id)} onSave={() => toggle(saved, s.id, setSaved)} onSelect={() => choose(s.id)}/>)}</div><div className="min-h-[430px] lg:min-h-0">{MAPS_KEY ? <APIProvider apiKey={MAPS_KEY}><MapWithAreaPins detailHref={detailHref} stays={results} selected={selected} onSelect={choose} onClose={() => setSelected(null)} saved={saved} onSave={(id) => toggle(saved, id, setSaved)}/></APIProvider> : <LocalMap />}</div></div></section> : <div className="flex items-start gap-4"><aside className="sticky top-4 hidden w-60 shrink-0 lg:block">{mapPreviewTile}<div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-border dark:bg-card dark:text-foreground">{filterContent}</div></aside><div className="min-w-0 flex-1">{results.length ? <div className={view === "grid" ? "grid grid-cols-2 items-stretch gap-2.5 sm:gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4"}>{results.slice(0, limit).map(s => <StayCard detailHref={detailHref} key={s.id} stay={s} view={view} selected={false} saved={saved.includes(s.id)} onSave={() => toggle(saved, s.id, setSaved)}/>)}</div> : <div className="rounded-xl border bg-white px-4 py-12 text-center dark:bg-card dark:text-foreground"><Home className="mx-auto size-9 text-[#ECAE40] dark:text-[#F1CC79]"/><h3 className="mt-3 font-bold">{loadError ? "Unable to load stays" : stayCursor !== null ? "No matches in loaded stays" : catalog.length === 0 ? "No approved stays available" : "No stays match your search"}</h3><p className="mt-1 text-sm text-slate-500 dark:text-muted-foreground">{loadError ? "Check the connection and try again." : catalog.length === 0 ? "The CA HUBB Short Stay catalogue is not connected yet. No fictional listings are shown." : "Try different filters or reset your search."}</p><button onClick={reset} className="mt-4 rounded-lg bg-[#09243E] px-4 py-2 text-sm text-white">Reset filters</button></div>}<ListingScrollTrigger hasMore={limit < results.length} onLoadMore={() => setLimit(x => x + 24)}/></div></div>}
+      {favoriteNotice&&<p role="status" className="mb-2 text-sm">{favoriteNotice}</p>}{(loading || checking) ? <div className="rounded-xl bg-white p-10 text-sm text-slate-500 dark:bg-card dark:text-muted-foreground">{checking ? "Checking availability…" : "Loading approved properties…"}</div> : view === "map" ? <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-border dark:bg-card dark:text-foreground"><div className="flex items-center justify-between gap-2 border-b p-3"><div><h2 className="font-extrabold">Explore on map</h2><p className="text-xs text-slate-500 dark:text-muted-foreground">Select a listing or an approximate neighborhood pin</p></div><button type="button" onClick={() => setView("grid")} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold"><X className="size-4"/> Close map</button></div><div className="grid min-h-[610px] lg:grid-cols-[220px_minmax(270px,380px)_minmax(0,1fr)]"><aside className="hidden max-h-[76vh] overflow-y-auto border-r p-4 lg:block">{filterContent}</aside><div className="max-h-[76vh] min-h-[350px] space-y-3 overflow-y-auto border-r bg-slate-50 p-3 dark:bg-background dark:text-foreground"><h3 className="mb-1 text-sm font-bold">{results.length} matching listings</h3>{results.map(s => <StayCard detailHref={detailHref} key={s.id} stay={s} view="map" selected={selected === s.id} saved={saved.includes(s.id)} onSave={() => toggleFavorite(s.id)} onSelect={() => choose(s.id)}/>)}</div><div className="min-h-[430px] lg:min-h-0">{MAPS_KEY ? <APIProvider apiKey={MAPS_KEY}><MapWithAreaPins detailHref={detailHref} stays={results} selected={selected} onSelect={choose} onClose={() => setSelected(null)} saved={saved} onSave={(id) => toggleFavorite(id)}/></APIProvider> : <LocalMap />}</div></div></section> : <div className="flex items-start gap-4"><aside className="sticky top-4 hidden w-60 shrink-0 lg:block">{mapPreviewTile}<div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-border dark:bg-card dark:text-foreground">{filterContent}</div></aside><div className="min-w-0 flex-1">{results.length ? <div className={view === "grid" ? "grid grid-cols-2 items-stretch gap-2.5 sm:gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4"}>{results.slice(0, limit).map(s => <StayCard detailHref={detailHref} key={s.id} stay={s} view={view} selected={false} saved={saved.includes(s.id)} onSave={() => toggleFavorite(s.id)}/>)}</div> : <div className="rounded-xl border bg-white px-4 py-12 text-center dark:bg-card dark:text-foreground"><Home className="mx-auto size-9 text-[#ECAE40] dark:text-[#F1CC79]"/><h3 className="mt-3 font-bold">{loadError ? "Unable to load stays" : stayCursor !== null ? "No matches in loaded stays" : catalog.length === 0 ? "No approved stays available" : "No stays match your search"}</h3><p className="mt-1 text-sm text-slate-500 dark:text-muted-foreground">{loadError ? "Check the connection and try again." : catalog.length === 0 ? "The CA HUBB Short Stay catalogue is not connected yet. No fictional listings are shown." : "Try different filters or reset your search."}</p><button onClick={reset} className="mt-4 rounded-lg bg-[#09243E] px-4 py-2 text-sm text-white">Reset filters</button></div>}<ListingScrollTrigger hasMore={limit < results.length} onLoadMore={() => setLimit(x => x + 24)}/></div></div>}
       {!loading && (loadError || !stayPageStarted || stayCursor !== null) && <button type="button" className="mx-auto mt-4 block rounded-xl border px-5 py-2 text-sm font-semibold" onClick={() => { if (loadError) {
         setStayPageAttempt(n => n + 1);
     }
@@ -562,9 +549,9 @@ export default function StaysSearchClient() {
               </span>
             </p>
             <p className="mt-3 text-sm font-extrabold">
-              {formatPkr(stay.price)}
+              {priceLabel(stay)}
               <span className="ml-1 text-[10px] font-normal text-slate-500 dark:text-muted-foreground">
-                / night
+                {planLabel(stay)}
               </span>
             </p>
           </div>
@@ -584,7 +571,7 @@ export default function StaysSearchClient() {
       </p>
     </div>)}
     </section>
-      <div className="mt-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-[#7A6128] dark:bg-[#302719]"><ShieldCheck className="size-4 shrink-0"/>{staysFirebaseEnabled ? "Only approved properties are shown. Availability is checked for your selected dates and times, and rechecked before reservation." : "Live catalogue and availability are not connected. Only approved properties will be displayed after integration. No sample listings are shown."}</div>
+      <div className="mt-6 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-[#7A6128] dark:bg-[#302719]"><ShieldCheck className="size-4 shrink-0"/>{staysFirebaseEnabled ? "Only approved properties are shown. Availability is checked for your selected dates and times, and rechecked before reservation." : "Only published properties are shown. Check exact dates and prices on the property detail page. Filters apply to loaded records."}</div>
     </div>
     {filterOpen && <div className="fixed inset-0 z-[250] flex justify-end bg-slate-900/60" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget)
         setFilterOpen(false); }}><div role="dialog" aria-modal="true" aria-label="All Short Stay filters" className="h-[100dvh] w-full max-w-[420px] overflow-y-auto overscroll-contain bg-white p-4 shadow-xl sm:p-5 dark:bg-card dark:text-foreground"><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-extrabold">All filters</h2><button type="button" aria-label="Close filters" onClick={() => setFilterOpen(false)}><X className="size-5"/></button></div>{mapPreviewTile}{filterContent}<button type="button" onClick={() => setFilterOpen(false)} className="mt-5 w-full rounded-xl bg-[#09243E] py-3 text-sm font-bold text-white">Show {results.length} properties</button></div></div>}

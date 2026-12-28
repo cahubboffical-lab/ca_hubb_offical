@@ -1,4 +1,5 @@
 "use client";
+import { useSupportedSettings } from "../core/smartWizardValidation.mjs";
 import { useState } from "react";
 import { CircleAlert, ReceiptText, ShieldCheck, Wallet } from "lucide-react";
 import PricingAvailability, { defaultPricingAvailability, validPricingAvailability, } from "./SmartPricingCalendar";
@@ -44,7 +45,7 @@ export function restoreSmartPricing(input) {
         : [];
     const availability = {
         plans, prices, rules, blockedDates,
-        bookingMode: raw.bookingMode === "request" ? "request" : "instant",
+        bookingMode: raw.bookingMode === "instant" ? "instant" : "request",
         minNights: 1,
         advanceMonths: intOrDefault(raw.advanceMonths, 6, 1, 12),
         allowSameDay: typeof raw.allowSameDay === "boolean" ? raw.allowSameDay : true,
@@ -61,6 +62,7 @@ export function restoreSmartPricing(input) {
         refundableDeposit: safeText(saved.refundableDeposit, 12),
         additionalRules: safeText(saved.additionalRules, 700),
         arrivalInstructions: safeText(saved.arrivalInstructions, 700),
+        localOnlyPrevious: saved.localOnlyPrevious,
         acceptedPayments: Array.isArray(saved.acceptedPayments)
             ? ["online", "bank", "cash"].filter(method => saved.acceptedPayments instanceof Array && saved.acceptedPayments.includes(method))
             : ["online"],
@@ -71,7 +73,7 @@ export function validSmartPricing(value) {
     return validPricingAvailability(value.availability) &&
         validMoney(value.cleaningFee) && validMoney(value.extraGuestFee) && validMoney(value.refundableDeposit);
 }
-export default function SmartPricingStep({ value, onChange }) {
+export default function SmartPricingStep({ value, onChange, meta }) {
     const [showFees, setShowFees] = useState(true);
     function change(patch) { onChange({ ...value, ...patch }); }
     const monetaryFields = [
@@ -86,7 +88,7 @@ export default function SmartPricingStep({ value, onChange }) {
       <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Choose how guests stay, set your rates, and block dates. Everything is saved on this device as a draft.</p>
     </div>
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
-      <PricingAvailability value={value.availability} onChange={availability => change({ availability })}/>
+      <PricingAvailability value={value.availability} supportedPlans={meta?.rental_plans} onChange={availability => change({ availability })}/>
     </div>
     <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
       <div className="flex items-center gap-2"><Wallet className="size-5 text-[#ECAE40] dark:text-[#F1CC79]"/><h2 className="text-lg font-bold text-[#09243E] dark:text-foreground">Guest payment options</h2></div>
@@ -104,8 +106,8 @@ export default function SmartPricingStep({ value, onChange }) {
         <div className="flex items-center gap-2"><ReceiptText className="size-5 text-[#ECAE40] dark:text-[#F1CC79]"/><h2 className="text-lg font-bold text-[#09243E] dark:text-foreground">Additional charges</h2></div>
         <button type="button" onClick={() => setShowFees(v => !v)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-[#09243E] dark:border-border dark:text-foreground">{showFees ? "Hide" : "Show"}</button>
       </div>
-      <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Only enter fees that you actually intend to charge. Leave blank for none.</p>
-      {showFees && <div className="mt-4 grid gap-4 sm:grid-cols-2">{monetaryFields.map(field => <label key={field.key} className="block text-sm font-semibold text-[#09243E] dark:text-foreground">{field.label}<div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-[#ECAE40] dark:border-border"><span className="bg-slate-50 px-3 py-3 text-sm dark:bg-background dark:text-foreground">PKR</span><input type="text" inputMode="decimal" autoComplete="off" value={value[field.key]} onChange={e => {
+      <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Additional charges are not supported by the listing API. Existing values remain visible until you explicitly apply supported settings.</p>
+      {showFees && <div className="mt-4 grid gap-4 sm:grid-cols-2">{monetaryFields.map(field => <label key={field.key} className="block text-sm font-semibold text-[#09243E] dark:text-foreground">{field.label}<div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-[#ECAE40] dark:border-border"><span className="bg-slate-50 px-3 py-3 text-sm dark:bg-background dark:text-foreground">PKR</span><input readOnly type="text" inputMode="decimal" autoComplete="off" value={value[field.key]} onChange={e => {
                     const next = e.target.value;
                     if (/^\d*(?:\.\d{0,2})?$/.test(next))
                         change({ [field.key]: next });
