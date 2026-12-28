@@ -3,9 +3,10 @@ import Link from "next/link";
 import {useState,useRef,useEffect} from "react";
 import Api from "@/api/AxiosInterceptors";
 import {useAuthUser} from "./useAuthUser";
-import {chatHref,rememberBookingChat,savedBookingChat} from "./laravelStayChat.mjs";
+import {chatHref,rememberBookingChat,savedBookingChat,createStayChatApi,shareBookingOnce} from "./laravelStayChat.mjs";
 import {createLifecycle,reservationActions} from "./laravelStayLifecycle.mjs";
 const api=createLifecycle(Api);
+const chatApi=createStayChatApi(Api);
 const button="rounded-xl border bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50 dark:bg-card";
 const field="block w-full rounded-lg border p-2 text-sm dark:bg-card";
 const errorText=e=>Object.values(e?.response?.data?.errors||{}).flat().join(" ")||e?.response?.data?.message||e?.message||"Request failed.";
@@ -19,15 +20,16 @@ export function ReserveFromQuote({stayId,quote}){
  const {user}=useAuthUser();return user?<ReserveAction key={user.uid+":"+stayId+":"+quote.selection} uid={user.uid} stayId={stayId} quote={quote}/>:<Link className="mt-3 block font-bold underline" href="/property/short-stay/sign-in">Sign in to request this stay</Link>;
 }
 function ReserveAction({uid,stayId,quote}){
- const a=useAction(),[done,setDone]=useState(null);
- async function reserve(){if(!window.confirm("Send this reservation request? No payment will be taken."))return;
+ const a=useAction(),[done,setDone]=useState(null),[chatNotice,setChatNotice]=useState("");
+ async function reserve(){if(!window.confirm("Send this reservation request and share its property, dates, guest count and quoted total with the property owner in CA HUBB Chat? No payment will be taken."))return;
   await a.run(async()=>{
    const storageKey="cahubb-reservation-v1:"+uid+":"+stayId+":"+quote.selection;
    let key=sessionStorage.getItem(storageKey);if(!key){key=crypto.randomUUID();sessionStorage.setItem(storageKey,key);}
    const result=await api.reserve(stayId,quote.selection,key);setDone(result);try{rememberBookingChat(sessionStorage,uid,result.reference,stayId);}catch{}
+   try{const shared=await shareBookingOnce(chatApi,{stayId,guestId:uid,uid,reference:result.reference,storage:sessionStorage});setChatNotice(shared.existing?"Booking details are already in your chat.":"Booking details sent to the property owner.");}catch(e){setChatNotice("Reservation saved. Booking details were not verified as sent. Open the conversation, refresh and share the details there. Do not submit the reservation again.");}
   });
  }
- return <div className="mt-3 space-y-2">{done?<><p role="status">Reservation {done.reference} · {done.status.replaceAll("_"," ")}. No payment taken.</p><div className="flex flex-wrap gap-3"><Link className="rounded-xl bg-[#09243E] px-4 py-2 font-bold text-white" href={chatHref({stayId,guestId:uid,reference:done.reference})}>Chat with property owner</Link><Link className="underline" href="/property/short-stay/requests">View my requests</Link></div></>:<button type="button" className={button} disabled={a.busy} onClick={()=>void reserve()}>{a.busy?"Sending…":"Send reservation request"}</button>}<Feedback a={a}/></div>;
+ return <div className="mt-3 space-y-2">{done?<><p role="status">Reservation {done.reference} · {done.status.replaceAll("_"," ")}. No payment taken.</p>{chatNotice&&<p role="status" className="text-sm">{chatNotice}</p>}{a.busy?<p>Sharing booking details…</p>:<div className="flex flex-wrap gap-3"><Link className="rounded-xl bg-[#09243E] px-4 py-2 font-bold text-white" href={chatHref({stayId,guestId:uid,reference:done.reference})}>Chat with property owner</Link><Link className="underline" href="/property/short-stay/requests">View my requests</Link></div>}</>:<button type="button" className={button} disabled={a.busy} onClick={()=>void reserve()}>{a.busy?"Sending…":"Send reservation request"}</button>}<Feedback a={a}/></div>;
 }
 export function ReservationActions({row,role,onChange}){
  const a=useAction(),[rating,setRating]=useState(5),[comment,setComment]=useState(""),[review,setReview]=useState(null);
@@ -38,7 +40,7 @@ export function ReservationActions({row,role,onChange}){
  const messageStay=row.stay_id||savedStay, messageGuest=row.guest_id||(role==="guest"&&savedStay?user?.uid:null);
  return <div className="mt-3 space-y-3"><div className="flex flex-wrap gap-2">{actions.map(action=><button type="button" key={action} className={button} disabled={a.busy} onClick={()=>{if(window.confirm(action==="approve"?(row.host_approval_confirms===true?"Confirm this booking after agreeing with the guest in chat? No CA HUBB payment will be taken or recorded.":"This server still uses temporary payment holds. Approve a temporary hold only? This does not confirm a booking."):action.replaceAll("_"," ")+" this reservation?"))void a.run(async()=>{try{const result=await api.transition(row,role,action);a.setNotice("Status: "+result.status);}finally{onChange?.();}});}}>{action==="approve"?(row.host_approval_confirms===true?"Confirm Booking":"Approve (temporary hold)"):action.replaceAll("_"," ")}</button>)}</div>
  {role==="host"&&row.status==="awaiting_owner"&&row.host_approval_confirms!==true&&<p className="text-xs text-amber-700">Direct confirmation is not available from the current server. Discuss with the guest before accepting.</p>}
- <Link className={button+" inline-flex"} href={chatHref({stayId:messageStay,guestId:messageGuest,reference:role==="guest"?row.reference:undefined})}>{messageStay&&messageGuest?"Open conversation":"Short Stay messages"}</Link>
+ <Link className={button+" inline-flex"} href={chatHref({stayId:messageStay,guestId:messageGuest,reference:row.reference})}>{messageStay&&messageGuest?"Open conversation":"Short Stay messages"}</Link>
  {role==="guest"&&row.status==="completed"&&(review?<p>Review status: {review.status}</p>:<form className="space-y-2" onSubmit={e=>{e.preventDefault();void a.run(async()=>setReview(await api.review(row,rating,comment)));}}><label>Rating<select className={field} value={rating} onChange={e=>setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><textarea className={field} aria-label="Review comment" maxLength={3000} value={comment} onChange={e=>setComment(e.target.value)}/><button className={button} disabled={a.busy}>Submit review for moderation</button></form>)}<Feedback a={a}/></div>;
 }
 export function HostPropertyManagement({row,onChange}){

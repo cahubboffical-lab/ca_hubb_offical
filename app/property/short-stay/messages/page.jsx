@@ -1,7 +1,7 @@
-import ShortStayMessagesClient from "@/components/PagesComponent/ShortStay/core/ShortStayMessagesClient";
+import {redirect} from "next/navigation";
+import {chatHref,stayChatParams} from "@/components/PagesComponent/ShortStay/core/laravelStayChat.mjs";
 export const metadata={title:"Short Stay Messages | CA HUBB",robots:{index:false,follow:false}};
 export default async function Page({searchParams}){
  const q=await searchParams;
- const value=x=>typeof x==="string"?x:"";
- return <ShortStayMessagesClient stayId={value(q?.stay)} guestId={value(q?.guest)} reference={value(q?.booking)}/>;
+ redirect(chatHref(stayChatParams(q)));
 }
