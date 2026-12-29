@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect,useId} from "react";
 import Api from "@/api/AxiosInterceptors";
 import {useAuthUser} from "./useAuthUser";
 import {chatHref,rememberBookingChat,savedBookingChat,createStayChatApi,shareBookingOnce} from "./laravelStayChat.mjs";
-import {createLifecycle,reservationActions} from "./laravelStayLifecycle.mjs";
+import {createLifecycle} from "./laravelStayLifecycle.mjs";
+import {bookingActions,validBookingContext,cancellationIntent,bookingPresentation} from "./bookingSafety.mjs";
 const api=createLifecycle(Api);
 const chatApi=createStayChatApi(Api);
 const button="rounded-xl border bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50 dark:bg-card";
@@ -31,17 +32,74 @@ function ReserveAction({uid,stayId,quote}){
  }
  return <div className="mt-3 space-y-2">{done?<><p role="status">Reservation {done.reference} · {done.status.replaceAll("_"," ")}. No payment taken.</p>{chatNotice&&<p role="status" className="text-sm">{chatNotice}</p>}{a.busy?<p>Sharing booking details…</p>:<div className="flex flex-wrap gap-3"><Link className="rounded-xl bg-[#09243E] px-4 py-2 font-bold text-white" href={chatHref({stayId,guestId:uid,reference:done.reference})}>Chat with property owner</Link><Link className="underline" href="/property/short-stay/requests">View my requests</Link></div>}</>:<button type="button" className={button} disabled={a.busy} onClick={()=>void reserve()}>{a.busy?"Sending…":"Send reservation request"}</button>}<Feedback a={a}/></div>;
 }
-export function ReservationActions({row,role,onChange}){
- const a=useAction(),[rating,setRating]=useState(5),[comment,setComment]=useState(""),[review,setReview]=useState(null);
- const actions=reservationActions(role,row.status,row.host_approval_confirms,row.can_cancel_unpaid_confirmation);
+export function ReservationActions({row,role,onChange,property=null,inConversation=false,onReply}){
  const {user}=useAuthUser();
- const [savedStay,setSavedStay]=useState(null);
- useEffect(()=>{try{setSavedStay(role==="guest"?savedBookingChat(sessionStorage,user?.uid,row.reference):null);}catch{setSavedStay(null);}},[role,user?.uid,row.reference]);
- const messageStay=row.stay_id||savedStay, messageGuest=row.guest_id||(role==="guest"&&savedStay?user?.uid:null);
- return <div className="mt-3 space-y-3"><div className="flex flex-wrap gap-2">{actions.map(action=><button type="button" key={action} className={button} disabled={a.busy} onClick={()=>{if(window.confirm(action==="approve"?(row.host_approval_confirms===true?"Confirm this booking after agreeing with the guest in chat? No CA HUBB payment will be taken or recorded.":"This server still uses temporary payment holds. Approve a temporary hold only? This does not confirm a booking."):action.replaceAll("_"," ")+" this reservation?"))void a.run(async()=>{try{const result=await api.transition(row,role,action);a.setNotice("Status: "+result.status);}finally{onChange?.();}});}}>{action==="approve"?(row.host_approval_confirms===true?"Confirm Booking":"Approve (temporary hold)"):action.replaceAll("_"," ")}</button>)}</div>
- {role==="host"&&row.status==="awaiting_owner"&&row.host_approval_confirms!==true&&<p className="text-xs text-amber-700">Direct confirmation is not available from the current server. Discuss with the guest before accepting.</p>}
- <Link className={button+" inline-flex"} href={chatHref({stayId:messageStay,guestId:messageGuest,reference:row.reference})}>{messageStay&&messageGuest?"Open conversation":"Short Stay messages"}</Link>
- {role==="guest"&&row.status==="completed"&&(review?<p>Review status: {review.status}</p>:<form className="space-y-2" onSubmit={e=>{e.preventDefault();void a.run(async()=>setReview(await api.review(row,rating,comment)));}}><label>Rating<select className={field} value={rating} onChange={e=>setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><textarea className={field} aria-label="Review comment" maxLength={3000} value={comment} onChange={e=>setComment(e.target.value)}/><button className={button} disabled={a.busy}>Submit review for moderation</button></form>)}<Feedback a={a}/></div>;
+ return <ReservationActionsForAccount key={String(user?.uid)+":"+row.reference+":"+row.status} row={row} role={role} uid={user?.uid} onChange={onChange} property={property} inConversation={inConversation} onReply={onReply}/>;
+}
+function ReservationActionsForAccount({row,role,uid,onChange,property,inConversation,onReply}){
+ const a=useAction(),[rating,setRating]=useState(5),[comment,setComment]=useState(""),[review,setReview]=useState(null);
+ const [savedStay,setSavedStay]=useState(null),[now,setNow]=useState(()=>Date.now());
+ const [cancelOpen,setCancelOpen]=useState(false),[cancelChecked,setCancelChecked]=useState(false),[needsRefresh,setNeedsRefresh]=useState(false);
+ const keepRef=useRef(null),dialogRef=useRef(null),confirmButton=useRef(null),dialogNo=useRef(null);
+ const [confirmOpen,setConfirmOpen]=useState(false);
+ const dialogId=useId();
+ const summary=bookingPresentation(row,property);
+ useEffect(()=>{const dialog=dialogRef.current;if(!dialog)return;if(confirmOpen){if(!dialog.open)dialog.showModal();dialogNo.current?.focus();}else if(dialog.open){dialog.close();confirmButton.current?.focus();}},[confirmOpen]);
+
+ const actions=bookingActions(row,role,uid,now);
+ const held=role==="host"&&row.status==="held";
+ const valid=validBookingContext(row,uid,role);
+ useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),10000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{try{setSavedStay(role==="guest"?savedBookingChat(sessionStorage,uid,row.reference):null);}catch{setSavedStay(null);}},[role,uid,row.reference]);
+ useEffect(()=>{if(cancelOpen)keepRef.current?.focus();},[cancelOpen]);
+ const messageStay=row.stay_id||savedStay, messageGuest=row.guest_id||(role==="guest"&&savedStay?uid:null);
+ const disabled=a.busy||needsRefresh;
+ const labels={accept:"Accept request",reject:"Reject request",confirm:"Confirm Booking",cancel:"Cancel booking",check_in:"Check in",check_out:"Check out"};
+ async function perform(action){
+  if(disabled||!actions.includes(action))return;
+  const intent=action==="cancel"?cancellationIntent(row.reference,cancelOpen&&cancelChecked):undefined;
+  if(action==="cancel"&&!intent)return;
+  if(action==="confirm"&&!confirmOpen)return;
+  if(!["cancel","confirm"].includes(action)&&!window.confirm(({accept:"Accept this request and start a temporary hold? Confirm the booking separately when you are ready.",confirm:"Confirm this booking without taking or recording any online payment?",reject:"Reject this booking request?",check_in:"Record guest check-in?",check_out:"Record guest check-out and complete this stay?"})[action]))return;
+  await a.run(async()=>{
+   setCancelOpen(false);setCancelChecked(false);setConfirmOpen(false);
+   try{const result=await api.transition(row,role,action,{uid,cancelIntent:intent});a.setNotice("Status: "+result.status.replaceAll("_"," "));setNeedsRefresh(true);onChange?.();}
+   catch(e){setNeedsRefresh(true);throw e;}
+  });
+ }
+ return <div className="mt-3 space-y-3">
+  {role==="host"&&!inConversation&&<section aria-label="Booking details" className="rounded-xl border bg-slate-50 p-4 text-sm dark:bg-muted"><h4 className="font-bold text-base">{summary.title}</h4><p className="mt-1 text-xs text-slate-600 dark:text-muted-foreground">{summary.unit} · Guest #{row.guest_id||"—"}</p><dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{[["Check-in (PKT)",summary.checkIn],["Check-out (PKT)",summary.checkOut],["Guests",summary.guests],["Rental plan",summary.plan]].map(([label,value])=><div key={label}><dt className="text-xs text-slate-500 dark:text-muted-foreground">{label}</dt><dd className="font-semibold capitalize">{value}</dd></div>)}</dl><div className="mt-3 border-t pt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-slate-600 dark:text-muted-foreground">Booking total</span><strong className="text-lg text-[#AC7419]">{summary.total}</strong></div></section>}
+  {!valid&&<p className="text-xs text-amber-700">Booking permissions could not be verified. Refresh records before taking action.</p>}
+  {held&&<div className="rounded-xl border bg-slate-50 p-3 text-sm dark:bg-muted space-y-2">
+   <p className="font-semibold">Request accepted · waiting for confirmation</p>
+   <p className="text-xs text-slate-600 dark:text-muted-foreground">Hold expires: {row.hold_expires_at?new Date(row.hold_expires_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"}):"Unavailable"} (PKT)</p>
+   <p className="text-xs text-slate-600 dark:text-muted-foreground">You can confirm the booking directly. Chat is optional for both you and your guest.</p>
+   {!actions.includes("confirm")&&<p className="text-xs text-amber-700">The hold is expired or the server does not currently permit confirmation. Refresh records.</p>}
+   <div className="flex flex-wrap gap-2">
+    {valid&&(inConversation&&typeof onReply==="function"?<button type="button" className="rounded-xl bg-[#09243E] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" disabled={disabled} onClick={onReply}>Reply to guest (optional)</button>:<Link className="rounded-xl bg-[#09243E] px-4 py-2 text-sm font-bold text-white" href={chatHref({stayId:messageStay,guestId:messageGuest,reference:row.reference})}>Reply to guest (optional)</Link>)}
+    <button ref={confirmButton} type="button" className="rounded-xl bg-[#09243E] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" disabled={disabled||!actions.includes("confirm")} onClick={()=>setConfirmOpen(true)}>Confirm Booking</button>
+   </div>
+  </div>}
+  <div className="flex flex-wrap gap-2">{actions.filter(action=>action!=="confirm").map(action=><button type="button" key={action} className={button+(action==="cancel"?" text-red-700 border-red-200":action==="accept"?" text-[#09243E]":"")} disabled={disabled||cancelOpen} onClick={()=>{if(action==="cancel"){setCancelChecked(false);setCancelOpen(true);}else void perform(action);}}>{labels[action]}</button>)}</div>
+  {role==="host"&&row.status==="awaiting_owner"&&valid&&<p className="text-xs text-slate-600 dark:text-muted-foreground">{actions.includes("accept")?"Accept the request first. This starts a temporary hold, not a confirmed booking.":"Acceptance is not currently available. Refresh records."}</p>}
+  {cancelOpen&&actions.includes("cancel")&&<section aria-label="Confirm booking cancellation" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:bg-card dark:text-foreground">
+   <h3 className="font-bold">Cancel this {row.status==="confirmed"?"confirmed booking":"booking request"}?</h3>
+   <p>Reservation {row.reference}. Cancelling releases the reserved dates and cannot be automatically undone. No online payment or refund will be processed here.</p>
+   <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={cancelChecked} disabled={disabled} onChange={e=>setCancelChecked(e.target.checked)}/><span>I understand and intentionally want to cancel this reservation.</span></label>
+   <div className="flex flex-wrap gap-2"><button ref={keepRef} type="button" className={button} disabled={a.busy} onClick={()=>{setCancelOpen(false);setCancelChecked(false);}}>Keep booking</button><button type="button" className="rounded-xl bg-red-700 px-4 py-2 font-bold text-white disabled:opacity-50" disabled={disabled||!cancelChecked} onClick={()=>void perform("cancel")}>Yes, cancel booking</button></div>
+  </section>}
+  {!inConversation&&!(held&&valid)&&<Link className={button+" inline-flex"} href={chatHref({stayId:messageStay,guestId:messageGuest,reference:row.reference})}>{messageStay&&messageGuest?"Open booking conversation":"Short Stay messages"}</Link>}
+  {inConversation&&role==="host"&&row.status==="awaiting_owner"&&(typeof onReply==="function"?<button type="button" className={button} disabled={disabled} onClick={onReply}>Reply to guest</button>:<Link className={button+" inline-flex"} href={chatHref({stayId:messageStay,guestId:messageGuest,reference:row.reference})}>Reply to guest</Link>)}
+  <dialog ref={dialogRef} aria-labelledby={dialogId} onCancel={e=>{e.preventDefault();setConfirmOpen(false);}} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border bg-white p-5 text-[#09243E] shadow-xl backdrop:bg-black/50 dark:bg-card dark:text-foreground">
+   <h3 id={dialogId} className="text-xl font-bold">Are you sure you want to confirm this booking?</h3>
+   <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">Confirm that you can accommodate the guest. The booking will be confirmed and the dates reserved. No online payment will be taken.</p>
+   <div className="mt-4 rounded-xl border p-3 text-sm space-y-2"><p className="font-bold">{summary.title} · {summary.unit}</p><p>Check-in: {summary.checkIn}</p><p>Check-out: {summary.checkOut}</p><p>{summary.guests}</p><p className="font-bold">Total: {summary.total}</p></div>
+   <div className="mt-5 flex flex-wrap justify-end gap-2"><button ref={dialogNo} type="button" className={button} onClick={()=>setConfirmOpen(false)}>Not now</button><button type="button" className="rounded-xl bg-[#09243E] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" disabled={!confirmOpen||disabled||!actions.includes("confirm")} onClick={()=>void perform("confirm")}>Yes, confirm booking</button></div>
+  </dialog>
+  {needsRefresh&&<p className="text-sm">Refresh records to verify the latest status before retrying. <button type="button" className="font-bold underline" onClick={()=>onChange?.()}>Refresh records</button></p>}
+  {role==="guest"&&valid&&row.status==="completed"&&(review?<p>Review status: {review.status}</p>:<form className="space-y-2" onSubmit={e=>{e.preventDefault();void a.run(async()=>setReview(await api.review(row,rating,comment)));}}><label>Rating<select className={field} value={rating} onChange={e=>setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><textarea className={field} aria-label="Review comment" maxLength={3000} value={comment} onChange={e=>setComment(e.target.value)}/><button className={button} disabled={a.busy}>Submit review for moderation</button></form>)}
+  <Feedback a={a}/>
+ </div>;
 }
 export function HostPropertyManagement({row,onChange}){
  const [opened,setOpened]=useState(false);

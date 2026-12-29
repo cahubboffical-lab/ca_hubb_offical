@@ -5,7 +5,8 @@ import { CalendarClock, HousePlus, MapPin, ShieldCheck, RefreshCw } from "lucide
 import { useAuthUser } from "@/components/PagesComponent/ShortStay/core/useAuthUser";
 import { HostPropertyManagement, ReservationActions } from "@/components/PagesComponent/ShortStay/core/StayLifecycleActions";
 import { readStayDashboard } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
-import { readHostPages, publishedRows, openRows, countLabel, propertyStatus, listingRates } from "@/components/PagesComponent/ShortStay/core/hostDashboardData.mjs";
+import { readHostPages, publishedRows, countLabel, propertyStatus, listingRates } from "@/components/PagesComponent/ShortStay/core/hostDashboardData.mjs";
+import {activeRequestRows} from "@/components/PagesComponent/ShortStay/core/bookingSafety.mjs";
 const card="rounded-2xl border border-[#E9EBEF] bg-white p-5 dark:border-border dark:bg-card dark:text-foreground";
 const muted="text-slate-600 dark:text-muted-foreground";
 const button="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50";
@@ -55,11 +56,11 @@ export default function HostDashboardClient(){
  const listings=useHostRecords("hostListings",uid),reservations=useHostRecords("hostReservations",uid);
  const [approvedOnly,setApprovedOnly]=useState(false),[openOnly,setOpenOnly]=useState(false);
  const rows=approvedOnly?publishedRows(listings.rows):listings.rows;
- const requests=openOnly?openRows(reservations.rows):reservations.rows;
+ const requests=openOnly?activeRequestRows(reservations.rows):reservations.rows;
  const stats=[
  {label:"Your submissions",count:countLabel(listings),Icon:HousePlus,href:"#your-stays",select:()=>setApprovedOnly(false)},
  {label:"Approved stays",count:countLabel(listings,publishedRows),Icon:ShieldCheck,href:"#your-stays",select:()=>setApprovedOnly(true)},
- {label:"Open requests",count:countLabel(reservations,openRows),Icon:CalendarClock,href:"#guest-requests",select:()=>setOpenOnly(true)}
+ {label:"Open requests",count:countLabel(reservations,activeRequestRows),Icon:CalendarClock,href:"#guest-requests",select:()=>setOpenOnly(true)}
  ];
  return <main className="min-h-screen bg-[#F8F9FB] px-4 py-10 text-[#09243E] dark:bg-background dark:text-foreground"><div className="mx-auto max-w-5xl">
   <header className="mb-7"><p className="text-xs font-bold uppercase tracking-widest text-[#AC7419] dark:text-[#F1CC79]">CA HUBB Stays</p><h1 className="mt-2 text-3xl font-extrabold">Host dashboard</h1><p className={"mt-2 text-sm "+muted}>Manage accommodation submissions and incoming date requests.</p></header>
@@ -71,7 +72,7 @@ export default function HostDashboardClient(){
     <ResultState result={listings} empty={!rows.length?(approvedOnly?"No published properties in loaded records.":"No properties submitted yet."):""}><div className="grid gap-3 md:grid-cols-2">{rows.map(row=><ListingCard key={row.id} row={row} onChange={listings.refresh}/>)}</div></ResultState>
    </section>
    <section id="guest-requests" className="mb-9 scroll-mt-24"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">{openOnly?"Open guest requests":"Guest requests"}</h2>{openOnly&&<button type="button" className="text-sm font-semibold underline" onClick={()=>setOpenOnly(false)}>Show all requests</button>}</div>
-    <ResultState result={reservations} empty={!requests.length?(openOnly?"No open requests in loaded records.":"No reservations yet."):""}><div className="space-y-3">{requests.map(row=><article key={row.reference} className={card}><div className="flex flex-wrap justify-between gap-2"><h3 className="font-bold">Reservation {row.reference}</h3><span className="capitalize text-sm font-semibold">{String(row.status||"Unknown").replaceAll("_"," ")}</span></div><p className={"mt-2 text-sm "+muted}>{row.check_in_at||"—"} → {row.check_out_at||"—"}</p>{row.total_amount!=null&&<p className="mt-2 font-semibold">{row.currency||"PKR"} {row.total_amount}</p>}<ReservationActions row={row} role="host" onChange={reservations.refresh}/></article>)}</div></ResultState>
+    <ResultState result={reservations} empty={!requests.length?(openOnly?"No open requests in loaded records.":"No reservations yet."):""}><div className="space-y-3">{requests.map(row=><article key={row.reference} className={card}><div className="flex flex-wrap justify-between gap-2"><h3 className="font-bold">Reservation {row.reference}</h3><span className="capitalize text-sm font-semibold">{String(row.status||"Unknown").replaceAll("_"," ")}</span></div><ReservationActions row={row} role="host" property={listings.rows.find(stay=>String(stay.id)===String(row.stay_id))} onChange={reservations.refresh}/></article>)}</div></ResultState>
    </section>
    <section className={card+" mb-9"}><h2 className="text-xl font-bold">Availability and booking settings</h2><p className={"mt-2 text-sm "+muted}>Use the property and reservation cards above for supported actions. Manual calendar blocking and booking preferences are not available through the current API.</p><div className="mt-4 grid gap-2 sm:grid-cols-2">{["Availability calendar","Booking preferences","Block dates or times","Rooms and beds","Manage bookings","Guest reviews"].map(label=><button type="button" disabled key={label} className="rounded-xl border bg-slate-50 p-3 text-left text-sm opacity-60 dark:bg-muted">{label}</button>)}</div></section>
   </>}

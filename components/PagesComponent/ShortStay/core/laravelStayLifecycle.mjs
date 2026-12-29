@@ -1,3 +1,4 @@
+import {bookingActions,validBookingContext} from "./bookingSafety.mjs";
 const plans=["hourly","nightly","24h","weekly","monthly"];
 export const planKey=p=>p==="day24"?"24h":p;
 export const validId=id=>/^[1-9]\d*$/.test(String(id));
@@ -34,9 +35,9 @@ export async function readCatalogPage(api,origin,{cursor,signal}={}){
  }
  return {items,nextCursor:body.links?.next?String(page+1):null};
 }
+// Legacy callers must never use a status-only decision to authorize a write.
 export function reservationActions(role,status,hostApprovalConfirms=false,canCancelUnpaid=false){
- if(role==="host"&&status==="held"&&hostApprovalConfirms===true)return ["approve"];
- if(role==="host")return ({awaiting_owner:["approve","reject"],confirmed:["check_in"],checked_in:["check_out"],overstay:["check_out"]})[status]||[];
+ if(role==="host")return ({awaiting_owner:["accept","reject"],held:hostApprovalConfirms===true?["confirm"]:[],confirmed:["check_in"],checked_in:["check_out"],overstay:["check_out"]})[status]||[];
  return role==="guest"&&(["awaiting_owner","held"].includes(status)||(status==="confirmed"&&canCancelUnpaid===true))?["cancel"]:[];
 }
 export function reservePayload(selection,key){
@@ -57,12 +58,21 @@ export function createLifecycle(api){
   setCover:async(id,image)=>api.patch(base(id)+"/images/"+idPart(image)+"/cover"),
   submit:async id=>{await api.post(base(id)+"/submit");const row=unwrap(await api.get(base(id)));if(row.status!=="pending_review")throw Error("Submission not verified. Refresh the dashboard.");return row;},
   reserve:async(id,selection,key)=>{const r=unwrap(await api.post("stays/listings/"+idPart(id)+"/reservations",reservePayload(selection,key)));if(!uuid(r.reference)||!r.status)throw Error("Reservation not verified. Check My requests before retrying.");return r;},
-  transition:async(row,role,action)=>{
-   if(!reservationActions(role,row.status,row.host_approval_confirms,row.can_cancel_unpaid_confirmation).includes(action))throw Error("Action not allowed.");
-   const direct=action==="approve"&&row.host_approval_confirms===true;
-   const updated=unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/"+action,direct?{reason:"Host confirmed after chat"}:{}));
-   const expected=action==="approve"?(direct?["confirmed"]:["held"]):({reject:["rejected"],cancel:["cancelled"],check_in:["checked_in"],check_out:["completed"]})[action];
-   if(updated.reference!==row.reference||!expected.includes(updated.status))throw Error("Expected status not verified. Refresh the reservation before retrying.");
+  transition:async(row,role,action,{uid,cancelIntent,signal}={})=>{
+   if(!validBookingContext(row,uid,role))throw Error("Booking ownership could not be verified.");
+   if(action==="cancel"&&cancelIntent!==row.reference)throw Error("Explicit cancellation confirmation required.");
+   const reference=refPart(row.reference), path="stays/reservations/"+reference;
+   const fresh=unwrap(await api.get(path,{signal}));
+   if(fresh.reference!==reference||fresh.status!==row.status||!validBookingContext(fresh,uid,role)||
+      ["stay_id","unit_id","host_id","guest_id"].some(k=>String(fresh[k])!==String(row[k]))||
+      !bookingActions(fresh,role,uid).includes(action))throw Error("Booking status or eligibility changed. Refresh before continuing.");
+   // Chat is optional. The fresh reservation and server capability authorize confirmation.
+   // Laravel still performs the authoritative inventory and expiry checks.
+   const apiAction=["accept","confirm"].includes(action)?"approve":action;
+   const payload=action==="confirm"?{reason:"Host confirmed after chat"}:{};
+   const updated=unwrap(await api.post(path+"/"+apiAction,payload));
+   const expected={accept:"held",confirm:"confirmed",reject:"rejected",cancel:"cancelled",check_in:"checked_in",check_out:"completed"}[action];
+   if(updated.reference!==reference||updated.status!==expected)throw Error("Expected status not verified. Refresh the reservation before retrying.");
    return updated;
   },
   favorite:async(id,saved)=>saved?api.put("stays/listings/"+idPart(id)+"/favorite"):api.delete("stays/listings/"+idPart(id)+"/favorite"),
