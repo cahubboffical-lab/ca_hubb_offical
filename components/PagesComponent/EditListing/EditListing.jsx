@@ -23,6 +23,7 @@ import EditComponentTwo from "./EditComponentTwo";
 import EditComponentThree from "./EditComponentThree";
 import EditComponentFour from "./EditComponentFour";
 import { toast } from "sonner";
+import { invalidWords } from "@/lib/caListingWords.mjs";
 import Layout from "@/components/Layout/Layout";
 import Checkauth from "@/HOC/Checkauth";
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
@@ -220,6 +221,14 @@ const EditListing = ({ id }) => {
   const isNegative = (n) => Number(n) < 0;
 
   const handleFullSubmission = () => {
+    const invalid = invalidWords(translations);
+    if (invalid) {
+      const selected = typeof defaultLangId === "number" && /^\d+$/.test(invalid.language) ? Number(invalid.language) : invalid.language;
+      setLangId(selected);
+      setStep(1);
+      toast.error(invalid.message);
+      return;
+    }
     const {
       name,
       description,
@@ -536,3 +545,4 @@ const EditListing = ({ id }) => {
 };
 
 export default Checkauth(EditListing);
+// CAHUBB_LISTING_WORDS_15_100

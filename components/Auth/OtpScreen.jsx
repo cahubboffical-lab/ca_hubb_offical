@@ -24,6 +24,7 @@ const OtpScreen = ({
   setResendTimer,
   regionCode,
   isDemoMode,
+  trackRegistration = false,
   isRegister = false,
   onOtpVerified,
   password
@@ -71,6 +72,7 @@ const OtpScreen = ({
           return;
         }
         // Otherwise, do normal login
+        if (trackRegistration && response?.data?.error === false) window.caPixel?.send("CompleteRegistration",{method:"phone"});
         loadUpdateData(response?.data);
         toast.success(response?.data?.message);
         if (
@@ -120,7 +122,8 @@ const OtpScreen = ({
       // Otherwise, do normal login
       const response = await userSignUpApi.userSignup(payload);
       const data = response.data;
-      loadUpdateData(data);
+      if (trackRegistration && data?.error === false) window.caPixel?.send("CompleteRegistration",{method:"phone"});
+        loadUpdateData(data);
       toast.success(data.message);
       OnHide();
       if (data?.data?.email === "" || data?.data?.name === "") {

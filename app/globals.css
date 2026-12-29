@@ -5841,3 +5841,138 @@ main:has(> div > header > h1) > div.max-w-7xl {
     outline: 2px solid #ecae40;
     outline-offset: 3px;
 }
+
+/* CAHUBB_SERVICE_IMAGES_FINAL_V4 */
+@media (max-width: 768px) {
+
+    .ca-v7-detail-main .cah-unified-service-hero > .ca-v7-hero-art {
+        width: 100% !important;
+        height: 140px !important;
+        min-height: 140px !important;
+        max-height: 140px !important;
+        flex: 0 0 140px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .ca-v7-detail-main .cah-unified-service-hero .ca-v7-hero-art img {
+        width: 100% !important;
+        max-width: 280px !important;
+        height: auto !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        object-position: left center !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+}
+
+/* CAHUBB_TWO_SERVICE_IMAGES_V7 */
+@media (max-width: 768px) {
+
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero > .ca-v7-hero-art {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero .ca-v7-hero-art img {
+        display: block !important;
+        position: static !important;
+        width: 210px !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        object-position: left center !important;
+        transform: none !important;
+        scale: none !important;
+        clip-path: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Car Inspection */
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero
+    .ca-v7-hero-art img[src$="/inspection.png"] {
+        width: 210px !important;
+    }
+
+    /* Auction Sheet Verification */
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero
+    .ca-v7-hero-art img[src$="/auction-sheet.png"] {
+        width: 190px !important;
+    }
+}
+
+/* CAHUBB_INSPECTION_EXTRA_SPACE_FIX */
+@media (max-width: 768px) {
+
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero > .ca-v7-hero-art:has(img[src$="/inspection.png"]) {
+        height: 115px !important;
+        min-height: 115px !important;
+        max-height: 115px !important;
+        flex: 0 0 115px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        align-items: center !important;
+        overflow: hidden !important;
+    }
+
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero
+    .ca-v7-hero-art img[src$="/inspection.png"] {
+        width: 210px !important;
+        height: auto !important;
+        max-height: none !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
+    }
+}
+
+/* CAHUBB_DESKTOP_TWO_SERVICE_IMAGES_V1 */
+@media (min-width: 1024px) {
+
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero > .ca-v7-hero-art {
+        overflow: visible !important;
+    }
+
+    /* Car Inspection - Desktop only */
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero
+    .ca-v7-hero-art img[src$="/inspection.png"] {
+        transform: scale(1.75) !important;
+        transform-origin: center center !important;
+        object-fit: contain !important;
+        clip-path: none !important;
+    }
+
+    /* Auction Sheet Verification - Desktop only */
+    .ca-v7-detail-main.cah-service-mobile-v19
+    .cah-unified-service-hero
+    .ca-v7-hero-art img[src$="/auction-sheet.png"] {
+        transform: scale(1.18) !important;
+        transform-origin: center center !important;
+        object-fit: contain !important;
+        clip-path: none !important;
+    }
+}

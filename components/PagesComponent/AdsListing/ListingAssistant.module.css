@@ -678,3 +678,15 @@
     height: 90px;
   }
 }
+
+/* Universal assistant responsive controls */
+.panel, .headerContent, .messageContent { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+.languages { flex-wrap: wrap; justify-content: flex-start; }
+.languages select, .languages button, .playReply, .suggestions button { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; background: white; color: #293850; white-space: normal; overflow-wrap: anywhere; }
+.languages select { width: auto; flex: 0 1 auto; }
+.aiRow, .userRow { flex-wrap: wrap; }
+.messageContent { flex: 1 1 65%; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 0 100%; padding-left: 46px; }
+.suggestions button:hover { border-color: #293850; background: #f8f9fc; }
+.suggestions button:disabled { opacity: .55; }
+@media(max-width: 520px) { .header { flex-wrap: wrap; } .headerContent { flex: 1 1 180px; } .online { display: none; } .suggestions { padding-left: 0; } .conversation { padding: 14px; } }

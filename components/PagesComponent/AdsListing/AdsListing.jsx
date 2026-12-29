@@ -21,6 +21,7 @@ import {
   validateExtraDetails,
 } from "@/utils";
 import { toast } from "sonner";
+import { invalidWords, shorten, wordLimits } from "@/lib/caListingWords.mjs";
 import ComponentThree from "./ComponentThree";
 import ComponentFour from "./ComponentFour";
 import ComponentFive from "./ComponentFive";
@@ -430,6 +431,14 @@ const AdsListing = () => {
   const isNegative = (n) => Number(n) < 0;
 
   const handleFullSubmission = () => {
+    const invalid = invalidWords(translations);
+    if (invalid) {
+      const selected = typeof defaultLangId === "number" && /^\d+$/.test(invalid.language) ? Number(invalid.language) : invalid.language;
+      setLangId(selected);
+      setStep(2);
+      toast.error(invalid.message);
+      return;
+    }
     const {
       name,
       description,
@@ -598,6 +607,8 @@ const AdsListing = () => {
       setIsAdPlaced(true);
       const res = await addItemApi.addItem(allData);
       if (res?.data?.error === false) {
+        const created = res.data.data?.[0] ?? res.data.data;
+        window.caPixel?.send("AdPosted",created?.id ? {content_ids:[String(created.id)]} : {},created?.id ? "post:"+created.id : undefined);
         setOpenSuccessModal(true);
         setCreatedAdSlug(res?.data?.data[0]?.slug);
       } else {
@@ -701,6 +712,7 @@ const AdsListing = () => {
           {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady === allCategoryIdsString && (
             <ListingAssistant
               mode={listingMethod}
+              onChangeCategory={() => handleSelectedTabClick(categoryPath[0]?.id)}
               messages={aiMessages}
               setMessages={setAiMessages}
               listingSchema={{ category: categoryPath.map(c => c.name), priceRequired: !isPriceOptional && !is_job_category, job: is_job_category, fields: customFields.map(f => ({id: f.id, name: f.name, type: f.type, required: Number(f.required ?? f.is_required) === 1, values: f.values})) }}
@@ -710,8 +722,13 @@ const AdsListing = () => {
               setOtherImages={setOtherImages}
               onManual={() => setListingMethod("manual")}
               onCreateDraft={(draft) => {
-                const name = String(draft.name || "").trim();
-                const description = String(draft.description || "").trim();
+                const originalTitle = String(draft.name || "").trim();
+                const originalDescription = String(draft.description || "").trim();
+                const name = shorten(originalTitle, wordLimits.name);
+                const description = shorten(originalDescription, wordLimits.description);
+                if (name !== originalTitle || description !== originalDescription) {
+                  toast("AI draft shortened to fit word limits. Review it before posting.");
+                }
                 const price = String(draft.price || "").trim();
 
                 if (!defaultLangId) return "Listing language is not ready.";
@@ -916,3 +933,4 @@ const AdsListing = () => {
 };
 
 export default Checkauth(AdsListing);
+// CAHUBB_LISTING_WORDS_15_100

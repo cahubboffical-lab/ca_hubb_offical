@@ -476,6 +476,7 @@ const Ads = () => {
         throw new Error("Unable to load listings.");
       }
 
+      if (page === 1 && parameters.search?.trim()) window.caPixel?.send("Search", {}, "search:"+parameters.search.trim());
       let rows = payload.data;
       let total = payload.total == null
         ? null
