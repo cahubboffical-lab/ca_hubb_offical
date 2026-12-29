@@ -114,6 +114,7 @@ const ProductDetails = ({ slug }) => {
     const product = response?.data?.data?.data?.[0];
 
     if (!product) throw new Error("Public listing product not found");
+    if (product.id != null) window.caPixel?.send("ViewContent",{content_ids:[String(product.id)],content_type:"product"},"view:"+product.id);
     setProductDetails(product);
     const videoLink = product?.video_link;
     if (videoLink) {

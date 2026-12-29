@@ -240,6 +240,7 @@ const RegisterWithMobileForm = ({
         regionCode={regionCode}
         password={password}
         isDemoMode={isDemoMode}
+        trackRegistration
         key="register-otp"
       />
     );

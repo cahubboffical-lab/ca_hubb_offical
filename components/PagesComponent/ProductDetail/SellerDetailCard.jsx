@@ -57,6 +57,7 @@ const SellerDetailCard = ({ productDetails, setProductDetails }) => {
         item_id: offerData.itemId,
       });
       const { data } = response.data;
+      if (data?.id && !response.data.error) window.caPixel?.send("Contact",{channel:"chat"});
       navigate("/chat?activeTab=buying&chatid=" + data?.id);
     } catch (error) {
       toast.error(t("unableToStartChat"));
@@ -157,6 +158,7 @@ const SellerDetailCard = ({ productDetails, setProductDetails }) => {
 
           {productDetails?.user?.mobile && (
             <Link
+              onClick={() => window.caPixel?.send("Contact",{channel:"phone"})}
               href={`tel:${
                 productDetails?.user?.country_code
                   ? `+${productDetails.user.country_code}`

@@ -598,6 +598,8 @@ const AdsListing = () => {
       setIsAdPlaced(true);
       const res = await addItemApi.addItem(allData);
       if (res?.data?.error === false) {
+        const created = res.data.data?.[0] ?? res.data.data;
+        window.caPixel?.send("AdPosted",created?.id ? {content_ids:[String(created.id)]} : {},created?.id ? "post:"+created.id : undefined);
         setOpenSuccessModal(true);
         setCreatedAdSlug(res?.data?.data[0]?.slug);
       } else {

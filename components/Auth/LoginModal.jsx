@@ -1,4 +1,5 @@
 "use client";
+import { getAdditionalUserInfo as caGoogleInfo } from "firebase/auth";
 import { formatPhoneNumber, handleFirebaseAuthError, t } from "@/utils";
 import {
   Dialog,
@@ -146,6 +147,7 @@ const LoginModal = ({ IsLoginOpen, setIsRegisterModalOpen }) => {
         if (data.error === true) {
           toast.error(data.message);
         } else {
+          if (data?.error === false && caGoogleInfo(res)?.isNewUser) window.caPixel?.send("CompleteRegistration",{method:"google"});
           loadUpdateData(data);
           toast.success(data.message);
         }

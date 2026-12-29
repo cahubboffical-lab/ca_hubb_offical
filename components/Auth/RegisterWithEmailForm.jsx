@@ -94,6 +94,7 @@ const RegisterWithEmailForm = ({ OnHide, setIsMailSentSuccess }) => {
           registration: true,
         });
 
+        if (response?.data?.error === false) window.caPixel?.send("CompleteRegistration",{method:"email"});
         // Close modal and show success message
         OnHide();
         setIsMailSentSuccess(true);
