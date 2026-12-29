@@ -46,3 +46,166 @@
   .secondary .image { aspect-ratio: 1; }
   .article:not(.lead) { grid-template-columns: 84px minmax(0, 1fr); }
 }
+
+
+/* CAHUBB_MOBILE_NEWS_V21 */
+.mobileMore,
+.mobileAll {
+ display: none !important;
+}
+
+@media (max-width: 700px) {
+
+ .grid[data-news-expanded="false"] .extraNews {
+  display: none !important;
+ }
+
+ .grid[data-news-expanded="false"] > .column:not(:has(.article:not(.extraNews))) {
+  display: none !important;
+ }
+
+ .desktopMore {
+  display: none !important;
+ }
+
+ .mobileMore {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 1px solid #d5e0e7;
+  border-radius: 10px;
+  background: #293850;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+ }
+
+ .mobileMore:active {
+  background: #ecae40;
+  color: #293850;
+ }
+
+ .mobileMore:focus-visible {
+  outline: 2px solid #ecae40;
+  outline-offset: 3px;
+ }
+
+ .mobileAll {
+  display: block !important;
+  margin-top: 12px;
+  text-align: center;
+  color: #293850;
+  font-size: 13px;
+  font-weight: 600;
+ }
+}
+/* END CAHUBB_MOBILE_NEWS_V21 */
+
+/* CAHUBB_MOTORS_MOBILE_NEWS_V1 */
+
+@media (min-width: 769px) {
+    :global(.cah-news-only) .extraNews {
+        display: flex !important;
+    }
+
+    :global(.cah-news-only) .mobileMore,
+    :global(.cah-news-only) .mobileAll {
+        display: none !important;
+    }
+
+    :global(.cah-news-only) .desktopMore {
+        display: inline-flex !important;
+    }
+}
+
+@media (max-width: 768px) {
+
+    :global(.cah-news-only) .desktopMore {
+        display: none !important;
+    }
+
+    :global(.cah-news-only) .grid {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 0 !important;
+    }
+
+    :global(.cah-news-only) .column {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 0 !important;
+    }
+
+    :global(.cah-news-only) .article {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding: 12px 0 !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        min-width: 0 !important;
+    }
+
+    :global(.cah-news-only) .article .image {
+        width: 80px !important;
+        height: 80px !important;
+        flex: 0 0 80px !important;
+        object-fit: cover !important;
+        border-radius: 6px !important;
+    }
+
+    :global(.cah-news-only) .lead {
+        flex-direction: column !important;
+    }
+
+    :global(.cah-news-only) .lead .image {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 16 / 10 !important;
+        flex: none !important;
+        object-fit: cover !important;
+    }
+
+    :global(.cah-news-only) .copy {
+        min-width: 0 !important;
+        flex: 1 !important;
+    }
+
+    :global(.cah-news-only) .grid[data-news-expanded="false"] .extraNews {
+        display: none !important;
+    }
+
+    :global(.cah-news-only) .mobileMore {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-height: 42px !important;
+        margin-top: 14px !important;
+        background: #1c3548 !important;
+        color: #ffffff !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+    }
+
+    :global(.cah-news-only) .mobileAll {
+        display: block !important;
+        text-align: center !important;
+        padding: 12px 0 4px !important;
+        font-size: 13px !important;
+        color: #1c3548 !important;
+    }
+}

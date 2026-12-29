@@ -27,8 +27,10 @@ function ChatPhoto({ file }) {
   );
 }
 
-export default function ListingAssistant({ mode, onManual, uploadedImages, setUploadedImages, otherImages, setOtherImages, onCreateDraft, listingSchema, messages, setMessages }) {
+export default function ListingAssistant({ mode, onManual, uploadedImages, setUploadedImages, otherImages, setOtherImages, onCreateDraft, listingSchema, messages, setMessages, onChangeCategory }) {
   const [input, setInput] = useState("");
+  const [language, setLanguage] = useState("");
+  const sending = useRef(false);
   const photoInput = useRef(null);
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -233,12 +235,13 @@ ${conversation}
     }
   }
 
-  async function sendMessage() {
-    const originalInput = input.trim();
+  async function sendMessage(answer = input) {
+    const originalInput = String(answer).trim();
 
-    if (busy || recording) return;
+    if (busy || recording || sending.current) return;
     if (!originalInput && !photosChanged) return;
 
+    sending.current = true;
     const currentPhotos = [...photos];
 
     const newPhotos = currentPhotos.filter(
@@ -275,8 +278,11 @@ ${conversation}
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          language: [...messages].reverse().find(m => m.role === "assistant" && m.language)?.language,
+          operation: "conversation",
+          schema: listingSchema,
+          language: language || [...messages].reverse().find(m => m.role === "assistant" && m.language)?.language,
           latestInput: originalInput,
+          hasPriorDetails: messages.some(m => m.role === "user" && m.text?.trim()),
           photoCount: currentPhotos.length,
           message: "Application category requirements: " + JSON.stringify(listingSchema) + "\n" + history
             .map(m => [
@@ -303,7 +309,8 @@ ${conversation}
         {
           role: "assistant",
           text: data.text,
-          language: data.language
+          language: data.language,
+          suggestions: Array.isArray(data.suggestions) ? data.suggestions : []
         }
       ]);
 
@@ -315,6 +322,7 @@ ${conversation}
       setMessages(messages);
 
     } finally {
+      sending.current = false;
       if (active.current) setBusy(false);
     }
   }
@@ -453,7 +461,12 @@ ${conversation}
       </div>
 
       <div className={styles.languages}>
-        English <span/> Urdu <span/> Roman Urdu
+        <label htmlFor="ai-language">Language</label>
+        <select id="ai-language" value={language} disabled={busy || recording} onChange={e => setLanguage(e.target.value)}>
+          <option value="">Auto detect</option><option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">Urdu</option>
+        </select>
+        <button type="button" disabled={busy || recording} onClick={() => {if(window.confirm("Change category and reset conversation?")) onChangeCategory?.();}}>Change category</button>
+        <button type="button" disabled={busy || recording} onClick={() => {if(window.confirm("Clear conversation?")) {setMessages([]); setInput(""); setError("");}}}>Clear chat</button>
       </div>
 
       <div className={styles.conversation}>
@@ -514,6 +527,12 @@ ${conversation}
                 )}
               </div>
             </div>
+            {m.role === "assistant" && i === messages.length - 1 && m.suggestions?.length > 0 && (
+              <div className={styles.suggestions} aria-label="Suggested answers">
+                {m.suggestions.map((answer, index) => <button type="button" key={index} disabled={busy || recording} onClick={() => sendMessage(answer)}>{answer}</button>)}
+              </div>
+            )}
+            {m.role === "assistant" && i === messages.length - 1 && <button type="button" className={styles.playReply} onClick={() => {if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {setError("Voice playback is not supported."); return;} const speech = new SpeechSynthesisUtterance(m.text); speech.lang = m.language === "en" ? "en-PK" : "ur-PK"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech);}}>Listen</button>}
           </div>
         ))}
 
@@ -576,7 +595,7 @@ ${conversation}
             </div>
           )}
 
-          {!isVoice && (
+          {(
             <textarea
               className={styles.unifiedInput}
               value={input}
@@ -661,7 +680,7 @@ ${conversation}
           </div>
         </div>
 
-        {isVoice && (
+        {(
 <div className={styles.voiceArea}>
 
             <button
@@ -684,23 +703,7 @@ ${conversation}
                 : "Describe your listing using your voice."}
             </p>
 
-            {input.trim() && (
-              <div className={styles.transcript}>
-                <label htmlFor="listing-transcript">
-                  Review your voice transcript
-                </label>
 
-                <textarea
-                  id="listing-transcript"
-                  value={input}
-                  onChange={e => setInput(e.target.value)}
-                  rows={3}
-                  maxLength={3000}
-                />
-
-
-              </div>
-            )}
           </div>
         )}
 

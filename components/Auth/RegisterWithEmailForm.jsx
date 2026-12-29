@@ -132,6 +132,7 @@ const RegisterWithEmailForm = ({ OnHide, setIsMailSentSuccess }) => {
           type="text"
           placeholder={t("typeUsername")}
           value={username}
+          maxLength={20}
           onChange={(e) => handleInputChange("username", e.target.value)}
           required
         />

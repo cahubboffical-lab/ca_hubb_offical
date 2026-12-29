@@ -489,7 +489,7 @@ const AdsListing = () => {
         toast.error(t("completeDetails")); // Price is required
         return setStep(2);
       }
-      if (!isEmpty(price) && isNegative(price)) {
+      if (!isEmpty(price) && !/^[0-9]{1,10}$/.test(String(price))) {
         toast.error(t("enterValidPrice"));
         return setStep(2);
       }
@@ -701,6 +701,7 @@ const AdsListing = () => {
           {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady === allCategoryIdsString && (
             <ListingAssistant
               mode={listingMethod}
+              onChangeCategory={() => handleSelectedTabClick(categoryPath[0]?.id)}
               messages={aiMessages}
               setMessages={setAiMessages}
               listingSchema={{ category: categoryPath.map(c => c.name), priceRequired: !isPriceOptional && !is_job_category, job: is_job_category, fields: customFields.map(f => ({id: f.id, name: f.name, type: f.type, required: Number(f.required ?? f.is_required) === 1, values: f.values})) }}
