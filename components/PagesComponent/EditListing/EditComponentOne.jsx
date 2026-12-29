@@ -1,3 +1,4 @@
+import { countWords, inputWords, wordLimits } from "@/lib/caListingWords.mjs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -44,7 +45,7 @@ const EditComponentOne = ({
     displayPosition === "right" ? `00 ${displaySymbol}` : `${displaySymbol} 00`;
 
   const handleField = (field) => (e) => {
-    const value = e.target.value;
+    const value = inputWords(field, current?.[field], e.target.value);
     setTranslations((prev) => {
       const updatedLangData = {
         ...prev[langId],
@@ -100,13 +101,18 @@ const EditComponentOne = ({
           className={langId === defaultLangId ? "requiredInputLabel" : ""}
         >
           {t("title")}
+          <span id="listing-name-words" className="ms-2 text-xs font-normal" style={{color: countWords(current.name) >= wordLimits.name ? "#a33a16" : "#526174"}}>
+            {countWords(current.name)}/{wordLimits.name} words
+          </span>
         </Label>
         <Input
           type="text"
           name="title"
           id="title"
+          aria-describedby="listing-name-words"
           placeholder={t("enterTitle")}
           value={current.name || ""}
+          aria-invalid={countWords(current.name) > wordLimits.name}
           onChange={handleField("name")}
         />
       </div>
@@ -116,12 +122,17 @@ const EditComponentOne = ({
           className={langId === defaultLangId ? "requiredInputLabel" : ""}
         >
           {t("description")}
+          <span id="listing-description-words" className="ms-2 text-xs font-normal" style={{color: countWords(current.description) >= wordLimits.description ? "#a33a16" : "#526174"}}>
+            {countWords(current.description)}/{wordLimits.description} words
+          </span>
         </Label>
         <Textarea
           name="description"
           id="description"
+          aria-describedby="listing-description-words"
           placeholder={t("enterDescription")}
           value={current.description || ""}
+          aria-invalid={countWords(current.description) > wordLimits.description}
           onChange={handleField("description")}
         />
       </div>
@@ -287,3 +298,4 @@ const EditComponentOne = ({
 };
 
 export default EditComponentOne;
+// CAHUBB_LISTING_WORDS_15_100

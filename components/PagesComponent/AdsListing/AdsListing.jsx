@@ -21,6 +21,7 @@ import {
   validateExtraDetails,
 } from "@/utils";
 import { toast } from "sonner";
+import { invalidWords, shorten, wordLimits } from "@/lib/caListingWords.mjs";
 import ComponentThree from "./ComponentThree";
 import ComponentFour from "./ComponentFour";
 import ComponentFive from "./ComponentFive";
@@ -430,6 +431,14 @@ const AdsListing = () => {
   const isNegative = (n) => Number(n) < 0;
 
   const handleFullSubmission = () => {
+    const invalid = invalidWords(translations);
+    if (invalid) {
+      const selected = typeof defaultLangId === "number" && /^\d+$/.test(invalid.language) ? Number(invalid.language) : invalid.language;
+      setLangId(selected);
+      setStep(2);
+      toast.error(invalid.message);
+      return;
+    }
     const {
       name,
       description,
@@ -713,8 +722,13 @@ const AdsListing = () => {
               setOtherImages={setOtherImages}
               onManual={() => setListingMethod("manual")}
               onCreateDraft={(draft) => {
-                const name = String(draft.name || "").trim();
-                const description = String(draft.description || "").trim();
+                const originalTitle = String(draft.name || "").trim();
+                const originalDescription = String(draft.description || "").trim();
+                const name = shorten(originalTitle, wordLimits.name);
+                const description = shorten(originalDescription, wordLimits.description);
+                if (name !== originalTitle || description !== originalDescription) {
+                  toast("AI draft shortened to fit word limits. Review it before posting.");
+                }
                 const price = String(draft.price || "").trim();
 
                 if (!defaultLangId) return "Listing language is not ready.";
@@ -919,3 +933,4 @@ const AdsListing = () => {
 };
 
 export default Checkauth(AdsListing);
+// CAHUBB_LISTING_WORDS_15_100
