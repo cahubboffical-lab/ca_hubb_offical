@@ -160,7 +160,7 @@ const BlogDetailPage = ({ slug }) => {
                   <div>
                     {blogData?.translated_tags && (
                       <div className="flex gap-2 items-center flex-wrap justify-end">
-                        {blogData?.translated_tags?.map((e) => (
+                        {blogData?.translated_tags?.filter((e) => typeof e === "string" && e.trim()).map((e) => (
                           <Badge
                             key={e}
                             variant="outline"

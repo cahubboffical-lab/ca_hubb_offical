@@ -196,3 +196,117 @@
 /* CA HUBB Short Stay complete frontend scope */
 .pv-stays-responsive{color:#09243e;--primary:#09243e;--primary-color:#09243e;--ca-brand-gold:#ecae40}
 .pv-stays-responsive .text-gold{color:#ac7419}.pv-stays-responsive .bg-gold{background:#ecae40;color:#09243e}.pv-stays-responsive .border-gold,.pv-stays-responsive .hover\:border-gold:hover{border-color:#ecae40}.pv-stays-responsive .bg-primary{background-color:#09243e;color:#fff}.pv-stays-responsive .text-primary{color:#09243e}.pv-stays-responsive .bg-card{background-color:#fff}.pv-stays-responsive .text-muted-foreground{color:#52677b}.pv-stays-responsive .pv-stay-search-submit,.pv-stays-responsive .pv-primary-button{background:#09243e!important;color:#fff!important;border-radius:10px}.pv-stays-responsive .pv-primary-button:hover:not(:disabled),.pv-stays-responsive .pv-stay-search-submit:hover:not(:disabled){background:#163d5b!important}.pv-stays-responsive button:focus-visible,.pv-stays-responsive a:focus-visible,.pv-stays-responsive select:focus-visible{outline:2px solid #ecae40;outline-offset:2px}.pv-stays-responsive .cah-stays-hero{min-height:155px}.pv-stays-responsive .leaflet-container{z-index:0}.pv-stays-responsive main{min-height:0}.pv-stays-responsive .cah-offline-notice{background:#fff7e8;border:1px solid #ecd5a4;padding:12px;border-radius:10px;color:#78551a}
+
+/* CAHUBB STAY STACKING FIX START */
+
+.pv-stays-responsive .pv-stay-compact-search {
+    position: relative;
+    z-index: 34 !important;
+}
+
+/* CAHUBB STAY STACKING FIX END */
+
+
+/* CAHUBB STAY SPACING START */
+
+/* Consistent outer page alignment */
+.pv-stays-responsive > main {
+    padding: 24px 0 40px !important;
+    box-sizing: border-box;
+}
+
+.pv-stays-responsive > main > div:is(
+    .max-w-3xl,
+    .max-w-5xl,
+    .max-w-6xl,
+    .max-w-7xl,
+    .max-w-\[1180px\]
+) {
+    width: 100% !important;
+    max-width: 80rem !important;
+    margin-inline: auto !important;
+    padding-inline: 32px !important;
+    box-sizing: border-box;
+}
+
+/* Common dashboard heading treatment */
+.pv-stays-responsive > main > div > header:has(> h1),
+.pv-stays-responsive > main > div > div.mb-8:has(> h1),
+.pv-stays-responsive > main > header:has(> h1) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 155px;
+    padding: 32px !important;
+    margin-bottom: 24px !important;
+    border-radius: 16px;
+    border: 0;
+    background: linear-gradient(
+        120deg,
+        #eef2f7,
+        #f7f4ed
+    ) !important;
+    box-shadow: none !important;
+    color: #09243e;
+}
+
+/* Consistent page heading typography */
+.pv-stays-responsive > main > div > header > h1,
+.pv-stays-responsive > main > div > div.mb-8 > h1,
+.pv-stays-responsive > main > header > h1 {
+    font-size: clamp(25px, 2.4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+    color: #09243e;
+}
+
+/* Match homepage banner dimensions */
+.pv-stays-responsive .cah-stays-hero {
+    min-height: 155px;
+    padding: 32px !important;
+    border-radius: 16px;
+}
+
+/* Responsive container spacing */
+@media (max-width: 1023px) {
+    .pv-stays-responsive > main > div:is(
+        .max-w-3xl,
+        .max-w-5xl,
+        .max-w-6xl,
+        .max-w-7xl,
+        .max-w-\[1180px\]
+    ) {
+        padding-inline: 24px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .pv-stays-responsive > main {
+        padding-top: 16px !important;
+    }
+
+    .pv-stays-responsive > main > div:is(
+        .max-w-3xl,
+        .max-w-5xl,
+        .max-w-6xl,
+        .max-w-7xl,
+        .max-w-\[1180px\]
+    ) {
+        padding-inline: 16px !important;
+    }
+
+    .pv-stays-responsive > main > div > header:has(> h1),
+    .pv-stays-responsive > main > div > div.mb-8:has(> h1),
+    .pv-stays-responsive > main > header:has(> h1),
+    .pv-stays-responsive .cah-stays-hero {
+        padding: 22px !important;
+        min-height: 135px;
+        border-radius: 14px;
+    }
+}
+
+/* CAHUBB STAY SPACING END */
+

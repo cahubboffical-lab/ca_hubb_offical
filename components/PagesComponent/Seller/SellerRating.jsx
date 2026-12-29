@@ -10,7 +10,7 @@ const SellerRating = ({ ratingsData, seller, isLoadMoreReview, reviewHasMore, re
     return (
         ratingsData?.data?.length > 0 ?
             <>
-                <RatingsSummary averageRating={seller?.average_rating} reviews={ratingsData?.data} />
+                <RatingsSummary averageRating={seller?.average_rating} reviews={ratingsData?.data} totalReviews={ratingsData?.total ?? seller?.reviews_count} />
                 <div className='flex flex-col gap-4 bg-muted p-4 rounded-lg'>
                     {ratingsData?.data?.map((rating) => (
                         <SellerReviewCard key={rating.id} rating={rating} />

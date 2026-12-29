@@ -2,13 +2,17 @@
 import { productSeoPath } from "@/lib/seo-product-url";
 
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { settingsData } from "@/redux/reducer/settingSlice";
 import { X, Send, Bot, ExternalLink } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { allItemApi } from "@/utils/api";
+import { parseIntent } from "@/lib/chatbot/intent-parser.mjs";
+import { retrieveKnowledge } from "@/lib/chatbot/retrieval.mjs";
+import { searchPath } from "@/lib/seo-search-url";
 
 // Deliberately NOT a general AI service: only verified routes and
 // platform capabilities visible in CA HUBB's existing source are answered.
@@ -75,6 +79,13 @@ function TypewriterLabel({ lines, className }) {
 }
 
 export default function CAHubbHelpDock() {
+  const pathname = usePathname();
+  const isInspectionService = [
+    "/services/car-inspection",
+    "/services/auction-sheet-verification",
+    "/motors/car-inspection"
+  ].includes(pathname?.replace(/\/$/, ""));
+  const isPlotFinder = pathname?.replace(/\/$/, "") === "/property/tools/plot-finder";
   const settings = useSelector(settingsData);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -82,65 +93,187 @@ export default function CAHubbHelpDock() {
   const [loading, setLoading] = useState(false);
   // User-specified CA HUBB WhatsApp number: 03238408148 -> Pakistan E.164 digits.
   const officialNumber = "923238408148";
-  const ask = async (value) => {
-    const question = String(value || "").trim().slice(0, 300);
-    if (!question || loading) return;
-    const lang = languageFor(question);
-    setDraft("");
-    setMessages((items) => [...items.slice(-12), { from: "user", text: question }]);
 
-    if (listingIntent(question)) {
-      setLoading(true);
-      try {
-        const response = await allItemApi.getItems({search: listingSearchTerm(question), page: 1, limit: 5});
-        if (response?.data?.error === true) throw new Error("Listing API returned an error");
-        const rawItems = Array.isArray(response?.data?.data?.data)
-          ? response.data.data.data
-          : Array.isArray(response?.data?.data)
-            ? response.data.data
-            : Array.isArray(response?.data?.items)
-              ? response.data.items
-              : null;
-        if (!Array.isArray(rawItems)) throw new Error("Unexpected listing API response");
-        const listings = rawItems.slice(0, 5).map(extractListing);
-        const text = listings.length
-          ? (lang === "ur"
-              ? `CA HUBB par ${listings.length} public ads mili hain. Latest price aur availability detail page par confirm karein.`
-              : `Found ${listings.length} public CA HUBB listings. Please confirm the current price and availability on each detail page.`)
-          : (lang === "ur"
-              ? "Is search par filhaal koi public ad nahi mili. Browse Listings par dobara try karein."
-              : "No public listings found for this search. Please try Browse Listings.");
-        setMessages((items) => [...items.slice(-12), {
-          from: "bot", text, listings, href: `/ads?query=${encodeURIComponent(question)}`, label: lang === "ur" ? "Tamam results dekhein" : "View all results"
-        }]);
-      } catch (_error) {
-        setMessages((items) => [...items.slice(-12), {
-          from: "bot", text: lang === "ur"
-            ? "CA HUBB listings filhaal load nahi ho rahi hain. Main koi price ya ad guess nahi karunga. Browse Listings par try karein."
-            : "CA HUBB listings are temporarily unavailable. I won't guess any prices or ads. Please try Browse Listings.",
-          href: `/ads?query=${encodeURIComponent(question)}`, label: lang === "ur" ? "Ads search karein" : "Search CA HUBB ads"
-        }]);
-      } finally {
-        setLoading(false);
+  // CAHUBB_CHATBOT_INTEGRATION_V25
+  const searchContext = useRef(null);
+  const requestLock = useRef(false);
+
+  const ask = async (value) => {
+    const question = String(value || "").trim().slice(0,300);
+
+    if (!question || requestLock.current) return;
+
+    const lang = languageFor(question);
+    const roman = lang === "ur";
+
+    const reply = (message) => setMessages(items =>
+      [...items.slice(-12), {from:"bot", ...message}]
+    );
+
+    setDraft("");
+    setMessages(items =>
+      [...items.slice(-12), {from:"user", text:question}]
+    );
+
+    let intent = parseIntent(question);
+    const knowledge = retrieveKnowledge(question);
+
+    const followUp =
+      /^(?:show me |show )?(?:cheaper|less expensive|sasti|sasta)(?: options| ones)?[?.!]*$/i.test(question);
+
+    const budgetOnly =
+      /^(?:under|below|above|over|up to|between|budget)\b/i.test(question)
+      && !intent.group && !intent.search;
+
+    if ((followUp || budgetOnly) && searchContext.current) {
+      intent = {
+        ...searchContext.current,
+        ...(budgetOnly ? {
+          min_price: intent.min_price,
+          max_price: intent.max_price
+        } : {})
+      };
+
+      if (followUp) {
+        reply({
+          text: roman
+            ? "Apna naya maximum budget batayein, misal ke taur par under 50k."
+            : "What is your new maximum budget? For example, under 50k."
+        });
+        return;
       }
+    }
+
+    if (intent.intent === "knowledge" && knowledge) {
+      reply({
+        text: roman ? knowledge.romanUrdu : knowledge.en,
+        href: knowledge.href,
+        label: knowledge.title
+      });
       return;
     }
 
-    const lower = question.toLowerCase();
-    const match = FAQ.find((item) => item.keys.some((key) => {
-      const needle = key.toLowerCase();
-      return lower === needle || lower.startsWith(`${needle} `) || lower.endsWith(` ${needle}`) || lower.includes(` ${needle} `);
-    }));
-    const response = match || {
-      en: "I can help with verified CA HUBB listings, website features and services only. For anything else, please contact CA HUBB Support.",
-      ur: "Main sirf CA HUBB ki listings, website features aur services ke baare mein madad kar sakta hoon. Mazeed madad ke liye Support se rabta karein.",
-      href: "/contact-us", label: "CA HUBB Support"
-    };
-    setMessages((items) => [...items.slice(-12), { from: "bot", text: response[lang], href: response.href, label: response.label }]);
+    if (intent.intent !== "listing") {
+      reply({
+        text: roman
+          ? "Is sawal ka verified jawab abhi available nahi hai. CA HUBB Support se rabta karein."
+          : "I do not have a verified answer to this question yet. Please contact CA HUBB Support.",
+        href: "/contact-us",
+        label: "Contact Support"
+      });
+      return;
+    }
+
+    if (!intent.search && !intent.city &&
+        intent.min_price === undefined &&
+        intent.max_price === undefined) {
+      reply({
+        text: "Which product or category are you looking for?",
+        href: "/ads",
+        label: "Browse Listings"
+      });
+      return;
+    }
+
+    const params = new URLSearchParams();
+
+    if (intent.search) params.set("query", intent.search);
+    if (intent.city) params.set("city", intent.city);
+    if (intent.min_price !== undefined)
+      params.set("min_price", String(intent.min_price));
+    if (intent.max_price !== undefined)
+      params.set("max_price", String(intent.max_price));
+
+    const href = searchPath(params);
+
+    searchContext.current = {...intent};
+    requestLock.current = true;
+    setLoading(true);
+
+    try {
+      const response = await allItemApi.getItems({
+        search: intent.search || undefined,
+        city: intent.city,
+        min_price: intent.min_price,
+        max_price: intent.max_price,
+        page: 1,
+        limit: 5
+      });
+
+      if (response?.data?.error === true)
+        throw new Error("Listing API error");
+
+      const raw = Array.isArray(response?.data?.data?.data)
+        ? response.data.data.data
+        : Array.isArray(response?.data?.data)
+          ? response.data.data
+          : response?.data?.items;
+
+      if (!Array.isArray(raw))
+        throw new Error("Unexpected API response");
+
+      const listings = raw
+        .filter(item => {
+          const status = String(item?.status || "").toLowerCase();
+
+          if (["pending","rejected","inactive","sold out",
+               "sold_out","draft","expired","deleted"].includes(status))
+            return false;
+
+          if (intent.city &&
+              String(item?.city || "").toLowerCase() !==
+              intent.city.toLowerCase())
+            return false;
+
+          if (intent.min_price !== undefined ||
+              intent.max_price !== undefined) {
+            const price = Number(item?.price);
+
+            if (!Number.isFinite(price) || price <= 0)
+              return false;
+
+            if (intent.min_price !== undefined &&
+                price < intent.min_price) return false;
+
+            if (intent.max_price !== undefined &&
+                price > intent.max_price) return false;
+          }
+
+          return true;
+        })
+        .map(extractListing)
+        .filter(item => item.href)
+        .slice(0,5);
+
+      reply({
+        text: listings.length
+          ? (roman
+              ? "Aap ki requirements ke mutabiq available listings neeche hain. Latest details listing page par confirm karein."
+              : "Here are listings returned for your requirements. Confirm current availability on the listing page.")
+          : (roman
+              ? "Is search mein matching listing nahi mili. Budget barha kar ya doosri city select karke try karein."
+              : "No matching listings were returned. Try increasing your budget or changing the location."),
+        listings,
+        href,
+        label: roman ? "Search results dekhein" : "View search results"
+      });
+
+    } catch (error) {
+      reply({
+        text: roman
+          ? "Listings filhaal load nahi ho rahi hain. Dobara try karein."
+          : "Listings are temporarily unavailable. Please try again.",
+        href,
+        label: "Open marketplace search"
+      });
+    } finally {
+      requestLock.current = false;
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="cah-v27-dock" aria-label="CA HUBB support options">
+    <div className={`cah-v27-dock${isPlotFinder ? " cah-plot-support" : ""}${isInspectionService ? " cah-service-support-v19" : ""}`} aria-label="CA HUBB support options">
       {open && <section className="cah-v27-chat" aria-label="CA HUBB help chat">
         <div className="cah-v27-chat-head"><span><Bot size={19} aria-hidden="true" /> CA HUBB Support</span><button type="button" aria-label="Close CA HUBB chat" onClick={() => setOpen(false)}><X size={18}/></button></div>
         <p className="cah-v27-chat-note">Official CA HUBB Website Assistance · English & Roman Urdu</p>

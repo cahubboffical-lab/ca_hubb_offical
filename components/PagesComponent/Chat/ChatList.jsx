@@ -47,7 +47,7 @@ const ChatList = ({
         </div>
       )}
 
-      <div className="flex items-center">
+      <div className="flex items-center" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))"}}>
         <CustomLink
           href={`/chat?activeTab=selling`}
           className={`py-4 flex-1 text-center border-b ${activeTab === "selling" ? "border-primary" : ""
@@ -63,6 +63,9 @@ const ChatList = ({
           scroll={false}
         >
           {t("buying")}
+        </CustomLink>
+        <CustomLink href="/chat?activeTab=short-stay" className="py-4 flex-1 text-center border-b" scroll={false}>
+          Short Stay
         </CustomLink>
       </div>
       <div className="flex-1 overflow-y-auto" id="chatList">

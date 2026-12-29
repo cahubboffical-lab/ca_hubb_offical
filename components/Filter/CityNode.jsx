@@ -28,8 +28,10 @@ const CityNode = ({ city, country, state }) => {
   const selectedArea = searchParams.get("area") || "";
 
   const isSelected = useMemo(() => {
-    return city?.latitude === lat && city?.longitude === lng && !selectedArea;
-  }, [lat, lng]);
+    return selectedCity === city?.name && !selectedArea &&
+      (!searchParams.get("state") || searchParams.get("state") === state?.name) &&
+      (!searchParams.get("country") || searchParams.get("country") === country?.name);
+  }, [selectedCity, selectedArea, city, state, country, searchParams]);
 
   const shouldExpand = selectedCity === city?.name && selectedArea;
 
@@ -96,6 +98,7 @@ const CityNode = ({ city, country, state }) => {
     newSearchParams.delete("area");
     newSearchParams.delete("areaId");
     newSearchParams.delete("km_range");
+    newSearchParams.delete("page");
     window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
   };
 

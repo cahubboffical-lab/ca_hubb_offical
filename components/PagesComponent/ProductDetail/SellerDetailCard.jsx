@@ -1,3 +1,4 @@
+import SellerRatingDisplay from "../Reviews/SellerRatingDisplay";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { MdVerifiedUser } from "react-icons/md";
@@ -120,20 +121,10 @@ const SellerDetailCard = ({ productDetails, setProductDetails }) => {
               >
                 {productDetails?.user?.name}
               </CustomLink>
-              {productDetails?.user?.reviews_count > 0 &&
-                productDetails?.user?.average_rating && (
-                  <div className="flex items-center gap-1 text-sm">
-                    <IoMdStar size={20} className="text-black" />
-                    <p className="flex">
-                      {Number(productDetails?.user?.average_rating).toFixed(2)}
-                    </p>{" "}
-                    |{" "}
-                    <p className="flex text-sm ">
-                      {productDetails?.user?.reviews_count}
-                    </p>{" "}
-                    {t("ratings")}
-                  </div>
-                )}
+              <SellerRatingDisplay
+                averageRating={productDetails?.user?.average_rating}
+                count={productDetails?.user?.reviews_count}
+              />
               {productDetails?.user?.show_personal_details === 1 &&
                 productDetails?.user?.email && (
                   <Link

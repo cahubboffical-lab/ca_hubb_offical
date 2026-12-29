@@ -1,4 +1,5 @@
 'use client';
+import { ElectronicsCategories, SellElectronics } from "./ElectronicsSections";
 import CAHubbMobileTapFixV76 from "@/components/Common/CAHubbMobileTapFixV76";
 import CAHubbToolsV30 from "./CAHubbToolsV30";
 import CAHubbSpotlightV32 from "@/components/Common/CAHubbSpotlightV32"; // CAH-V74-MOUNT
@@ -27,6 +28,8 @@ const OfferSlider = dynamic(() => import("./OfferSlider"), {
 });
 
 const Home = ({ heroMode = "home" }) => {
+  // CAHUBB_ELECTRONICS_V1
+  const isElectronics = heroMode === "electronics";
   const KmRange = useSelector(getKilometerRange);
   const cityData = useSelector(getCityData);
   const currentLanguageCode = useSelector(getCurrentLangCode);
@@ -37,6 +40,7 @@ const Home = ({ heroMode = "home" }) => {
   const allEmpty = featuredData?.every((ele) => ele?.section_data.length === 0);
 
   useEffect(() => {
+    if (isElectronics) return;
     const fetchSliderData = async () => {
       let params = {};
       if (cityData?.city) {
@@ -59,9 +63,10 @@ const Home = ({ heroMode = "home" }) => {
       }
     };
     fetchSliderData();
-  }, [cityData?.city, cityData?.state, cityData?.country]);
+  }, [cityData?.city, cityData?.state, cityData?.country, isElectronics]);
 
   useEffect(() => {
+    if (isElectronics) return;
     let active = true;
     const fetchFeaturedSectionData = async () => {
       setFeaturedData([]);
@@ -100,6 +105,28 @@ const Home = ({ heroMode = "home" }) => {
     fetchFeaturedSectionData();
     return () => { active = false; };
   }, [cityData.lat, cityData.long, cityData.areaId, cityData.city, cityData.state, cityData.country, KmRange, currentLanguageCode, heroMode]);
+  if (isElectronics) {
+    return (
+      <div className="ca-elite-home">
+        <CAHubbMobileTapFixV76 />
+        <CAHubbSpotlightV32 />
+        <SignatureHero mode={heroMode} />
+        <ElectronicsCategories />
+        <div className="ca-bento-after-hero">
+          <div className="ca-bento-market-row">
+            <AllItems
+              key={heroMode}
+              cityData={cityData}
+              KmRange={KmRange}
+              category="electronics"
+            />
+          </div>
+        </div>
+      <SellElectronics />
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="ca-elite-home">

@@ -1,7 +1,7 @@
 "use client";
 import { MapPin, ExternalLink } from "lucide-react";
 export default function StayNeighborhoodMap({ city, area, }) {
-    const publicArea = [area.trim(), city.trim(), "Pakistan"]
+    const publicArea = [typeof area === "string" ? area.trim() : "", typeof city === "string" ? city.trim() : "", "Pakistan"]
         .filter(Boolean)
         .join(", ");
     const mapQuery = encodeURIComponent(publicArea);

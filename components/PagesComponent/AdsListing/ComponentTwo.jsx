@@ -219,13 +219,17 @@ const ComponentTwo = ({
                 {t("price")}
               </Label>
               <Input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
                 name="price"
                 id="price"
-                min={0}
                 placeholder={placeholderLabel}
                 value={current.price || ""}
-                onChange={handleField("price")}
+                onChange={(e) => {
+                  e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
+                  handleField("price")(e);
+                }}
               />
             </div>
           )}

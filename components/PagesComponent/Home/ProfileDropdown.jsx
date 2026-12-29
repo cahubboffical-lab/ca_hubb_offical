@@ -77,6 +77,9 @@ const ProfileDropdown = ({ IsLogout, setIsLogout }) => {
           {t("myAds")}
         </DropdownMenuItem>
 
+        {/* cahubb-short-stay-account-links */}
+        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/host")}><LiaAdSolid size={16}/>My Short Stays</DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/requests")}><BiReceipt size={16}/>My Stay Bookings</DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer"
           onClick={() => navigate("/favorites")}

@@ -1,3 +1,4 @@
+import SellerRatingDisplay from "../Reviews/SellerRatingDisplay";
 import { Badge } from "@/components/ui/badge";
 import { MdOutlineMailOutline, MdVerifiedUser } from "react-icons/md";
 import { IoMdStar } from "react-icons/io";
@@ -64,13 +65,11 @@ const SellerDetailCard = ({ seller, ratings }) => {
 
         <div className="text-center w-full">
           <h3 className="text-xl font-bold">{seller?.name}</h3>
-          <div className="flex items-center justify-center gap-1 text-sm mt-1">
-            <IoMdStar />
-            <span>
-              {Number(seller?.average_rating).toFixed(2)} |{" "}
-              {ratings?.data?.length} {t("ratings")}
-            </span>
-          </div>
+          <SellerRatingDisplay
+            averageRating={seller?.average_rating}
+            count={ratings?.total ?? seller?.reviews_count ?? ratings?.data?.length}
+            centered
+          />
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { formatJobSalary } from "@/lib/job-salary.mjs";
 import { formatDateMonthYear, t } from "@/utils/index";
 import { FaHeart, FaRegCalendarCheck, FaRegHeart } from "react-icons/fa";
 import { manageFavouriteApi } from "@/utils/api";
@@ -23,7 +24,7 @@ const ProductDetailCard = ({ productDetails, setProductDetails }) => {
 
   const isJobCategory = Number(productDetails?.category?.is_job_category) === 1;
   const price = isJobCategory
-    ? productDetails?.formatted_salary_range
+    ? formatJobSalary(productDetails)
     : productDetails?.formatted_price;
 
   const handleLikeItem = async () => {
@@ -50,7 +51,7 @@ const ProductDetailCard = ({ productDetails, setProductDetails }) => {
   return (
     <div className="flex flex-col gap-4 border p-4 rounded-lg">
       <div className="flex justify-between max-w-full">
-        <div className="flex flex-col gap-2">
+        <div className={isJobCategory ? "flex flex-col gap-2 min-w-0 flex-1" : "flex flex-col gap-2"}>
           <h1
             className="text-2xl font-medium word-break-all line-clamp-2"
             title={translated_item?.name || productDetails?.name}
@@ -58,7 +59,7 @@ const ProductDetailCard = ({ productDetails, setProductDetails }) => {
             {translated_item?.name || productDetails?.name}
           </h1>
           <h2
-            className="text-primary text-3xl font-bold break-all text-balance line-clamp-2"
+            className={isJobCategory ? "text-primary font-bold cah-job-salary" : "text-primary text-3xl font-bold break-all text-balance line-clamp-2"}
             title={price}
           >
             {price}
@@ -93,3 +94,5 @@ const ProductDetailCard = ({ productDetails, setProductDetails }) => {
 };
 
 export default ProductDetailCard;
+
+// CAHUBB_JOB_SALARY_V16

@@ -1,3 +1,4 @@
+import { formatJobSalary } from "@/lib/job-salary.mjs";
 import { productSeoPath } from "@/lib/seo-product-url";
 import { formatDateMonthYear, t } from "@/utils/index";
 import { FaBriefcase, FaRegCalendarCheck, FaRegHeart } from "react-icons/fa";
@@ -42,7 +43,7 @@ const MyAdsListingDetailCard = ({ productDetails }) => {
       productDetails?.status === "sold out");
 
   const price = isJobCategory
-    ? productDetails?.formatted_salary_range
+    ? formatJobSalary(productDetails)
     : productDetails?.formatted_price;
 
   const deleteAd = async () => {
@@ -85,9 +86,9 @@ const MyAdsListingDetailCard = ({ productDetails }) => {
               />
             )}
           </div>
-          <div className="flex justify-between items-end w-full">
+          <div className={isJobCategory ? "flex flex-wrap justify-between items-end w-full gap-2" : "flex justify-between items-end w-full"}>
             <h2
-              className="text-primary text-3xl font-bold break-all text-balance line-clamp-2"
+              className={isJobCategory ? "text-primary font-bold cah-job-salary" : "text-primary text-3xl font-bold break-all text-balance line-clamp-2"}
               title={price}
             >
               {price}
@@ -160,3 +161,5 @@ const MyAdsListingDetailCard = ({ productDetails }) => {
 };
 
 export default MyAdsListingDetailCard;
+
+// CAHUBB_JOB_SALARY_V16

@@ -129,32 +129,33 @@ const HeaderCategories = ({ cateData }) => {
                           style={{
                             width: containerRef?.current?.offsetWidth - 32,
                           }}
-                          className="flex overflow-x-auto"
+                          className="cah-v24-category-panel"
                         >
-                          <div className="w-[20%] p-4 bg-muted">
-                            <div className="flex gap-1">
-                              <CustomImage
-                                src={category?.image}
-                                alt={category?.translated_name}
-                                width={22}
-                                height={22}
-                                className="w-22 h-auto aspect-square"
-                              />
-                              <p className="font-bold">
-                                {category?.translated_name}
-                              </p>
-                            </div>
+                          {/* CAHUBB_CATEGORY_DROPDOWN_V24 */}
+                          <div className="cah-v24-category-heading">
+                            <p className="font-bold">
+                              {category?.translated_name}
+                            </p>
+                          </div>
+                          <div className="cah-v24-category-art">
+                            <CustomImage
+                              src={category?.image}
+                              alt={category?.translated_name}
+                              width={240}
+                              height={200}
+                              className="cah-v24-category-image"
+                            />
                           </div>
 
-                          <div className="w-[80%] p-4">
+                          <div className="cah-v24-category-links p-4">
                             <div className={
   category?.subcategories?.some((item) =>
     /motorcycl|scooter/i.test(
       String(item?.translated_name || item?.slug || "")
     )
   )
-    ? "grid grid-cols-2 gap-x-6 gap-y-4 items-start w-[420px] max-w-full"
-    : "flex flex-col flex-wrap w-min gap-8 h-[30vh] max-h-[30vh]"
+    ? "cah-v24-category-grid"
+    : "cah-v24-category-grid"
 }>
                               {/* <CustomLink
                                 href={cleanCategoryUrl(`/ads?category=${category.slug}`)}

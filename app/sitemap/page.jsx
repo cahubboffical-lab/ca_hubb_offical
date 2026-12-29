@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { publicSitemapLinks } from "@/lib/sitemap-public-links";
 import categoryMap from "@/lib/seo-category-map.json";
 
 export const metadata = {
@@ -26,6 +27,7 @@ const sections = [
     title: "Marketplace",
     links: [
       ["Browse All Ads", "/ads"],
+      ...publicSitemapLinks,
       ...categoryMap.filter(c => c.root).map(c => [c.name, `/ads/${encodeURIComponent(c.alias)}`]),
     ],
   },

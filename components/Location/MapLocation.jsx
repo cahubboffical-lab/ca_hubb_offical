@@ -23,7 +23,6 @@ import { usePathname } from "next/navigation";
 import { CurrentLanguageData, getIsRtl } from "@/redux/reducer/languageSlice";
 import { useNavigate } from "../Common/useNavigate";
 import useGetLocation from "../Layout/useGetLocation";
-import HeroCityPicker from "./HeroCityPicker";
 import {hasCoordinates} from "../PagesComponent/Home/heroLocation.mjs";
 
 const GetLocationWithMap = dynamic(() => import("./GetLocationWithMap"), {
@@ -56,6 +55,7 @@ const MapLocation = ({
   const isRTL = useSelector(getIsRtl);
   const { fetchLocationData } = useGetLocation();
   const cityMode = heroMode && selectedCity?.searchMode === 'city';
+  const validPosition = hasCoordinates(selectedCity);
   const heroMin = Math.max(0,Number(min_range)||0);
   const heroMax = Math.max(heroMin,Number(max_range)>0?Number(max_range):50);
   const effectiveRange = heroMode ? Math.min(heroMax,Math.max(heroMin,Number(KmRange)||heroMin||50)) : KmRange;
@@ -178,7 +178,14 @@ const MapLocation = ({
           <SearchAutocomplete
             saveOnSuggestionClick={false}
             OnHide={OnHide}
-            setSelectedLocation={selectMapAddress}
+            unifiedSearch={heroMode}
+            setSelectedLocation={data => {
+              if (heroMode && data?.searchMode === "city") {
+                chooseCity(data);
+              } else {
+                selectMapAddress(data);
+              }
+            }}
           />
         </div>
 
@@ -201,13 +208,31 @@ const MapLocation = ({
           </>
         )}
       </div>
-      {heroMode && <HeroCityPicker selected={selectedCity} onSelect={chooseCity}/>}
       <GetLocationWithMap
+        explicitSelection={heroMode}
         KmRange={cityMode ? 0 : effectiveRange}
         position={{ lat: selectedCity?.lat, lng: selectedCity?.long }}
         getLocationWithMap={getLocationWithMap}
       />
-      {cityMode ? <p className="text-sm text-[#52677b]">City-wide search selected. Click the map or use Current Location to search within a radius instead.</p> : <div className="flex flex-col gap-4">
+      {heroMode && cityMode && validPosition && (
+        <button
+          type="button"
+          className="rounded-md border px-3 py-2 text-sm text-[#09243e]"
+          onClick={() => selectMapAddress(selectedCity)}
+        >
+          Search within a nearby range
+        </button>
+      )}
+      {heroMode && cityMode && !validPosition && (
+        <p className="text-sm text-[#52677b]">
+          City coordinates unavailable. Select a point on the map to use nearby range.
+        </p>
+      )}
+      {heroMode && !validPosition && !cityMode ? (
+        <p className="text-sm text-[#52677b]">Select a location to enable nearby range.</p>
+      ) : cityMode ? (
+        <p className="text-sm text-[#52677b]">City-wide search selected.</p>
+      ) : <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 justify-between">
           <span>{t("rangeLabel")}</span>
           <span>{effectiveRange} KM</span>

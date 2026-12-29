@@ -3,7 +3,8 @@
 import Loading from "@/app/loading";
 /* eslint-disable @next/next/no-img-element -- Gallery uses remote owner-uploaded image URLs and local sample assets. */
 import Link from "next/link";
-import { getBookingSettings } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
+import { laravelBookingApi, buildLaravelQuotePayload } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
+import { ReserveFromQuote } from "@/components/PagesComponent/ShortStay/core/StayLifecycleActions";
 import ActiveReservationBanner from "@/components/PagesComponent/ShortStay/shared/ActiveReservationBanner";
 import { sendStayRequest } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
 import VerifiedStayReviews from "../requests/VerifiedStayReviews";
@@ -11,7 +12,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Bath, BedDouble, Check, ChevronLeft, ChevronRight, Images, MapPin, ShieldCheck, Users, X, Wifi, Snowflake, CookingPot, CarFront, Tv, PlugZap, BriefcaseBusiness, Waves, WashingMachine, Fan, Refrigerator, ShowerHead } from "lucide-react";
 import StayDateCalendar from "./StayDateCalendar";
-import { doc, getDoc } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
+import { readPublicStay } from "@/components/PagesComponent/ShortStay/core/offlineBackend";
 import { firebaseAuth, firebaseDb } from "@/components/PagesComponent/ShortStay/core/offlineAuth";
 import { staysFirebaseEnabled } from "@/components/PagesComponent/ShortStay/core/stays-domain";
 import { demoStays, formatPkr, demoStayExtras } from "@/components/PagesComponent/ShortStay/core/stays-demo";
@@ -373,7 +374,7 @@ function AmenityIcon({ name }) {
 export default function StayDetailPage() {
     /* PV_RESERVE_DATE_VALIDATION_V1 */
     const [reserveDateError, setReserveDateError] = useState(false);
-    const [bookingSettings, setBookingSettings] = useState(null);
+    const [liveQuote, setLiveQuote] = useState(null);
     const [policyError, setPolicyError] = useState("");
     const [categoryId, setCategoryId] = useState("");
     const [quantity, setQuantity] = useState(1);
@@ -391,38 +392,130 @@ export default function StayDetailPage() {
     const [checkIn, setCheckIn] = useState("");
     const [checkOut, setCheckOut] = useState("");
     const [guests, setGuests] = useState(1);
+    const [children,setChildren]=useState(0), [infants,setInfants]=useState(0), [pets,setPets]=useState(0);
     const [guestSeed, setGuestSeed] = useState(0);
     const [message, setMessage] = useState("");
     const [requestError, setRequestError] = useState("");
     const [requestSent, setRequestSent] = useState(false);
     useEffect(() => {
         let cancelled = false;
+        setLoading(true);setStay(null);setError("");setLiveQuote(null);setChildren(0);setInfants(0);setPets(0);
         async function load() {
-            if (!staysFirebaseEnabled) {
-                const found = toDemo(id);
-                if (!cancelled) {
-                    setStay(found);
-                    setLoading(false);
-                }
-                return;
-            }
             try {
-                const snapshot = await getDoc(doc(firebaseDb, "stayListings", id));
-                const data = snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
-                if (!cancelled) {
-                    if (data?.approvalStatus === "approved" && snapshot.data()?.active !== false && snapshot.data()?.isActive !== false && snapshot.data()?.accountStatus !== "inactive")
-                        setStay(toLive(data));
-                    else
-                        setError("This listing is unavailable or has not been approved.");
+                const data = await readPublicStay(id);
+
+                if (cancelled) return;
+
+                if (!data) {
+                    setError("This listing is unavailable or has not been approved.");
+                    return;
                 }
-            }
-            catch {
+
+                const units = data.units || [];
+
+                const rates = units
+                    .flatMap(unit => unit.pricing || [])
+                    .filter(p => p.plan_type === "nightly")
+                    .map(p => Number(p.amount))
+                    .filter(n => Number.isFinite(n) && n > 0);
+
+                const photos = [...(data.images || [])]
+                    .sort((a, b) => Number(b.is_cover) - Number(a.is_cover))
+                    .map(photo => ({
+                        url: "/api/short-stay/image/" + encodeURIComponent(String(data.id)) + "/" + encodeURIComponent(String(photo.id)),
+                        room: units.flatMap(u=>u.rooms||[]).find(r=>String(r.id)===String(photo.room_id))?.name || "Property photos",
+                        caption: "Property photo",
+                        isCover: photo.is_cover
+                    }));
+
+                setStay({
+                    id: String(data.id),
+                    title: data.title,
+                    description: data.description,
+                    city: data.city,
+                    area: data.area,
+                    category: data.category,
+                    petsAllowed: data.pets_allowed === true,
+                    bedrooms: Number(data.bedrooms),
+                    bathrooms: Number(data.bathrooms),
+                    beds: units.flatMap(u => u.rooms || [])
+                        .flatMap(r => r.beds || [])
+                        .reduce((sum, b) => sum + Number(b.quantity || 0), 0),
+                    guests: Number(data.max_guests),
+                    nightlyPrice: rates.length ? Math.min(...rates) : null,
+                    amenities: data.amenities || [],
+                    photos,
+                    plans: rates.length ? [
+                        { label: "Per night", rate: Math.min(...rates) }
+                    ] : [],
+                    rules: [],
+                    cancellation: data.cancellation_policy || "",
+                    checkIn: data.check_in_time || "",
+                    checkOut: data.check_out_time || "",
+                    inventoryType: "multiple",
+
+                    inventoryCategories: units
+                        .filter(unit =>
+                            Number.isSafeInteger(Number(unit.id)) &&
+                            Number(unit.id) > 0 &&
+                            Number.isSafeInteger(Number(unit.capacity)) &&
+                            Number(unit.capacity) > 0
+                        )
+                        .map(unit => {
+                            const plans = {};
+                            const ratesPkr = {};
+
+                            for (const price of unit.pricing || []) {
+                                const key = price.plan_type === "24h"
+                                    ? "day24"
+                                    : price.plan_type;
+
+                                const amount = Number(price.amount);
+
+                                if (
+                                    ["hourly", "nightly", "day24", "weekly", "monthly"].includes(key) &&
+                                    price.currency === "PKR" &&
+                                    Number.isFinite(amount) &&
+                                    amount > 0
+                                ) {
+                                    plans[key] = true;
+                                    ratesPkr[key] = amount;
+                                }
+                            }
+
+                            return {
+                                id: String(unit.id),
+                                name: unit.name || "Accommodation",
+                                capacity: Number(unit.capacity),
+                                plans,
+                                ratesPkr
+                            };
+                        })
+                        .filter(unit => Object.keys(unit.plans).length > 0),
+
+                    inventoryUnits: units
+                        .filter(unit =>
+                            Number.isSafeInteger(Number(unit.id)) &&
+                            Number(unit.id) > 0 &&
+                            Number.isSafeInteger(Number(unit.capacity)) &&
+                            Number(unit.capacity) > 0
+                        )
+                        .map(unit => ({
+                            id: String(unit.id),
+                            categoryId: String(unit.id),
+                            name: unit.name || "Accommodation",
+                            capacity: Number(unit.capacity),
+                            active: true
+                        })),
+
+                    laravelUnits: units,
+                    isDemo: false
+                });
+            } catch {
                 if (!cancelled)
                     setError("Unable to load this listing. Please try again.");
-            }
-            finally {
-                if (!cancelled)
-                    setLoading(false);
+            } finally {
+                if (!cancelled) setLoading(false);
             }
         }
         void load();
@@ -440,11 +533,7 @@ export default function StayDetailPage() {
         if (!stay || stay.isDemo)
             return;
         let alive = true;
-        setBookingSettings(null);
-        setPolicyError("");
-        getBookingSettings().then(v => { if (alive)
-            setBookingSettings(v); }).catch(() => { if (alive)
-            setPolicyError("Unable to load booking settings. Please refresh and try again."); });
+        setLiveQuote(null); setPolicyError("");
         const p = stay.smart?.pricing;
         const first = ["hourly", "nightly", "day24", "weekly", "monthly"].find(k => p?.plans[k] === true) ?? "nightly";
         const q = new URLSearchParams(window.location.search);
@@ -476,53 +565,85 @@ export default function StayDetailPage() {
         }
         return () => { alive = false; };
     }, [stay]);
-    const effectiveIn = plan === "nightly" ? (stay?.smart?.pricing.checkIn || "14:00") : checkInTime;
-    const effectiveOut = plan === "nightly" ? (stay?.smart?.pricing.checkOut || "11:00") : checkOutTime;
+    const effectiveIn = plan === "nightly" ? (stay?.checkIn?.slice(0, 5) || stay?.smart?.pricing.checkIn || "") : checkInTime;
+    const effectiveOut = plan === "nightly" ? (stay?.checkOut?.slice(0, 5) || stay?.smart?.pricing.checkOut || "") : checkOutTime;
     const durationMinutes = (Date.parse(checkOut + "T" + effectiveOut + ":00+05:00") - Date.parse(checkIn + "T" + effectiveIn + ":00+05:00")) / 60000;
     const shownRate = plan ? (multi ? category?.ratesPkr[plan] : (stay?.smart?.pricing.ratesPkr[plan] ?? (plan === "nightly" ? stay?.nightlyPrice : undefined))) : undefined;
     const estimatedUnits = plan === "hourly" ? durationMinutes / 60 : plan === "nightly" ? (Date.parse(checkOut) - Date.parse(checkIn)) / 86400000 : durationMinutes / ({ day24: 1440, weekly: 10080, monthly: 43200 }[plan] ?? 1440);
     const validUnits = plan === "hourly" ? estimatedUnits > 0 : Number.isInteger(estimatedUnits) && estimatedUnits > 0;
     const estimate = validUnits && shownRate ? Math.ceil(shownRate * estimatedUnits) * (multi ? selectedQuantity : 1) : null;
     async function submitRequest() {
-        if (!stay || stay.isDemo || quoteBusy || requestSent)
+        if (!stay || stay.isDemo || quoteBusy)
             return;
+
         setRequestError("");
         setReserveDateError(false);
-        if (multi && (!category || units.length < selectedQuantity || guests > capacity)) {
-            setRequestError("Choose available rooms and a valid guest count.");
+        setLiveQuote(null);
+
+        if (!category || units.length !== 1) {
+            setRequestError("Select an accommodation.");
             return;
         }
-        if (!plan || !bookingSettings) {
-            setRequestError("Booking settings or rental plan unavailable.");
+
+        if (guests + children + infants > capacity) {
+            setRequestError("Guest count exceeds accommodation capacity.");
             return;
         }
-        if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
-            setReserveDateError(true);
-            setRequestError("Choose a check-out after check-in.");
-            return;
-        }
-        if (!firebaseAuth.currentUser) {
-            setRequestError("Please sign in first to request this stay.");
-            return;
-        }
+
         setQuoteBusy(true);
+
         try {
-            await sendStayRequest(stay.id, checkIn, checkOut, guests, message, {
+            const payload = buildLaravelQuotePayload({
+                unitId: units[0].id,
+                planType: plan,
+                checkIn,
+                checkOut,
                 checkInTime: effectiveIn,
                 checkOutTime: effectiveOut,
-                plan,
-                ...(multi && category ? { categoryId: category.id, quantity: selectedQuantity } : {}),
+                adults: guests, children, infants, pets
             });
-            setRequestSent(true);
-        }
-        catch (error) {
-            setRequestError(error instanceof Error ? error.message : "Unable to send your request.");
-        }
-        finally {
+
+            const response = await laravelBookingApi.quote(
+                stay.id,
+                payload
+            );
+
+            const quote = response.data?.data ?? response.data;
+
+            if (quote?.available === false) {
+                throw new Error(
+                    "This accommodation is unavailable for the selected dates."
+                );
+            }
+
+            if (
+                quote?.available !== true ||
+                quote.total_amount == null ||
+                !Number.isFinite(Number(quote.total_amount)) ||
+                Number(quote.total_amount) < 0 ||
+                typeof quote.currency !== "string"
+            ) {
+                throw new Error("Invalid quotation response.");
+            }
+
+            setLiveQuote({
+                ...quote,
+                selection: JSON.stringify(payload),
+                stayId: String(stay.id)
+            });
+
+        } catch (error) {
+            setRequestError(
+                error.response?.data?.message ||
+                error.message ||
+                "Unable to check availability."
+            );
+        } finally {
             setQuoteBusy(false);
         }
     }
-    /* PV_RECENTLY_VIEWED_DETAIL_TRACKER_V2 */
+
+/* PV_RECENTLY_VIEWED_DETAIL_TRACKER_V2 */
     useEffect(() => {
         if (!stay)
             return;
@@ -721,6 +842,7 @@ export default function StayDetailPage() {
                 </p>
               </section>);
         })()}
+    {stay.laravelUnits?.length>0&&<section className="border-t pt-8"><h2 className="text-xl font-bold">Rooms and beds</h2><div className="mt-3 grid gap-3 sm:grid-cols-2">{stay.laravelUnits.map(unit=><article key={unit.id} className="rounded-xl border p-4"><h3 className="font-bold">{unit.name}</h3><p className="text-sm">Capacity: {unit.capacity}</p>{(unit.rooms||[]).map(room=><div key={room.id} className="mt-3 border-t pt-2"><p className="font-semibold">{room.name}</p>{(room.beds||[]).map((bed,i)=><p key={i} className="text-sm">{bed.quantity} × {String(bed.bed_type).replaceAll("_"," ")} ({bed.capacity} per bed)</p>)}</div>)}</article>)}</div></section>}
     <section className="border-t pt-8"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Photo tour</h2><button type="button" onClick={() => setShowTour(true)} className="text-sm font-semibold underline">View all photos</button></div><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{rooms.map(room => { const index = stay.photos.findIndex(p => p.room === room); const photo = stay.photos[index]; return <button type="button" key={room} onClick={() => { setShowTour(true); window.setTimeout(() => document.getElementById(`stay-room-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }} className="text-left"><img src={photo.url} alt={room} className="aspect-[4/3] w-full rounded-lg object-cover"/><p className="mt-2 text-sm font-semibold">{room}</p><p className="text-xs text-slate-500 dark:text-muted-foreground">{stay.photos.filter(p => p.room === room).length} photos</p></button>; })}</div></section>
           {stay.rules.length > 0 && <section className="border-t pt-8"><h2 className="text-xl font-bold">House rules</h2><div className="mt-3 space-y-2">{stay.rules.map((rule, i) => <p key={i} className="text-sm text-slate-700 dark:text-foreground">{rule}</p>)}</div></section>}
           {stay.cancellation && <section className="border-t pt-8"><h2 className="text-xl font-bold">Cancellation preference</h2><p className="mt-2 text-sm capitalize text-slate-700 dark:text-foreground">{stay.cancellation}. Confirm terms with your host before booking.</p></section>}
@@ -732,11 +854,11 @@ export default function StayDetailPage() {
         <aside className="h-fit lg:sticky lg:top-24">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(16,43,77,0.10)] sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
 
-            {!stay.isDemo && <ActiveReservationBanner stayId={stay.id}/>}
+            
             {/* PV_FLEXIBLE_BOOKING_QUOTE_V1 */}
             <div className="mb-5">
               {stay.isDemo ? <p className="text-2xl font-extrabold">{formatPkr(stay.nightlyPrice)} <span className="text-sm font-normal text-slate-500 dark:text-muted-foreground">/ night</span></p> : <>
-                {multi && <div className="mb-3 grid gap-2"><label className="text-xs font-bold">Room / bed category<select className="mt-1 block w-full rounded-xl border p-2" value={category?.id ?? ""} disabled={quoteBusy} onChange={e => { setCategoryId(e.target.value); setQuantity(1); setGuests(1); }}>{categories.map(c => <option key={c.id} value={c.id}>{c.name || c.id}</option>)}</select></label><label className="text-xs font-bold">Quantity<select className="mt-1 block w-full rounded-xl border p-2" value={selectedQuantity} disabled={quoteBusy || !units.length} onChange={e => { setQuantity(Number(e.target.value)); setGuests(1); }}>{Array.from({ length: Math.min(50, units.length) }, (_, i) => <option key={i + 1}>{i + 1}</option>)}</select></label><p className="text-xs text-slate-500 dark:text-muted-foreground">Capacity: {capacity} guests. Specific units are assigned by the booking backend.</p></div>}
+                {multi && <div className="mb-3 grid gap-2"><label className="text-xs font-bold">Select accommodation<select className="mt-1 block w-full rounded-xl border p-2" value={category?.id ?? ""} disabled={quoteBusy} onChange={e => { setCategoryId(e.target.value); setQuantity(1); setGuests(1); }}>{categories.map(c => <option key={c.id} value={c.id}>{c.name || c.id}</option>)}</select></label><label className="text-xs font-bold">Quantity<select className="mt-1 block w-full rounded-xl border p-2" value={selectedQuantity} disabled={quoteBusy || !units.length} onChange={e => { setQuantity(Number(e.target.value)); setGuests(1); }}>{Array.from({ length: Math.min(50, units.length) }, (_, i) => <option key={i + 1}>{i + 1}</option>)}</select></label><p className="text-xs text-slate-500 dark:text-muted-foreground">Capacity: {capacity} guests. Availability is confirmed by the booking backend.</p></div>}
                 <label className="block text-xs font-bold text-[#09243E] dark:text-foreground">Rental plan
                   <select value={plan ?? ""} disabled={quoteBusy} onChange={e => setSelectedPlan(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm dark:border-border dark:bg-card dark:text-foreground">
                     {offeredPlans.map(p => <option key={p} value={p}>{planLabels[p]}{p === "monthly" ? " (30 days)" : ""}</option>)}
@@ -745,7 +867,7 @@ export default function StayDetailPage() {
                 {shownRate !== undefined && <p className="mt-3 text-xl font-extrabold">{formatPkr(shownRate)} <span className="text-sm font-normal text-slate-500 dark:text-muted-foreground">{planLabels[plan ?? ""]}</span></p>}
                 {estimate !== null && <p className="mt-1 text-sm font-semibold">Estimated room subtotal: {formatPkr(estimate)}</p>}
                 {Number.isFinite(durationMinutes) && durationMinutes > 0 && <p className="mt-1 text-xs text-slate-600 dark:text-muted-foreground">Duration: {Math.floor(durationMinutes / 60)}h {durationMinutes % 60}m</p>}
-                {bookingSettings && <p className="mt-1 text-xs text-slate-500 dark:text-muted-foreground">Minimum: {bookingSettings.minimumDurationMinutes / 60} hours · Maximum: {bookingSettings.maximumDurationMinutes === null ? "Unlimited" : `${bookingSettings.maximumDurationMinutes / 60} hours`}</p>}
+
                 {policyError && <p role="alert" className="mt-1 text-xs text-red-700">{policyError}</p>}
               </>}
             </div>
@@ -787,29 +909,41 @@ export default function StayDetailPage() {
               </div>}
               {plan === "nightly" && !stay.isDemo && <p className="px-3 py-2 text-xs text-slate-500 dark:text-muted-foreground">Nightly plan uses the host's check-in/out times. Choose hourly for flexible times if available.</p>}
               <div className="relative">
-  <StayGuestCounter key={`${stay.id}:${category?.id ?? "whole"}:${selectedQuantity}:${guestSeed}`} capacity={capacity} initialGuests={guests} adultLimit={multi ? capacity : (stay.smart?.rooms.adults ?? stay.guests)} childLimit={multi ? capacity : (stay.smart?.rooms.children ?? 0)} infantLimit={stay.smart?.rooms.infants ?? 0} petsAllowed={stay.smart?.pricing.rules.pets ?? false} onGuestChange={setGuests} onPetChange={(count) => {
-            setMessage(current => {
-                const note = "Travelling with 1 pet.";
-                const cleaned = current.replace(note, "").trim();
-                return count > 0
-                    ? [cleaned, note].filter(Boolean).join(" ").slice(0, 500)
-                    : cleaned;
-            });
-        }}/>
+  <div className="grid grid-cols-2 gap-3 p-3">{[["Adults",guests,setGuests,1,capacity],["Children",children,setChildren,0,capacity],["Infants",infants,setInfants,0,capacity],...(stay.petsAllowed?[["Pets",pets,setPets,0,100]]:[])].map(([label,value,set,min,max])=><label key={label} className="text-xs font-bold">{label}<input type="number" className="mt-1 w-full rounded border p-2" value={value} min={min} max={max} disabled={quoteBusy} onChange={e=>set(Math.max(min,Math.min(max,Math.floor(Number(e.target.value)||0))))}/></label>)}</div><p className="px-3 pb-2 text-xs">Guest and pet limits are checked by CA HUBB when you request a quote.</p>
     </div>
             </div>
 
             <div className="mt-5">
               {stay.isDemo ? (<p className="text-sm text-muted-foreground">Sample stays do not accept requests.</p>) : (<>
-                  <label className="mb-3 block text-xs font-semibold text-slate-600 dark:text-muted-foreground">
-                    Message to the host (optional)
-                    <textarea rows={2} maxLength={500} value={message} onChange={event => setMessage(event.target.value)} placeholder="Tell the host about your stay..." className="mt-2 w-full resize-y rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-[#ECAE40] dark:border-border"/>
-                  </label>
+                  
 
-                  <button type="button" disabled={quoteBusy || !bookingSettings || requestSent} onClick={() => void submitRequest()} className="block w-full rounded-full bg-[#09243E] px-5 py-3.5 text-center text-sm font-bold text-white transition hover:bg-[#173E69] disabled:opacity-50">{quoteBusy ? "Sending request…" : requestSent ? "Request sent" : "Send request"}</button>
+                  <button type="button" disabled={quoteBusy || !plan || !units.length} onClick={() => void submitRequest()} className="block w-full rounded-full bg-[#09243E] px-5 py-3.5 text-center text-sm font-bold text-white transition hover:bg-[#173E69] disabled:opacity-50">{quoteBusy ? "Checking availability..." : "Check availability & price"}</button>
                 </>)}
             </div>
-            {requestSent && (<p role="status" className="mt-3 text-sm">
+            {liveQuote &&
+ liveQuote.stayId === String(stay.id) &&
+ liveQuote.selection === JSON.stringify({
+    unit_id: Number(units[0]?.id),
+    plan_type: plan,
+    check_in: `${checkIn} ${effectiveIn}`,
+    check_out: `${checkOut} ${effectiveOut}`,
+    adults: Number(guests),
+    children,
+    infants,
+    pets
+ }) && (
+    <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+        <p className="font-bold">Accommodation available</p>
+        <p className="mt-2 text-xl font-extrabold">
+            {liveQuote.currency} {Number(liveQuote.total_amount).toLocaleString("en-PK")}
+        </p>
+        <p className="mt-1 text-xs">
+            Total quoted by CA HUBB. No reservation or payment has been made.
+        </p>
+        <ReserveFromQuote stayId={stay.id} quote={liveQuote}/>
+    </div>
+)}
+{requestSent && (<p role="status" className="mt-3 text-sm">
                 Request sent to the host. <Link href="/property/short-stay/requests" className="underline">View your requests</Link>
               </p>)}
             {requestError && (<p role="alert" className="mt-3 text-xs text-red-700">
@@ -821,7 +955,7 @@ export default function StayDetailPage() {
         </aside>
       </div>
     </div>
-    {!stay.isDemo && <VerifiedStayReviews key={stay.id} stayId={stay.id}/>}
+    
     {stay.isDemo && (<MoreStaysNearby currentId={stay.id} city={stay.city} area={stay.area} category={stay.category}/>)}
         {showTour && <div className="fixed inset-0 z-[300] overflow-y-auto bg-white dark:bg-card dark:text-foreground"><header className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-4 dark:bg-card dark:text-foreground"><button onClick={() => setShowTour(false)} className="flex items-center gap-2 text-sm font-bold"><ArrowLeft className="size-5"/> Back to listing</button><p className="hidden text-sm font-semibold sm:block">Photo tour · {total} photos</p><button onClick={() => setShowTour(false)} aria-label="Close photo tour"><X className="size-5"/></button></header><div className="mx-auto max-w-5xl px-5 py-10"><h2 className="text-3xl font-bold">Photo tour</h2><nav className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">{rooms.map(room => { const index = stay.photos.findIndex(p => p.room === room); return <button key={room} className="text-left" onClick={() => document.getElementById(`stay-room-${index}`)?.scrollIntoView({ behavior: "smooth" })}><img className="aspect-[4/3] w-full rounded-lg object-cover" src={stay.photos[index].url} alt=""/><p className="mt-2 text-sm font-semibold">{room}</p></button>; })}</nav><div className="mt-10 space-y-12">{rooms.map(room => { const first = stay.photos.findIndex(p => p.room === room); return <section key={room} id={`stay-room-${first}`} className="scroll-mt-24 border-t pt-9"><h3 className="mb-5 text-xl font-bold">{room}</h3><div className="grid grid-cols-2 gap-3">{stay.photos.map((photo, i) => photo.room === room ? <button key={i} className="overflow-hidden rounded-xl" onClick={() => setPhotoIndex(i)}><img className="aspect-[4/3] w-full object-cover" src={photo.url} alt={photo.caption}/><span className="mt-1 block text-left text-xs text-slate-600 dark:text-muted-foreground">{photo.caption}</span></button> : null)}</div></section>; })}</div></div></div>}
     {photoIndex !== null && total > 0 && <div role="dialog" aria-modal="true" aria-label="Full-screen property image" className="fixed inset-0 z-[400] flex flex-col bg-[#101820] text-white"><div className="flex items-center justify-between p-5"><span className="text-sm">{photoIndex + 1} / {total}</span><button onClick={() => setPhotoIndex(null)} aria-label="Close image"><X className="size-6"/></button></div><div className="flex min-h-0 flex-1 items-center justify-between gap-2 px-3"><button aria-label="Previous photo" onClick={() => setPhotoIndex((photoIndex + total - 1) % total)}><ChevronLeft className="size-8"/></button><img src={stay.photos[photoIndex].url} alt={stay.photos[photoIndex].caption} className="max-h-full min-h-0 max-w-[85%] object-contain"/><button aria-label="Next photo" onClick={() => setPhotoIndex((photoIndex + 1) % total)}><ChevronRight className="size-8"/></button></div><p className="p-5 text-center text-sm">{stay.photos[photoIndex].room} · {stay.photos[photoIndex].caption}</p></div>}

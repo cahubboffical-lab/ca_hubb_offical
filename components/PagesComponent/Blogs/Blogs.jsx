@@ -58,7 +58,14 @@ const Blogs = () => {
 
   return (
     <Layout>
-      <BreadCrumb title2={t("ourBlogs")} />
+      <BreadCrumb
+        title2={tag === "property" ? "Blogs" : t("ourBlogs")}
+        parentLink={
+          tag === "property"
+            ? { title: "Property", href: "/property" }
+            : undefined
+        }
+      />
       <div className="container">
         <div className="flex flex-col mt-8 gap-6">
           <h1 className="text-2xl font-medium">{t("ourBlogs")}</h1>

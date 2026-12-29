@@ -4,15 +4,15 @@ import CustomImage from "../Common/CustomImage";
 
 const NoData = ({ name }) => {
   return (
-    <div className="text-center flex flex-col items-center justify-center gap-2 h-[50vh]">
+    <div className="cah-global-empty-state text-center flex flex-col items-center justify-center gap-2 py-5 px-4">
       <div>
-        <CustomImage src={NoDataFound} alt="no_img" width={200} height={200} />
+        <CustomImage src={NoDataFound} alt="No results found" width={140} height={140} />
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="text-2xl font-medium text-primary">
+        <h3 className="text-xl font-semibold text-[#09243e]">
           {t("no")} {name} {t("found")}
         </h3>
-        <p>{t("sorryTryAnotherWay")}</p>
+        <p className="text-sm text-[#64748b]">{t("sorryTryAnotherWay")}</p>
       </div>
     </div>
   );

@@ -142,6 +142,10 @@ const ProfileSidebar = () => {
           <LiaAdSolid size={24} />
           <span>{t("myAds")}</span>
         </CustomLink>
+        {/* cahubb-short-stay-account-links */}
+        <CustomLink href="/property/short-stay/host" className="flex items-center gap-2 py-2 px-4"><LiaAdSolid size={24}/><span>My Short Stays</span></CustomLink>
+        <CustomLink href="/property/short-stay/requests" className="flex items-center gap-2 py-2 px-4"><BiReceipt size={24}/><span>My Stay Bookings</span></CustomLink>
+        <CustomLink href="/property/short-stay/payment-history" className="flex items-center gap-2 py-2 px-4"><BiDollarCircle size={24}/><span>Stay Payments</span></CustomLink>
         <CustomLink
           href="/favorites"
           className={`flex items-center gap-1 py-2 px-4 ${pathname === "/favorites" ? "profileActiveTab" : ""
