@@ -1,5 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import {useSearchParams} from "next/navigation";
+import Link from "next/link";
+import {isStayPlan, enabled, preview} from "../ShortStay/core/staySubscription.mjs";
+import { Suspense, useEffect, useState } from "react";
 import AddListingPlanCard from "@/components/PagesComponent/Cards/AddListingPlanCard";
 import {
   assigFreePackageApi,
@@ -27,7 +30,13 @@ const ProfileSubscription = () => {
   const isRTL = useSelector(getIsRtl);
   const { navigate } = useNavigate();
   const CurrentLanguage = useSelector(CurrentLanguageData);
-  const [listingPackages, setListingPackages] = useState([]);
+  const isFreeAdListing = useSelector(getIsFreAdListing);
+  const query = useSearchParams();
+  const stayOnly = query.get("category") === "short-stay";
+  const [packages, setListingPackages] = useState([]);
+  const [failed,setFailed] = useState(false);
+  const listingPackages = stayOnly || isFreeAdListing ? [] : (enabled || preview) ? packages.filter(p=>!isStayPlan(p)) : packages;
+  const stayPackages = packages.filter(p=>isStayPlan(p) && Number(p.final_price)>0);
 
   const hasListingDiscount = listingPackages?.some(
     (p) => p?.discount_in_percentage > 0
@@ -42,16 +51,16 @@ const ProfileSubscription = () => {
   const [isAdPackagesLoading, setIsAdPackagesLoading] = useState(false);
   const [packageSettings, setPackageSettings] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const isFreeAdListing = useSelector(getIsFreAdListing);
+
   const [toggleApiAfterPaymentSuccess, setToggleApiAfterPaymentSuccess] = useState(false)
 
 
   useEffect(() => {
-    if (!isFreeAdListing) {
+    if (!isFreeAdListing || enabled || preview || stayOnly) {
       handleFetchListingPackages();
     }
-    handleFetchFeaturedPackages();
-  }, [CurrentLanguage?.id, toggleApiAfterPaymentSuccess]);
+    if (!stayOnly) handleFetchFeaturedPackages();
+  }, [CurrentLanguage?.id, toggleApiAfterPaymentSuccess, stayOnly, isFreeAdListing]);
 
   useEffect(() => {
     if (showPaymentModal) {
@@ -75,10 +84,14 @@ const ProfileSubscription = () => {
   const handleFetchListingPackages = async () => {
     try {
       setIsListingPackagesLoading(true);
+
       const res = await getPackageApi.getPackage({ type: "item_listing" });
-      setListingPackages(res?.data?.data);
+      if(res?.data?.error || !Array.isArray(res?.data?.data)) throw new Error("Packages unavailable");
+      setListingPackages(res.data.data);
+      setFailed(false);
     } catch (error) {
-      console.log(error);
+      setFailed(true);
+      setListingPackages([]);
     } finally {
       setIsListingPackagesLoading(false);
     }
@@ -163,9 +176,26 @@ const ProfileSubscription = () => {
               </div>
             </div>
           )}
+          {(stayOnly || ((enabled || preview) && stayPackages.length>0)) && (
+            <section className="mt-6 space-y-5">
+              <h2 className="text-2xl font-medium">Short Stay Listing Plan</h2>
+              {stayOnly && <Link className="inline-block underline" href="/user-subscription">View all plans</Link>}
+              {preview && <p>Local preview only. Purchasing is disabled.</p>}
+              {failed ? <p role="alert">Could not load packages. <button type="button" className="underline" onClick={handleFetchListingPackages}>Retry</button></p>
+                : !enabled && !preview ? <p>Short Stay subscriptions are not enabled yet.</p>
+                : !stayPackages.length ? <p>No Short Stay packages are available yet.</p>
+                : <div className="grid gap-6 pt-4 lg:grid-cols-2">
+                  {stayPackages.map(plan=>(
+                    <div key={plan.id} inert={preview || undefined}>
+                      <AddListingPlanCard pckg={plan} handlePurchasePackage={preview ? ()=>{} : handlePurchasePackage}/>
+                    </div>
+                  ))}
+                </div>}
+            </section>
+          )}
         </>
       )}
-      {isAdPackagesLoading ? (
+      {stayOnly ? null : isAdPackagesLoading ? (
         <AddListingPlanCardSkeleton />
       ) : (
         <div
@@ -221,4 +251,6 @@ const ProfileSubscription = () => {
   );
 };
 
-export default ProfileSubscription;
+export default function SubscriptionBoundary() {
+  return <Suspense fallback={<AddListingPlanCardSkeleton />}><ProfileSubscription /></Suspense>;
+}

@@ -1,3 +1,4 @@
+import {allowed,checkStayAccess,denial,requiredCode} from "./staySubscription.mjs";
 // CA HUBB: frontend-only Laravel listing contract; no Firebase, payment or admin writes.
 export const TYPES = ["entire", "private", "hostel"];
 export const ROOM_TYPES = ["bedroom", "private_room", "shared_room", "dormitory", "living_room"];
@@ -234,6 +235,9 @@ export async function submitListing({api,storage,owner,scope,currentOwner,fields
     };
     try {
       requireThat(!previousSubmission(storage,owner,scope),"A previous submission is recorded. Check its status before starting a different listing.");
+      const state=await checkStayAccess(api,owner);
+      check();
+      if(!allowed(state)) throw Object.assign(new Error(denial(state)),{code:requiredCode,state});
       const meta=await metadata(api);
       const {payload,rooms,update}=buildListing(fields,meta);
       await validatePhotos(photos,decode);
@@ -280,6 +284,11 @@ export async function submitListing({api,storage,owner,scope,currentOwner,fields
     } catch(error) {
       // A rejected create (422) is transactional. Other write failures can be ambiguous.
       if(phase==="creating" && !record && error?.response?.status===422) storage.removeItem(key);
+      if(error?.code===requiredCode) throw error;
+      if(error?.response?.data?.code===requiredCode) {
+        const state=error.response.data.status || "none";
+        throw Object.assign(new Error(denial(state)+(record?.id?" Check draft "+record.id+" in your host dashboard.":"")),{code:requiredCode,state});
+      }
       if(phase==="validation") throw new Error(errorText(error));
       throw new Error(errorText(error)+(record?.id?" Listing reference: "+record.id+".":"")+" Check the host dashboard before retrying; no automatic duplicate submission.");
     } finally {active.delete(key);}

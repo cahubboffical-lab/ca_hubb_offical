@@ -1,4 +1,6 @@
 "use client";
+import {StayPrompt} from "@/components/PagesComponent/ShortStay/StayAccess";
+import {requiredCode} from "@/components/PagesComponent/ShortStay/core/staySubscription.mjs";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send, ShieldCheck } from "lucide-react";
 import Api from "@/api/AxiosInterceptors";
@@ -14,6 +16,7 @@ export default function SmartStaySubmitPanel({fields,ready,onEdit}) {
     const [progress, setProgress] = useState("");
     const [error, setError] = useState("");
     const [successId, setSuccessId] = useState("");
+    const [blocked,setBlocked]=useState(null);
     const lock = useRef(false);
     useEffect(()=>{setSuccessId("");setError("");},[owner?.uid]);
     async function submit() {
@@ -37,10 +40,11 @@ export default function SmartStaySubmitPanel({fields,ready,onEdit}) {
             // Retain existing submission marker for the Smart Stay draft gate.
             try {localStorage.setItem(SUBMISSION_KEY,JSON.stringify({ownerId:current.uid,listingId:id,status:"pending"}));}
             catch {setError("Listing submitted, but the legacy local marker could not be saved. Reference: "+id);}
-        } catch (cause) { setError(errorText(cause)); }
+        } catch (cause) { if(cause?.code===requiredCode) setBlocked(cause.state); setError(errorText(cause)); }
         finally { setProgress("");setBusy(false);lock.current=false; }
     }
     return <section className="rounded-2xl border border-[#E2D4B5] bg-[#FFF9EE] p-4 sm:p-6 dark:bg-[#302719]">
+    {blocked && <StayPrompt state={blocked} onClose={()=>setBlocked(null)}/>}
     <div className="flex items-start gap-3">
       <ShieldCheck className="mt-0.5 size-6 shrink-0 text-[#ECAE40] dark:text-[#F1CC79]"/>
       <div>

@@ -1,4 +1,6 @@
 "use client";
+import {StayPrompt} from "@/components/PagesComponent/ShortStay/StayAccess";
+import {requiredCode} from "@/components/PagesComponent/ShortStay/core/staySubscription.mjs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "@/components/PagesComponent/ShortStay/core/offlineAuth";
@@ -18,6 +20,7 @@ export default function NewStayClient() {
     const [photos, setPhotos] = useState([]);
     const [meta,setMeta]=useState(null);
     const [progress, setProgress] = useState("");
+    const [blocked,setBlocked]=useState(null);
     const lock = useRef(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
@@ -42,10 +45,11 @@ export default function NewStayClient() {
                 fields:{...fields,title,description}, photos, progress:setProgress
             });
             setSuccessId(id);
-        } catch (err) { setError(errorText(err)); }
+        } catch (err) { if(err?.code===requiredCode) setBlocked(err.state); setError(errorText(err)); }
         finally { setBusy(false); lock.current=false; setProgress(""); }
     }
     return <main className="min-h-screen bg-[#F7F8FA] px-4 py-10 text-[#09243E] sm:py-14 dark:bg-background">
+    {blocked && <StayPrompt state={blocked} onClose={()=>setBlocked(null)}/>}
     <div className="mx-auto max-w-3xl">
       <Link href="/property/short-stay/host" className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#816928]"><ArrowLeft className="size-4"/> Host dashboard</Link>
       <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#AC7419]">Become a CA HUBB host</p><h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">List your accommodation</h1><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-muted-foreground">Share accurate information and real photos. Every submission is reviewed before it appears to guests.</p></div>
