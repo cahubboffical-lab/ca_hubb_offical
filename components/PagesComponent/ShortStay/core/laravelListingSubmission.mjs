@@ -280,6 +280,7 @@ export async function submitListing({api,storage,owner,scope,currentOwner,fields
       const verified=await request("get",base);
       requireThat(String(verified?.id)===String(record.id) && verified?.status==="pending_review","Unable to verify pending_review. Check the host dashboard.");
       save("pending_review"); progress("Pending admin review.");
+      globalThis.caPixel?.send("ShortStayPosted",{},"stay-post:"+record.id);
       return String(record.id);
     } catch(error) {
       // A rejected create (422) is transactional. Other write failures can be ambiguous.

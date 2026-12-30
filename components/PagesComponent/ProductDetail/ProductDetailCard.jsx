@@ -37,6 +37,7 @@ const ProductDetailCard = ({ productDetails, setProductDetails }) => {
         item_id: productDetails?.id,
       });
       if (response?.data?.error === false) {
+        if (productDetails?.id && [false,0,"0",null,undefined].includes(productDetails?.is_liked)) window.caPixel?.send("AddToWishlist",{content_ids:[String(productDetails.id)],content_type:"product"});
         setProductDetails((prev) => ({
           ...prev,
           is_liked: !productDetails?.is_liked,

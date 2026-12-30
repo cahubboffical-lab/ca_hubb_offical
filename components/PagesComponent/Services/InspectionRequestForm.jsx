@@ -91,6 +91,7 @@ export default function InspectionRequestForm({service,selectedPackageName='',em
   if(inspection){if(checkoutLoading||checkoutError||quote===null||Number(bankSettings?.status)!==1||!bankSettings?.account_number||!bankSettings?.bank_name||!bankSettings?.account_holder_name){setError('Manual Bank Transfer is unavailable. Please retry or contact CA HUBB.');return}if(data.paymentMethod!=='bankTransfer'){setError('Select Manual Bank Transfer.');return}if(!confirmed){paymentDialog.current?.showModal();return;}paymentDialog.current?.close();}
   inFlight.current=true;setBusy(true);setError('');
   try{const r=await Api.post(endpoints[slug],payload(),{headers:{Accept:'application/json'}});if(![200,201].includes(r.status)||r.data?.error===true||!(Number(r.data?.data?.id)>0))throw Error(r.data?.message||'Submission could not be confirmed.');const result=r.data.data;setReceipt(result);
+   window.caPixel?.send("Lead",{content_category:"vehicle_service"},"service:"+slug+":"+result.id);
    try{await draft.clear()}catch{setError('Request saved, but draft cleanup failed. Do not resubmit.');return}
    if(inspection)window.location.assign('/transactions');
   }catch(e){const r=e.response;setError(r?.status===401?'Please sign in again. Your draft is retained.':r?.status===422?Object.values(r.data?.errors||{}).flat().join(' ')||r.data?.message:r?.data?.message||e.message||'Submission could not be confirmed. Check with the admin before retrying. Your draft is retained.')}

@@ -198,6 +198,7 @@ export default function SmartStaySearchBar({ where, setWhere, checkIn, setCheckI
     }
     else {
         setPanel(null);
+        window.caPixel?.send("Search",{content_category:"short_stay"});
         document.getElementById('pv-stays-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } }} aria-label="Search stays" className="pv-stay-search-submit mt-0 flex h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-[#ECAE40] px-3 text-sm font-extrabold text-[#09243E] hover:bg-[#c7a044] lg:mt-4 dark:text-foreground"><Search className="size-4"/> <span className="pv-stay-search-text">Search</span></button>
     </div>

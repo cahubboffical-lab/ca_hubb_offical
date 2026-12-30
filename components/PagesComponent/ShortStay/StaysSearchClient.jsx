@@ -52,11 +52,12 @@ function StayCard({ stay, view, saved, selected, onSave, onSelect, detailHref })
             if (navigator.share) {
                 try {
                     await navigator.share({ title: stay.title, url });
+                window.caPixel?.send("ShareAd",{method:"native",content_category:"short_stay"});
                 }
                 catch { /* share sheet dismissed */ }
                 return;
             }
-            await navigator.clipboard?.writeText(url);
+            if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);window.caPixel?.send("ShareAd",{method:"copy_link",content_category:"short_stay"});}
         };
         return <article id={`pv-stay-${stay.id}`} className="group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-md">
       <Link data-pv-stay-card-link href={detailHref(stay.id)} aria-label={`View ${stay.title}`} className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECAE40]"/>

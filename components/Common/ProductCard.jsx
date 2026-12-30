@@ -40,6 +40,7 @@ const ProductCard = ({ item, handleLike, showAllFeatures = false, marketplace = 
         item_id: item?.id,
       });
       if (response?.data?.error === false) {
+        if (item?.id && [false,0,"0",null,undefined].includes(item?.is_liked)) window.caPixel?.send("AddToWishlist",{content_ids:[String(item.id)],content_type:"product"});
         toast.success(response?.data?.message);
         handleLike(item?.id);
       } else {

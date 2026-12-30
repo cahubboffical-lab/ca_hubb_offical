@@ -136,6 +136,7 @@ const ContactUs = () => {
         setIsLoading(true);
         const res = await contactUsApi.contactUs(formData);
         if (res?.data?.error === false) {
+          window.caPixel?.send("Contact",{channel:"contact_form"});
           toast.success(t("thankForContacting"));
           setFormData({
             name: "",
@@ -406,7 +407,7 @@ const ContactUs = () => {
                   )}
 
                   <a
-                    href="https://wa.me/923238408148"
+                    onClick={()=>window.caPixel?.send("Contact",{channel:"whatsapp"})} href="https://wa.me/923238408148"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-white/65 hover:text-primary"

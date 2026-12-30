@@ -283,7 +283,7 @@ export default function CAHubbHelpDock() {
       </section>}
       <div className="cah-v27-actions">
         {!open && <><TypewriterLabel lines={WHATSAPP_LINES} className="cah-v62-whatsapp-label"/><TypewriterLabel lines={CHAT_LINES} className="cah-v62-chat-label"/></>}
-        <a className="cah-v27-whatsapp" href={`https://wa.me/${officialNumber}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with CA HUBB on WhatsApp 03238408148" title="CA HUBB WhatsApp"><FaWhatsapp size={25}/></a>
+        <a className="cah-v27-whatsapp" onClick={()=>window.caPixel?.send("Contact",{channel:"whatsapp"})} href={`https://wa.me/${officialNumber}`} target="_blank" rel="noopener noreferrer" aria-label="Chat with CA HUBB on WhatsApp 03238408148" title="CA HUBB WhatsApp"><FaWhatsapp size={25}/></a>
         <button className="cah-v27-chat-toggle" type="button" onClick={() => setOpen((previous) => !previous)} aria-label={open ? "Close CA HUBB help" : "Open CA HUBB help"} aria-expanded={open}>{open ? <X size={23}/> : <Bot size={23}/>}</button>
       </div>
     </div>

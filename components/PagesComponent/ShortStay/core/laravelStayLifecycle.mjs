@@ -55,18 +55,19 @@ export function createLifecycle(api){
   createRoom:async(id,unit,payload)=>unwrap(await api.post(base(id)+"/units/"+idPart(unit)+"/rooms",payload)),
   upload:async(id,form)=>unwrap(await api.post(base(id)+"/images",form)),
   setCover:async(id,image)=>api.patch(base(id)+"/images/"+idPart(image)+"/cover"),
-  submit:async id=>{await api.post(base(id)+"/submit");const row=unwrap(await api.get(base(id)));if(row.status!=="pending_review")throw Error("Submission not verified. Refresh the dashboard.");return row;},
-  reserve:async(id,selection,key)=>{const r=unwrap(await api.post("stays/listings/"+idPart(id)+"/reservations",reservePayload(selection,key)));if(!uuid(r.reference)||!r.status)throw Error("Reservation not verified. Check My requests before retrying.");return r;},
+  submit:async id=>{await api.post(base(id)+"/submit");const row=unwrap(await api.get(base(id)));if(row.status!=="pending_review")throw Error("Submission not verified. Refresh the dashboard.");globalThis.caPixel?.send("ShortStayPosted",{},"stay-post:"+id);return row;},
+  reserve:async(id,selection,key)=>{const r=unwrap(await api.post("stays/listings/"+idPart(id)+"/reservations",reservePayload(selection,key)));if(!uuid(r.reference)||!r.status)throw Error("Reservation not verified. Check My requests before retrying.");globalThis.caPixel?.send(r.status==="confirmed"?"BookingConfirmed":"BookingRequested",{role:"guest"},"request:"+r.reference);return r;},
   transition:async(row,role,action)=>{
    if(!reservationActions(role,row.status,row.host_approval_confirms,row.can_cancel_unpaid_confirmation).includes(action))throw Error("Action not allowed.");
    const direct=action==="approve"&&row.host_approval_confirms===true;
    const updated=unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/"+action,direct?{reason:"Host confirmed after chat"}:{}));
    const expected=action==="approve"?(direct?["confirmed"]:["held"]):({reject:["rejected"],cancel:["cancelled"],check_in:["checked_in"],check_out:["completed"]})[action];
    if(updated.reference!==row.reference||!expected.includes(updated.status))throw Error("Expected status not verified. Refresh the reservation before retrying.");
+   if(action==="approve"&&updated.status==="confirmed")globalThis.caPixel?.send("BookingConfirmed",{role:"host"},"confirmed:"+row.reference);
    return updated;
   },
   favorite:async(id,saved)=>saved?api.put("stays/listings/"+idPart(id)+"/favorite"):api.delete("stays/listings/"+idPart(id)+"/favorite"),
   favorites:async(page=1,signal)=>{const r=await api.get("stays/guest/favorites",{params:{page},signal});if(!Array.isArray(r.data?.data))throw Error("Invalid favorites.");return {rows:r.data.data,next:r.data.next_page_url?page+1:null};},
-  review:async(row,rating,comment)=>{if(row.status!=="completed"||!Number.isInteger(rating)||rating<1||rating>5||String(comment).length>3000)throw Error("Invalid review.");return unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/review",{rating,comment}));}
+  review:async(row,rating,comment)=>{if(row.status!=="completed"||!Number.isInteger(rating)||rating<1||rating>5||String(comment).length>3000)throw Error("Invalid review.");const saved=unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/review",{rating,comment}));globalThis.caPixel?.send("ReviewSubmitted",{},"review:"+row.reference);return saved;}
  };
 }

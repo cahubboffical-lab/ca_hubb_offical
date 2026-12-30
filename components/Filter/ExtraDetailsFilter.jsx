@@ -53,6 +53,7 @@ const ExtraDetailsFilter = ({
       }
     });
     window.history.pushState(null, '', cleanCategoryUrl(`/ads?${newSearchParams.toString()}`));
+    window.caPixel?.send("FilterApplied",{filter_type:"details"});
   };
 
   return (

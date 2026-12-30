@@ -112,6 +112,7 @@ const Subscription = () => {
       assignPackage(pckg.id);
     } else {
       setShowPaymentModal(true);
+      if(Number(pckg?.final_price)>0) window.caPixel?.send("InitiateCheckout",{content_category:"subscription"});
       setSelectedPackage(pckg);
     }
   };

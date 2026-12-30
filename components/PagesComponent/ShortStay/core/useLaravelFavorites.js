@@ -13,6 +13,6 @@ export function useLaravelFavorites(){
   return()=>ctrl.abort();
  },[uid,revision]);
  const ready=Boolean(uid&&state?.uid===uid),saved=ready?state.ids:[];
- async function toggle(id){if(!uid){setNotice("Sign in to save a property.");return;}if(!ready){setRevision(n=>n+1);return;}if(lock.current)return;lock.current=true;setNotice("");const wasSaved=saved.includes(String(id));try{await api.favorite(id,!wasSaved);if(active.current===uid)setState(old=>old?.uid===uid?{uid,ids:wasSaved?old.ids.filter(x=>x!==String(id)):[...new Set([...old.ids,String(id)])]}:old);}catch{if(active.current===uid)setNotice("Unable to update saved properties.");}finally{lock.current=false;}}
+ async function toggle(id){if(!uid){setNotice("Sign in to save a property.");return;}if(!ready){setRevision(n=>n+1);return;}if(lock.current)return;lock.current=true;setNotice("");const wasSaved=saved.includes(String(id));try{await api.favorite(id,!wasSaved);if(!wasSaved&&active.current===uid)window.caPixel?.send("AddToWishlist",{content_category:"short_stay"});if(active.current===uid)setState(old=>old?.uid===uid?{uid,ids:wasSaved?old.ids.filter(x=>x!==String(id)):[...new Set([...old.ids,String(id)])]}:old);}catch{if(active.current===uid)setNotice("Unable to update saved properties.");}finally{lock.current=false;}}
  return {saved,toggle,notice,ready};
 }
