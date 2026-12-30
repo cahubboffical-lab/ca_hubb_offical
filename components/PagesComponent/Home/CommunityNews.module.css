@@ -111,7 +111,7 @@
 
 @media (min-width: 769px) {
     :global(.cah-news-only) .extraNews {
-        display: flex !important;
+        display: grid !important;
     }
 
     :global(.cah-news-only) .mobileMore,

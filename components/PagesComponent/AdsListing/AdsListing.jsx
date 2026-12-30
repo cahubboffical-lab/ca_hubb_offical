@@ -21,7 +21,7 @@ import {
   validateExtraDetails,
 } from "@/utils";
 import { toast } from "sonner";
-import { invalidWords, shorten, wordLimits } from "@/lib/caListingWords.mjs";
+import { invalidWords } from "@/lib/caListingWords.mjs";
 import ComponentThree from "./ComponentThree";
 import ComponentFour from "./ComponentFour";
 import ComponentFive from "./ComponentFive";
@@ -50,7 +50,10 @@ const AdsListing = () => {
   const [isLoadMoreCat, setIsLoadMoreCat] = useState(false);
   const [categoryPath, setCategoryPath] = useState([]);
   const [listingMethod, setListingMethod] = useState(null);
-  const [aiMessages, setAiMessages] = useState([]);
+
+  const schemaRequest = useRef(0);
+  const [schemaError,setSchemaError] = useState("");
+  const [lastDraft,setLastDraft] = useState(null);
   const [aiFieldsReady, setAiFieldsReady] = useState("");
   const choosingMethod = listingMethod === null;
   const [currentPage, setCurrentPage] = useState();
@@ -113,6 +116,43 @@ const AdsListing = () => {
   const allCategoryIdsString = categoryPath
     .map((category) => category.id)
     .join(",");
+  const resumeKey = userData?.id ? "ca-listing-resume:"+userData.id : "";
+  useEffect(()=>{
+    try {setLastDraft(resumeKey ? JSON.parse(sessionStorage.getItem(resumeKey)) : null);}
+    catch {setLastDraft(null);}
+  },[resumeKey]);
+  function rememberDraft(info){
+    if(!resumeKey) return;
+    setLastDraft(info);
+    try {
+      if(info) sessionStorage.setItem(resumeKey,JSON.stringify(info));
+      else sessionStorage.removeItem(resumeKey);
+    } catch { /* The user can still reselect the same category. */ }
+  }
+  const guided = listingMethod === "chat" || listingMethod === "voice";
+  const draftKey = "listing-chat-v1:"+userData?.id+":"+allCategoryIdsString;
+  async function resumeCategory(){
+    try {
+      const path=[];
+      for(const id of lastDraft.ids){
+        let page=1, found;
+        do {
+          const result=await categoryApi.getCategory({listing:1,category_id:path.at(-1)?.id??null,page});
+          const payload=result?.data?.data;
+          found=payload?.data?.find(c=>String(c.id)===String(id));
+          if(found||page>=Number(payload?.last_page||1)) break;
+          page++;
+        } while(page<=100);
+        if(!found) throw Error();
+        path.push(found);
+      }
+      if(!path.length || Number(path.at(-1).subcategories_count)!==0) throw Error();
+      setCategoryPath(path);
+      setListingMethod(lastDraft.mode==="voice"?"voice":"chat");
+      setStep(2);
+      setDisabledTab({categoryTab:true,detailTab:false,extraDetailTabl:false,images:false,location:false});
+    } catch {toast.error("Please select the saved category again to resume.");}
+  }
   let lastItemId = categoryPath[categoryPath.length - 1]?.id;
 
   useEffect(() => {
@@ -211,7 +251,7 @@ const AdsListing = () => {
     if (step !== 1 && allCategoryIdsString) {
       getCustomFieldsData();
     }
-  }, [allCategoryIdsString, CurrentLanguage.id]);
+  }, [allCategoryIdsString, CurrentLanguage.id, step !== 1]);
 
   useEffect(() => {
     // Update category path translations when language changes
@@ -326,12 +366,16 @@ const AdsListing = () => {
   };
 
   const getCustomFieldsData = async () => {
+    const request = ++schemaRequest.current;
+    setSchemaError("");
+    setAiFieldsReady("");
     try {
       const res = await getCustomFieldsApi.getCustomFields({
         category_ids: allCategoryIdsString,
       });
       const data = res?.data?.data;
-      if (!Array.isArray(data)) throw new Error("Invalid category fields");
+      if (request !== schemaRequest.current) return;
+      if (res?.data?.error || !Array.isArray(data)) throw new Error("Unable to load category fields.");
       setCustomFields(data);
       setAiFieldsReady(allCategoryIdsString);
 
@@ -367,7 +411,7 @@ const AdsListing = () => {
       });
       setExtraDetails(initializedDetails);
     } catch (error) {
-      console.log(error);
+      if(request === schemaRequest.current) setSchemaError("Could not load the category questions.");
     }
   };
 
@@ -376,9 +420,10 @@ const AdsListing = () => {
   };
 
   const handleSelectedTabClick = (id) => {
+    ++schemaRequest.current;
     setCustomFields([]);
     setAiFieldsReady("");
-    setAiMessages([]);
+
     setLangId(defaultLangId);
     setTranslations({
       [defaultLangId]: {
@@ -546,61 +591,72 @@ const AdsListing = () => {
     postAd();
   };
 
-  const postAd = async () => {
+  const postAd = async (review) => {
+    const details = review?.details ?? defaultDetails;
+    const extras = review?.extras ?? extraDetails;
+    const place = review?.location ?? location;
+    const cover = review?.cover ?? uploadedImages;
+    const gallery = review?.gallery ?? otherImages;
+    if (review) {
+      const invalid = invalidWords({[defaultLangId]:details});
+      if(invalid) throw Error(invalid.message);
+      if(!validateExtraDetails({languages,defaultLangId,extraDetails:extras,customFields,filePreviews:{}}))
+        throw Error("Review the category answers.");
+    }
     const catId = categoryPath.at(-1)?.id;
     const customFieldTranslations =
-      prepareCustomFieldTranslations(extraDetails);
+      prepareCustomFieldTranslations(extras);
 
     const customFieldFiles = prepareCustomFieldFiles(
-      extraDetails,
+      extras,
       defaultLangId
     );
     const nonDefaultTranslations = filterNonDefaultTranslations(
-      translations,
+      review ? {} : translations,
       defaultLangId
     );
 
     const allData = {
-      name: defaultDetails.name,
-      slug: defaultDetails.slug.trim(),
-      description: defaultDetails?.description,
+      name: details.name,
+      slug: details.slug.trim(),
+      description: details?.description,
       category_id: catId,
       all_category_ids: allCategoryIdsString,
-      price: defaultDetails.price,
-      contact: defaultDetails.contact,
-      video_link: defaultDetails?.video_link,
+      price: details.price,
+      contact: details.contact,
+      video_link: details?.video_link,
       // custom_fields: transformedCustomFields,
-      image: uploadedImages[0],
-      gallery_images: otherImages,
-      address: location?.formattedAddress,
-      latitude: location?.lat,
-      longitude: location?.long,
+      image: cover[0],
+      gallery_images: gallery,
+      address: place?.formattedAddress,
+      latitude: place?.lat,
+      longitude: place?.long,
       custom_field_files: customFieldFiles,
-      country: location?.country,
-      state: location?.state,
-      city: location?.city,
-      ...(location?.area_id ? { area_id: Number(location?.area_id) } : {}),
+      country: place?.country,
+      state: place?.state,
+      city: place?.city,
+      ...(place?.area_id ? { area_id: Number(place?.area_id) } : {}),
       ...(Object.keys(nonDefaultTranslations).length > 0 && {
         translations: nonDefaultTranslations,
       }),
       ...(Object.keys(customFieldTranslations).length > 0 && {
         custom_field_translations: customFieldTranslations,
       }),
-      ...(defaultDetails?.currency_id && {
-        currency_id: defaultDetails?.currency_id,
+      ...(details?.currency_id && {
+        currency_id: details?.currency_id,
       }),
-      region_code: defaultDetails?.region_code?.toUpperCase() || "",
+      region_code: details?.region_code?.toUpperCase() || "",
     };
     if (is_job_category) {
       // Only add salary fields if they're provided
-      if (defaultDetails.min_salary) {
-        allData.min_salary = defaultDetails.min_salary;
+      if (details.min_salary) {
+        allData.min_salary = details.min_salary;
       }
-      if (defaultDetails.max_salary) {
-        allData.max_salary = defaultDetails.max_salary;
+      if (details.max_salary) {
+        allData.max_salary = details.max_salary;
       }
     } else {
-      allData.price = defaultDetails.price;
+      allData.price = details.price;
     }
 
     try {
@@ -608,13 +664,18 @@ const AdsListing = () => {
       const res = await addItemApi.addItem(allData);
       if (res?.data?.error === false) {
         const created = res.data.data?.[0] ?? res.data.data;
-        window.caPixel?.send("AdPosted",created?.id ? {content_ids:[String(created.id)]} : {},created?.id ? "post:"+created.id : undefined);
+        if(review && !created?.id && !created?.slug)
+          throw Error("The server did not return a listing ID. Check My Ads before retrying.");
+        try { window.caPixel?.send("AdPosted",created?.id ? {content_ids:[String(created.id)]} : {},created?.id ? "post:"+created.id : undefined); } catch { /* Analytics must not resubmit a saved listing. */ }
         setOpenSuccessModal(true);
-        setCreatedAdSlug(res?.data?.data[0]?.slug);
+        setCreatedAdSlug(created?.slug || created?.id || "");
+        return created;
       } else {
+        if(review) throw Error(res?.data?.message || "Listing was not saved.");
         toast.error(res?.data?.message);
       }
     } catch (error) {
+      if(review) throw Error(error?.response?.data?.message || error.message || "Unable to confirm submission.");
       console.error(error);
     } finally {
       setIsAdPlaced(false);
@@ -667,7 +728,7 @@ const AdsListing = () => {
   const handleDeatilsBack = () => {
     setCustomFields([]);
     setAiFieldsReady("");
-    setAiMessages([]);
+
     setLangId(defaultLangId);
     setTranslations({
       [defaultLangId]: {
@@ -702,78 +763,45 @@ const AdsListing = () => {
       <div className="container">
         <div className="flex flex-col gap-8 mt-8">
           <h1 className="text-2xl font-medium">{t("adListing")}</h1>
+          {choosingMethod && lastDraft?.ids?.length > 0 && process.env.NEXT_PUBLIC_LISTING_AI_ENABLED !== "false" && (
+            <button type="button" className="self-start border rounded-lg px-4 py-2" onClick={resumeCategory}>
+              Resume AI listing · {lastDraft.label}
+            </button>
+          )}
           {choosingMethod && <ListingMethod onSelect={setListingMethod} />}
           {!choosingMethod && (
-            <button type="button" className="self-start rounded-lg border px-4 py-2 text-sm font-medium text-primary" onClick={() => setListingMethod(null)}>
+            <button type="button" disabled={isAdPlaced} className="self-start rounded-lg border px-4 py-2 text-sm font-medium text-primary" onClick={() => setListingMethod(null)}>
               Back to Listing Methods
             </button>
           )}
-          {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady !== allCategoryIdsString && <p>Loading category requirements...</p>}
-          {(listingMethod === "chat" || listingMethod === "voice") && step !== 1 && aiFieldsReady === allCategoryIdsString && (
+          {guided && step !== 1 && (aiFieldsReady !== allCategoryIdsString || !defaultLangId || !userData?.id ? (
+            schemaError ? <div role="alert">{schemaError} <button type="button" onClick={getCustomFieldsData}>Retry</button></div>
+            : <p role="status">Loading category requirements…</p>
+          ) : (
             <ListingAssistant
+              key={draftKey}
+              draftKey={draftKey}
               mode={listingMethod}
-              onChangeCategory={() => handleSelectedTabClick(categoryPath[0]?.id)}
-              messages={aiMessages}
-              setMessages={setAiMessages}
-              listingSchema={{ category: categoryPath.map(c => c.name), priceRequired: !isPriceOptional && !is_job_category, job: is_job_category, fields: customFields.map(f => ({id: f.id, name: f.name, type: f.type, required: Number(f.required ?? f.is_required) === 1, values: f.values})) }}
-              uploadedImages={uploadedImages}
-              setUploadedImages={setUploadedImages}
-              otherImages={otherImages}
-              setOtherImages={setOtherImages}
-              onManual={() => setListingMethod("manual")}
-              onCreateDraft={(draft) => {
-                const originalTitle = String(draft.name || "").trim();
-                const originalDescription = String(draft.description || "").trim();
-                const name = shorten(originalTitle, wordLimits.name);
-                const description = shorten(originalDescription, wordLimits.description);
-                if (name !== originalTitle || description !== originalDescription) {
-                  toast("AI draft shortened to fit word limits. Review it before posting.");
-                }
-                const price = String(draft.price || "").trim();
-
-                if (!defaultLangId) return "Listing language is not ready.";
-                if (!isPriceOptional && !is_job_category && (!price || !Number.isFinite(Number(price)) || Number(price) < 0)) return "Please provide a valid asking price.";
-                const values = {...(extraDetails[defaultLangId] || {})};
-                for (const f of customFields) {
-                  const v = draft.fields?.[f.id];
-                  if (f.type === "fileinput") continue;
-                  if (f.type === "checkbox") {
-                    if (Array.isArray(v) && v.every(x => f.values?.includes(x))) values[f.id] = v;
-                  } else if (typeof v === "string" || typeof v === "number") {
-                    const s = String(v).trim();
-                    if (!s) continue;
-                    if (["dropdown", "radio"].includes(f.type) && !f.values?.includes(s)) continue;
-                    if (f.type === "number" && !Number.isFinite(Number(s))) continue;
-                    values[f.id] = s;
-                  }
-                }
-                const nextExtra = {...extraDetails, [defaultLangId]: values};
-                const missing = customFields.filter(f => Number(f.required ?? f.is_required) === 1 && f.type !== "fileinput" && (Array.isArray(values[f.id]) ? !values[f.id].length : !String(values[f.id] ?? "").trim()));
-                if (missing.length) return "Missing required information: " + missing.map(f => f.translated_name || f.name).join(", ");
-                if (!window.confirm("Review the prepared listing in the existing form? Confirm location and any required documents before posting.")) return null;
-                setExtraDetails(nextExtra);
-                const slug = name.toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")
-                  .replace(/^-+|-+$/g, "");
-
+              schema={{category:categoryPath.map(c=>c.name),fields:customFields,job:is_job_category,priceRequired:!isPriceOptional&&!is_job_category}}
+              langId={defaultLangId}
+              currencies={currencies}
+              initialCurrency={defaultDetails.currency_id}
+              profile={{contact:String(mobile),country_code:userData?.country_code?countryCode:"92",region_code:userData?.region_code?.toLowerCase()||"pk"}}
+              remember={dirty=>rememberDraft(dirty?{ids:categoryPath.map(c=>c.id),label:categoryPath.at(-1)?.name,mode:listingMethod}:null)}
+              changeCategory={()=>handleSelectedTabClick(categoryPath[0]?.id)}
+              submit={postAd}
+              manual={(details,extras,photos,place)=>{
                 setLangId(defaultLangId);
-
-                setTranslations(prev => ({
-                  ...prev,
-                  [defaultLangId]: {
-                    ...prev[defaultLangId],
-                    name,
-                    description,
-                    price,
-                    ...(is_job_category ? {min_salary: String(draft.min_salary || ""), max_salary: String(draft.max_salary || "")} : {}),
-                    slug
-                  }
-                }));
-
+                setTranslations(prev=>({...prev,[defaultLangId]:{...prev[defaultLangId],...details}}));
+                setExtraDetails({[defaultLangId]:extras});
+                setUploadedImages(photos.slice(0,1));
+                setOtherImages(photos.slice(1));
+                setLocation(place||{});
+                setStep(2);
                 setListingMethod("manual");
               }}
             />
-          )}
+          ))}
           <div hidden={listingMethod !== "manual" && !(listingMethod && step === 1)} className={`flex flex-col gap-6 border rounded-md p-4 ${listingMethod !== "manual" && !(listingMethod && step === 1) ? "!hidden" : ""}`}>
             <div className="flex items-center gap-3 justify-between bg-muted px-4 py-2 rounded-md flex-wrap">
               <div className="flex items-center gap-3 flex-wrap">
