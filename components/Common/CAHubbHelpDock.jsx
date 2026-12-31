@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { settingsData } from "@/redux/reducer/settingSlice";
-import { X, Send, Bot, ExternalLink } from "lucide-react";
+import { X, Send, Bot, ExternalLink , ArrowUp } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { allItemApi } from "@/utils/api";
 import { parseIntent } from "@/lib/chatbot/intent-parser.mjs";
@@ -78,6 +78,167 @@ function TypewriterLabel({ lines, className }) {
   return <span className={`cah-v62-typing-label ${className}`} aria-hidden="true"><span>{lines[wordIndex].slice(0, letters)}</span><span className="cah-v62-caret" /></span>;
 }
 
+// CAHUBB_FOOTER_DOCK_BOUNDARY_V1
+function footerDockOffset(bottom, previousOffset, dividerTop, gap = 12) {
+  if (![bottom, previousOffset, dividerTop, gap].every(Number.isFinite)) return 0;
+  return Math.max(0, Math.ceil(bottom + previousOffset - dividerTop + gap));
+}
+function attachFooterDockBoundary(dock) {
+  if (!dock) return () => {};
+  const originalTranslate = dock.style.translate;
+  let offset = 0;
+  let frame = null;
+  let divider = null;
+  let stopped = false;
+  let observer;
+  const apply = (next) => {
+    if (next === offset) return;
+    offset = next;
+    dock.style.translate = next ? "0 -" + next + "px" : originalTranslate;
+  };
+  const measure = () => {
+    frame = null;
+    if (stopped) return;
+    const nextDivider = document.querySelector(".cah-premium-footer .cah-pf-bottom");
+    if (divider !== nextDivider) {
+      if (divider) observer?.unobserve(divider);
+      divider = nextDivider;
+      if (divider) observer?.observe(divider);
+    }
+    if (!dock.isConnected) {
+      apply(0);
+      return;
+    }
+    const widgets = [...dock.querySelectorAll(
+      ".cah-v27-whatsapp, .cah-v27-chat-toggle, .cah-v62-typing-label"
+    )].filter((element) => element.getClientRects().length);
+    if (!widgets.length) { apply(0); return; }
+    const bottom = Math.max(...widgets.map((element) => element.getBoundingClientRect().bottom));
+    const arrow = arrowPosition({scrollY:window.scrollY,width:document.documentElement.clientWidth,height:window.innerHeight,scrollHeight:(document.scrollingElement || document.documentElement).scrollHeight,open:!!dock.querySelector(".cah-v27-chat")});
+    const dividerTop = divider?.getClientRects().length ? divider.getBoundingClientRect().top : Infinity;
+    const boundary = Math.min(dividerTop, arrow ? arrow.top : Infinity);
+    apply(Number.isFinite(boundary) ? footerDockOffset(bottom, offset, boundary) : 0);
+  };
+  const schedule = () => {
+    if (!stopped && frame === null) frame = window.requestAnimationFrame(measure);
+  };
+  if (typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(schedule);
+    observer.observe(dock);
+    observer.observe(document.documentElement);
+    if (document.body) observer.observe(document.body);
+  }
+  // A footer can arrive after the layout mounts or be replaced by navigation.
+  const mutations = typeof MutationObserver !== "undefined" ? new MutationObserver(schedule) : null;
+  if (mutations && document.body) mutations.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("scroll", schedule, { passive: true, capture: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  const viewport = window.visualViewport;
+  viewport?.addEventListener("resize", schedule);
+  viewport?.addEventListener("scroll", schedule);
+  measure();
+  return () => {
+    stopped = true;
+    if (frame !== null) window.cancelAnimationFrame(frame);
+    observer?.disconnect();
+    mutations?.disconnect();
+    window.removeEventListener("scroll", schedule, true);
+    window.removeEventListener("resize", schedule);
+    viewport?.removeEventListener("resize", schedule);
+    viewport?.removeEventListener("scroll", schedule);
+    dock.style.translate = originalTranslate;
+  };
+}
+
+// CAHUBB_FLOATING_BACK_TO_TOP_V1
+// CAHUBB_FLOATING_ARROW_ORIGINAL_POSITION_V2
+// CAHUBB_FLOATING_ARROW_BOTTOM_ONLY_V3
+function arrowPosition({scrollY,width,height,scrollHeight,footerRight,open}) {
+  if (open || ![scrollY,width,height,scrollHeight].every(Number.isFinite) || width < 52 || height < 64) return null;
+  const maxScroll = scrollHeight - height;
+  // Only show at the bottom of a scrollable page; tolerate subpixel rounding.
+  if (maxScroll <= 8 || scrollY <= 0 || maxScroll - scrollY > 8) return null;
+  const right = Number.isFinite(footerRight) ? Math.min(width,footerRight) : width;
+  return {top:Math.floor(height-56),left:Math.max(4,Math.min(width-48,Math.round(right-16-44)))};
+}
+function monitorFloatingArrow(button) {
+  if (!button) return () => {};
+  let frame = null, observedDock = null, stopped = false;
+  const dockObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(schedule) : null;
+  const layoutObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+  const bodyObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(schedule) : null;
+  function measure() {
+    frame = null;
+    if (stopped) return;
+    const dock = document.querySelector(".cah-v27-dock");
+    if (dock !== observedDock) {
+      dockObserver?.disconnect();
+      if (observedDock) layoutObserver?.unobserve(observedDock);
+      observedDock = dock;
+      if (dock) {
+        dockObserver?.observe(dock,{attributes:true,attributeFilter:["style","class"],childList:true});
+        layoutObserver?.observe(dock);
+      }
+    }
+    const footerInner = document.querySelector(".cah-premium-footer .cah-pf-bottom-inner");
+    const position = arrowPosition({
+      scrollY: window.scrollY,
+      width: document.documentElement.clientWidth,
+      height: window.innerHeight,
+      scrollHeight: (document.scrollingElement || document.documentElement).scrollHeight,
+      footerRight: footerInner?.getBoundingClientRect().right,
+      open: !!dock?.querySelector(".cah-v27-chat")
+    });
+    if (!position) { button.hidden = true; return; }
+    button.style.top = position.top+"px";
+    button.style.left = position.left+"px";
+    button.hidden = false;
+  }
+  function schedule() {
+    if (!stopped && frame === null) frame = window.requestAnimationFrame(measure);
+  }
+  layoutObserver?.observe(document.documentElement);
+  if (document.body) {
+    layoutObserver?.observe(document.body);
+    bodyObserver?.observe(document.body,{childList:true,subtree:true});
+  }
+  window.addEventListener("scroll",schedule,{passive:true,capture:true});
+  window.addEventListener("resize",schedule,{passive:true});
+  const viewport = window.visualViewport;
+  viewport?.addEventListener("resize",schedule);
+  viewport?.addEventListener("scroll",schedule);
+  measure();
+  return () => {
+    stopped = true;
+    if (frame !== null) window.cancelAnimationFrame(frame);
+    dockObserver?.disconnect();layoutObserver?.disconnect();bodyObserver?.disconnect();
+    window.removeEventListener("scroll",schedule,true);
+    window.removeEventListener("resize",schedule);
+    viewport?.removeEventListener("resize",schedule);
+    viewport?.removeEventListener("scroll",schedule);
+  };
+}
+function CAHubbFloatingBackToTop() {
+  const arrowRef = useRef(null);
+  useEffect(() => monitorFloatingArrow(arrowRef.current), []);
+  return (
+    <>
+      <button ref={arrowRef} hidden type="button" className="cah-floating-back-to-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"})}>
+        <ArrowUp size={30} strokeWidth={2.35} aria-hidden="true"/>
+      </button>
+      <style jsx global>{`
+        button.cah-floating-back-to-top{position:fixed;z-index:60;display:grid;place-items:center;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;box-shadow:none;appearance:none;transition:transform .2s ease,color .2s ease;touch-action:manipulation}
+        button.cah-floating-back-to-top[hidden]{display:none!important}
+        button.cah-floating-back-to-top svg{display:block;filter:drop-shadow(0 1px 1px #09243e) drop-shadow(0 0 2px #09243e)}
+        button.cah-floating-back-to-top:hover,button.cah-floating-back-to-top:focus-visible{color:#ECAE40;background:transparent;border:0;box-shadow:none}
+        button.cah-floating-back-to-top:focus-visible{outline:2px solid #ECAE40;outline-offset:2px}
+        @media(hover:hover) and (pointer:fine){button.cah-floating-back-to-top:hover{transform:scale(1.12)}}
+        @media(prefers-reduced-motion:reduce){button.cah-floating-back-to-top{transition:none}button.cah-floating-back-to-top:hover{transform:none}}
+      `}</style>
+    </>
+  );
+}
+
 export default function CAHubbHelpDock() {
   const pathname = usePathname();
   const isInspectionService = [
@@ -88,6 +249,8 @@ export default function CAHubbHelpDock() {
   const isPlotFinder = pathname?.replace(/\/$/, "") === "/property/tools/plot-finder";
   const settings = useSelector(settingsData);
   const [open, setOpen] = useState(false);
+  const dockRef = useRef(null);
+  useEffect(() => attachFooterDockBoundary(dockRef.current), [pathname, open]);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState([{ from: "bot", text: "Welcome to CA HUBB! 👋 Whether you're looking to buy, sell or explore our services, I'm here to help. What can I do for you today?" }]);
   const [loading, setLoading] = useState(false);
@@ -273,7 +436,8 @@ export default function CAHubbHelpDock() {
   };
 
   return (
-    <div className={`cah-v27-dock${isPlotFinder ? " cah-plot-support" : ""}${isInspectionService ? " cah-service-support-v19" : ""}`} aria-label="CA HUBB support options">
+    <>
+    <div ref={dockRef} className={`cah-v27-dock${isPlotFinder ? " cah-plot-support" : ""}${isInspectionService ? " cah-service-support-v19" : ""}`} aria-label="CA HUBB support options">
       {open && <section className="cah-v27-chat" aria-label="CA HUBB help chat">
         <div className="cah-v27-chat-head"><span><Bot size={19} aria-hidden="true" /> CA HUBB Support</span><button type="button" aria-label="Close CA HUBB chat" onClick={() => setOpen(false)}><X size={18}/></button></div>
         <p className="cah-v27-chat-note">Official CA HUBB Website Assistance · English & Roman Urdu</p>
@@ -287,5 +451,7 @@ export default function CAHubbHelpDock() {
         <button className="cah-v27-chat-toggle" type="button" onClick={() => setOpen((previous) => !previous)} aria-label={open ? "Close CA HUBB help" : "Open CA HUBB help"} aria-expanded={open}>{open ? <X size={23}/> : <Bot size={23}/>}</button>
       </div>
     </div>
+    <CAHubbFloatingBackToTop />
+    </>
   );
 }

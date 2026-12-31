@@ -6,7 +6,7 @@ import { settingsData } from "@/redux/reducer/settingSlice";
 import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
 import { quickLinks } from "@/utils/constants";
 import { t } from "@/utils";
-import { Info, Mail, Layers, BookOpen, CircleHelp, Search, SquarePlus, Car, Contact, Newspaper, Network, MapPin, ArrowUp } from "lucide-react";
+import { Info, Mail, Layers, BookOpen, CircleHelp, Search, SquarePlus, Car, Contact, Newspaper, Network, MapPin } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
 const quickIcons = { aboutUs: Info, contactUs: Mail, subscription: Layers, ourBlog: BookOpen, faqs: CircleHelp };
@@ -56,7 +56,13 @@ export default function Footer() {
           
         </div>
       </div>
-      <div className="cah-pf-bottom"><div className="cah-pf-bottom-inner"><p>{t("copyright")} © {settings?.company_name || "CA HUBB"} {new Date().getFullYear()}. {t("allRightsReserved")}</p><button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})}><ArrowUp size={22} aria-hidden="true"/></button></div></div>
+      <div className="cah-pf-bottom"><div className="cah-pf-bottom-inner"><p>{t("copyright")} © {settings?.company_name || "CA HUBB"} {new Date().getFullYear()}. {t("allRightsReserved")}</p>
+        <nav className="cah-pf-policies" aria-label="Legal policies">
+          <CustomLink href="/privacy-policy">{t("privacyPolicy")}</CustomLink>
+          <CustomLink href="/terms-and-condition">{t("termsConditions")}</CustomLink>
+          <CustomLink href="/refund-policy">{t("refundPolicy")}</CustomLink>
+        </nav>
+        </div></div>
       <style jsx global>{`
         .cah-premium-footer{margin-top:32px;background:#0B1E34;color:#fff;position:relative;overflow:hidden;font-family:inherit}
         .cah-pf-main{background:linear-gradient(180deg,#061b2e 0%,#0b2945 100%);position:relative;padding:30px 0 66px;isolation:isolate}
@@ -67,7 +73,7 @@ export default function Footer() {
         .cah-pf-brand img{display:block;width:82px;height:auto;max-height:88px;object-fit:contain;margin-bottom:10px}.cah-pf-grid p{font-size:13px;line-height:1.55;color:#d5dfea;margin:0;overflow-wrap:anywhere}
         .cah-pf-column h3{font-size:17px;font-weight:600;color:#fff;margin:0 0 13px;line-height:1.25}.cah-pf-column h3:after{content:"";display:block;width:32px;height:3px;border-radius:3px;background:#ECAE40;margin-top:8px}
         .cah-pf-column nav,.cah-pf-contact{display:flex;flex-direction:column;gap:10px}.cah-pf-column nav a,.cah-pf-contact a,.cah-pf-contact>div{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.4;color:#e0e7ef;text-decoration:none;overflow-wrap:anywhere}.cah-pf-column svg{flex-shrink:0}.cah-pf-contact svg{color:white}.cah-pf-contact span{min-width:0}.cah-pf-socials{display:flex;align-items:center;gap:12px;margin-top:16px}.cah-pf-socials img{display:block;width:30px;height:30px;object-fit:contain}.cah-pf-socials a[aria-label="CA HUBB TikTok"] img{transform:scale(1.12)}.cah-pf-stores{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px}.cah-pf-stores img{display:block;width:143px;max-width:100%;height:auto}.cah-premium-footer a:hover{color:#ECAE40}.cah-premium-footer :is(a,button):focus-visible{outline:2px solid #ECAE40;outline-offset:4px}
-        .cah-pf-bottom{border-top:1px solid rgba(255,255,255,.23);background:#061b2e}.cah-pf-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}.cah-pf-bottom p{margin:0;color:#e0e7ef;font-size:13px}.cah-pf-bottom button{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border:2px solid #ECAE40;color:#ECAE40;background:transparent;border-radius:50%;cursor:pointer}.cah-pf-bottom button:hover{background:#ECAE40;color:#0B1E34}
+        .cah-pf-bottom{border-top:1px solid rgba(255,255,255,.23);background:#061b2e}.cah-pf-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}.cah-pf-bottom p{margin:0;color:#e0e7ef;font-size:13px}
         @media(max-width:1100px){.cah-pf-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:25px}.cah-pf-grid>div:nth-child(4){border-inline-start:0;padding-inline-start:0}}
         @media(max-width:650px){.cah-pf-main{padding:22px 0 55px}.cah-pf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.cah-pf-grid>div{padding:0;border:0}.cah-pf-brand,.cah-pf-app{grid-column:1/-1}.cah-pf-stores{flex-direction:row;flex-wrap:wrap}.cah-pf-main:after{height:55px}.cah-pf-column h3{font-size:16px}.cah-pf-bottom p{font-size:12px}}
       
@@ -240,6 +246,23 @@ export default function Footer() {
     }
 }
 
+
+/* CAHUBB_FOOTER_POLICIES_V1 */
+.cah-premium-footer .cah-pf-policies{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 0;margin-inline-start:auto;min-width:0}
+.cah-premium-footer .cah-pf-policies a{display:inline-block;color:#e0e7ef;font-size:13px;line-height:1.5;text-decoration:none;padding:2px 12px;transition:color .18s ease}
+.cah-premium-footer .cah-pf-policies a+a{border-inline-start:1px solid rgba(236,174,64,.7)}
+.cah-premium-footer .cah-pf-policies a:hover,.cah-premium-footer .cah-pf-policies a:focus-visible{color:#ECAE40}
+@media(max-width:900px){.cah-premium-footer .cah-pf-bottom-inner{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px}.cah-premium-footer .cah-pf-bottom-inner>p{text-align:center;grid-column:1;grid-row:1}.cah-premium-footer .cah-pf-policies{grid-column:1/-1;grid-row:2;justify-content:center;margin-inline-start:0}.cah-premium-footer .cah-pf-policies a{font-size:12px;padding-inline:8px}}
+@media(max-width:350px){.cah-premium-footer .cah-pf-policies a+a{border:0}}
+@media(prefers-reduced-motion:reduce){.cah-premium-footer .cah-pf-policies a{transition:none}}
+
+
+/* CAHUBB_FLOATING_BACK_TO_TOP_V1 */
+.cah-premium-footer .cah-pf-bottom-inner{box-sizing:border-box;min-height:59px}
+@media(max-width:900px){.cah-premium-footer .cah-pf-bottom-inner{justify-content:center}.cah-premium-footer .cah-pf-bottom-inner>p{text-align:center}}
+
+/* CAHUBB_FLOATING_ARROW_ORIGINAL_POSITION_V2 */
+.cah-footer-wrapper .cah-premium-footer .cah-pf-bottom-inner{padding-right:68px;min-height:59px}
 `}</style>
     </footer></div>
   );
