@@ -45,6 +45,29 @@ export function reservePayload(selection,key){
  return {unit_id:Number(x.unit_id),plan_type:planKey(x.plan_type),check_in:x.check_in,check_out:x.check_out,adults:x.adults,children:x.children||0,infants:x.infants||0,pets:x.pets||0,idempotency_key:key};
 }
 export function createLifecycle(api){
+ const apiCalls=stayOperations(api);
+ const track=(...args)=>{try{globalThis.caPixel?.send(...args)}catch{}};
+ return {
+  ...apiCalls,
+  async submit(id){
+   const row=await apiCalls.submit(id);
+   track("ShortStayPosted",{},"stay-post:"+id);
+   return row;
+  },
+  async reserve(...args){
+   const r=await apiCalls.reserve(...args);
+   track(r.status==="confirmed"?"BookingConfirmed":"BookingRequested",{role:"guest"},"request:"+r.reference);
+   return r;
+  },
+  async transition(...args){
+   const r=await apiCalls.transition(...args);
+   if(["approve","confirm"].includes(args[2])&&r.status==="confirmed")
+    track("BookingConfirmed",{role:"host"},"confirmed:"+r.reference);
+   return r;
+  }
+ };
+}
+function stayOperations(api){
  const base=id=>"stays/host/listings/"+idPart(id);
  const unwrap=r=>{if(!r.data?.data)throw Error("Invalid API response.");return r.data.data};
  return {
@@ -55,15 +78,14 @@ export function createLifecycle(api){
   createRoom:async(id,unit,payload)=>unwrap(await api.post(base(id)+"/units/"+idPart(unit)+"/rooms",payload)),
   upload:async(id,form)=>unwrap(await api.post(base(id)+"/images",form)),
   setCover:async(id,image)=>api.patch(base(id)+"/images/"+idPart(image)+"/cover"),
-  submit:async id=>{await api.post(base(id)+"/submit");const row=unwrap(await api.get(base(id)));if(row.status!=="pending_review")throw Error("Submission not verified. Refresh the dashboard.");globalThis.caPixel?.send("ShortStayPosted",{},"stay-post:"+id);return row;},
-  reserve:async(id,selection,key)=>{const r=unwrap(await api.post("stays/listings/"+idPart(id)+"/reservations",reservePayload(selection,key)));if(!uuid(r.reference)||!r.status)throw Error("Reservation not verified. Check My requests before retrying.");globalThis.caPixel?.send(r.status==="confirmed"?"BookingConfirmed":"BookingRequested",{role:"guest"},"request:"+r.reference);return r;},
+  submit:async id=>{await api.post(base(id)+"/submit");const row=unwrap(await api.get(base(id)));if(row.status!=="pending_review")throw Error("Submission not verified. Refresh the dashboard.");return row;},
+  reserve:async(id,selection,key)=>{const r=unwrap(await api.post("stays/listings/"+idPart(id)+"/reservations",reservePayload(selection,key)));if(!uuid(r.reference)||!r.status)throw Error("Reservation not verified. Check My requests before retrying.");return r;},
   transition:async(row,role,action)=>{
    if(!reservationActions(role,row.status,row.host_approval_confirms,row.can_cancel_unpaid_confirmation).includes(action))throw Error("Action not allowed.");
    const direct=action==="approve"&&row.host_approval_confirms===true;
    const updated=unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/"+action,direct?{reason:"Host confirmed after chat"}:{}));
    const expected=action==="approve"?(direct?["confirmed"]:["held"]):({reject:["rejected"],cancel:["cancelled"],check_in:["checked_in"],check_out:["completed"]})[action];
    if(updated.reference!==row.reference||!expected.includes(updated.status))throw Error("Expected status not verified. Refresh the reservation before retrying.");
-   if(action==="approve"&&updated.status==="confirmed")globalThis.caPixel?.send("BookingConfirmed",{role:"host"},"confirmed:"+row.reference);
    return updated;
   },
   favorite:async(id,saved)=>saved?api.put("stays/listings/"+idPart(id)+"/favorite"):api.delete("stays/listings/"+idPart(id)+"/favorite"),
