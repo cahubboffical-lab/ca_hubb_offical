@@ -17,9 +17,11 @@ export default function StayDetailActions({ stayId, title, }) {
         try {
             if (navigator.share) {
                 await navigator.share({ title, url });
+                window.caPixel?.send("ShareAd",{method:"native",content_category:"short_stay"});
                 return;
             }
             await navigator.clipboard.writeText(url);
+            window.caPixel?.send("ShareAd",{method:"copy_link",content_category:"short_stay"});
             setNotice("Property link copied.");
         }
         catch (error) {

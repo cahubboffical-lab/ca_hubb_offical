@@ -62,6 +62,7 @@ const UploadReceiptModal = ({
             item.id === transactionId ? res?.data?.data : item
           )
         );
+        window.caPixel?.send("ReceiptUploaded",{},"receipt:"+transactionId);
         toast.success(t("receiptUploaded"));
         setIsUploadRecipt(false);
       } else {

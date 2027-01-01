@@ -25,6 +25,7 @@ const ComponentFive = ({
   handleFullSubmission,
   isAdPlaced,
   handleGoBack,
+  embedded = false,
 }) => {
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const [showManualAddress, setShowManualAddress] = useState(false);
@@ -122,7 +123,7 @@ const ComponentFive = ({
             </span>
           </div>
         </div>
-        {!IsPaidApi && (
+        {!embedded && !IsPaidApi && (
           <>
             <div className="relative flex items-center justify-center">
               <div className="absolute top-1/2 left-0 right-0 h-px bg-[#d3d3d3]"></div>
@@ -144,7 +145,7 @@ const ComponentFive = ({
             </div>
           </>
         )}
-        <div className="flex justify-end gap-3">
+        {!embedded && <div className="flex justify-end gap-3">
           <button
             className="bg-black text-white px-4 py-2 rounded-md text-xl font-light"
             onClick={handleGoBack}
@@ -158,9 +159,9 @@ const ComponentFive = ({
           >
             {isAdPlaced ? t("posting") : t("postNow")}
           </button>
-        </div>
+        </div>}
       </div>
-      <LocationModal mode="address" IsLocationModalOpen={!!showManualAddress} setIsLocationModalOpen={setShowManualAddress} onAddressSave={setLocation} />
+      {!embedded && <LocationModal mode="address" IsLocationModalOpen={!!showManualAddress} setIsLocationModalOpen={setShowManualAddress} onAddressSave={setLocation} />}
     </>
   );
 };

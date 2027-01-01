@@ -46,6 +46,29 @@ export function reservePayload(selection,key){
  return {unit_id:Number(x.unit_id),plan_type:planKey(x.plan_type),check_in:x.check_in,check_out:x.check_out,adults:x.adults,children:x.children||0,infants:x.infants||0,pets:x.pets||0,idempotency_key:key};
 }
 export function createLifecycle(api){
+ const apiCalls=stayOperations(api);
+ const track=(...args)=>{try{globalThis.caPixel?.send(...args)}catch{}};
+ return {
+  ...apiCalls,
+  async submit(id){
+   const row=await apiCalls.submit(id);
+   track("ShortStayPosted",{},"stay-post:"+id);
+   return row;
+  },
+  async reserve(...args){
+   const r=await apiCalls.reserve(...args);
+   track(r.status==="confirmed"?"BookingConfirmed":"BookingRequested",{role:"guest"},"request:"+r.reference);
+   return r;
+  },
+  async transition(...args){
+   const r=await apiCalls.transition(...args);
+   if(["approve","confirm"].includes(args[2])&&r.status==="confirmed")
+    track("BookingConfirmed",{role:"host"},"confirmed:"+r.reference);
+   return r;
+  }
+ };
+}
+function stayOperations(api){
  const base=id=>"stays/host/listings/"+idPart(id);
  const unwrap=r=>{if(!r.data?.data)throw Error("Invalid API response.");return r.data.data};
  return {
@@ -77,6 +100,6 @@ export function createLifecycle(api){
   },
   favorite:async(id,saved)=>saved?api.put("stays/listings/"+idPart(id)+"/favorite"):api.delete("stays/listings/"+idPart(id)+"/favorite"),
   favorites:async(page=1,signal)=>{const r=await api.get("stays/guest/favorites",{params:{page},signal});if(!Array.isArray(r.data?.data))throw Error("Invalid favorites.");return {rows:r.data.data,next:r.data.next_page_url?page+1:null};},
-  review:async(row,rating,comment)=>{if(row.status!=="completed"||!Number.isInteger(rating)||rating<1||rating>5||String(comment).length>3000)throw Error("Invalid review.");return unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/review",{rating,comment}));}
+  review:async(row,rating,comment)=>{if(row.status!=="completed"||!Number.isInteger(rating)||rating<1||rating>5||String(comment).length>3000)throw Error("Invalid review.");const saved=unwrap(await api.post("stays/reservations/"+refPart(row.reference)+"/review",{rating,comment}));globalThis.caPixel?.send("ReviewSubmitted",{},"review:"+row.reference);return saved;}
  };
 }

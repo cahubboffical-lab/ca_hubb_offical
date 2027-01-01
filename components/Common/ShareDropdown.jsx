@@ -32,6 +32,7 @@ const ShareDropdown = ({ url, title, headline, companyName, className }) => {
   const handleCopyUrl = async () => {
     try {
       await navigator.clipboard.writeText(seoLanguageUrl(url + (url.includes("?") ? "&" : "?") + "share=true", langCode));
+      window.caPixel?.send("ShareAd",{method:"copy_link"});
       toast.success(t("copyToClipboard"));
       setOpen(false);
     } catch (error) {
@@ -40,6 +41,7 @@ const ShareDropdown = ({ url, title, headline, companyName, className }) => {
   };
 
   const handleShare = () => {
+    window.caPixel?.send("ShareAd",{method:"share_intent"});
     setOpen(false);
   };
 

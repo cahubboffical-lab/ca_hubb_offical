@@ -83,6 +83,7 @@ const MakeOfferModal = ({ isOpen, onClose, productDetails }) => {
       });
 
       if (response?.data?.error === false) {
+        window.caPixel?.send("OfferSent");
         toast.success(t("offerSentSuccessfully"));
         onClose();
         navigate("/chat?activeTab=buying&chatid=" + response?.data?.data?.id);

@@ -84,17 +84,21 @@ export function question(f,lang,schema={},history=[]){
  const context=item||named||leaf;
  const suffix=context?" ("+context+")":"";
  if(purpose(f))return tr("What is the listing purpose"+suffix+"?","Listing ka maqsad kya hai"+suffix+"?","اشتہار کا مقصد کیا ہے"+suffix+"؟");
+ const property=path.some(x=>/\b(property|properties|real estate|apartments?|houses?|plots?|flats?|villas?)\b|پراپرٹی|اپارٹمنٹ|مکان|پلاٹ/i.test(x));
  if(f.key==="name"){
    if(schema.job)return tr("Which job title are you hiring for?","Kis position ke liye hiring kar rahe hain?","کس عہدے کے لیے بھرتی کر رہے ہیں؟");
-   if(item)return tr("Enter a listing title for "+item+".",item+" ka listing title likhein.",item+" کا عنوان لکھیں۔");
-   if(service&&!mode)return tr("Which service do you offer"+suffix+"?","Kaunsi service offer kar rahe hain"+suffix+"?","آپ کون سی خدمت پیش کرتے ہیں"+suffix+"؟");
-   if(!mode&&/furniture|garden|فرنیچر/i.test(leaf))return tr("Which furniture, home or garden item are you listing? Enter its name.","Furniture, ghar ya garden ki kis cheez ka ad hai? Naam likhein.","فرنیچر، گھر یا باغ کی کس چیز کا اشتہار ہے؟ نام لکھیں۔");
-   if(!mode&&/property|properties|apartment|house|plot|flat|villa/i.test(leaf))return tr("Enter a title for this property"+suffix+".","Property ka title likhein"+suffix+".","پراپرٹی کا عنوان لکھیں"+suffix+"۔");
-   if(!mode&&/mobile|phones?|cars?|motors?|vehicles?|bikes?/i.test(leaf))return tr("Which brand and model are you listing"+suffix+"?","Brand aur model likhein"+suffix+".","برانڈ اور ماڈل لکھیں"+suffix+"۔");
-   return tr((rent?"What are you renting out":sale?"What are you selling":"Which item are you listing")+suffix+"? Enter its name or model.",
-     (rent?"Kya kiraye par de rahe hain":sale?"Kya bech rahe hain":"Kis cheez ki listing hai")+suffix+"? Naam ya model likhein.",
-     (rent?"کیا کرائے پر دے رہے ہیں":sale?"کیا فروخت کر رہے ہیں":"کس چیز کا اشتہار ہے")+suffix+"؟ نام یا ماڈل لکھیں۔");
+   if(property){
+     const kind=/^(apartments?|houses?|plots?|flats?|villas?|offices?|shops?|farmhouses?|rooms?|commercial plots?|residential plots?)$/i.test(leaf)?leaf.toLowerCase().replace(/s$/,""):"property";
+     const subject=rent?"rental "+kind:sale?kind+" for sale":kind;
+     return tr("What title would you like for this "+subject+"?",
+       (rent?"Kiraye ke liye ":sale?"Sale ke liye ":"")+kind+" ke ad ka title kya rakhna hai?",
+       (rent?"کرائے":sale?"فروخت":"پراپرٹی")+" کے اشتہار کا عنوان کیا رکھنا چاہتے ہیں؟");
+   }
+   if(service)return tr("Which service do you offer"+suffix+"?","Kaunsi service offer kar rahe hain"+suffix+"?","آپ کون سی خدمت پیش کرتے ہیں"+suffix+"؟");
+   return tr("What title would you like for your listing"+(leaf?" ("+leaf+")":"")+"?","Is ad ka title kya rakhna hai?","اس اشتہار کا عنوان کیا رکھنا چاہتے ہیں؟");
  }
+ if(schema.job&&f.key==="description")return tr("What will the person do, and what experience is needed?","Kaam aur zaroori tajurba batayein.","کام اور مطلوبہ تجربے کی تفصیل بتائیں۔");
+ if(property&&f.key==="description")return tr("How would you describe this property?","Property ki tafseel likhein.","پراپرٹی کی تفصیل لکھیں۔");
  if(f.key==="price"){
    const period=fields.find(x=>/^(rental (period|frequency|duration)|rent (period|frequency|duration)|billing cycle|price per)$/i.test(x.name)&&answer(x));
    const unit=period?" ("+answer(period)+")":/\bmonthly\b/i.test(leaf)?" ("+tr("monthly","mahana","ماہانہ")+")":/\bdaily\b/i.test(leaf)?" ("+tr("daily","rozana","روزانہ")+")":"";
@@ -102,13 +106,17 @@ export function question(f,lang,schema={},history=[]){
    if(service&&!sale)return tr("What is your service fee in PKR?","Service fee kitni hai (PKR)?","سروس فیس کتنے روپے ہے؟");
    return tr(sale?"What is your selling price in PKR?":"What is your asking price in PKR?",sale?"Sale price kitni hai (PKR)?":"Price kitni hai (PKR)?","قیمت کتنے روپے ہے؟");
  }
- if(f.key==="description")return tr("Describe your "+(schema.job?"job opening":rent?"rental":sale?"item for sale":service?"service":"listing")+suffix+". Leave out private contact details.","Tafseel likhein"+suffix+". Contact details na likhein.","تفصیل لکھیں"+suffix+"۔ رابطے کی معلومات شامل نہ کریں۔");
+ if(f.key==="description")return tr("Describe your "+(schema.job?"job opening":rent?"rental":sale?"item for sale":service?"service":"listing")+suffix+".","Tafseel likhein"+suffix+".","تفصیل لکھیں"+suffix+"۔");
  if(f.key.endsWith("_salary"))return tr("What is the "+f.name.toLowerCase()+" in PKR?",f.name+" kitni hai (PKR)?",f.name+" کتنے روپے ہے؟");
- const target=intent(context)?"":rent?tr(" for rent"," kiraye ke liye"," کرائے کے لیے"):sale?tr(" for sale"," farokht ke liye"," فروخت کے لیے"):"";
- const about=context?" ("+context+target+")":"";
- const multi=f.type==="checkbox";
- if(f.choices.length)return tr((multi?"Select one or more options for ":"Select ")+f.name+about+".",f.name+about+(multi?" ke liye ek ya zyada options chunein.":" chunein."),f.name+about+" کا انتخاب کریں۔");
- return tr("Enter "+f.name+about+".",f.name+about+" batayein.",f.name+about+" درج کریں۔");
+ const label=f.name.trim();
+ const simple=String(f.rawName||label).trim().toLowerCase();
+ if(property&&/^(?:no\.? of |number of )?(bedrooms?|bathrooms?|beds|baths)$/.test(simple)){
+   const bed=simple.includes("bed");
+   return bed?tr("How many bedrooms does the property have?","Is property mein kitne bedrooms hain?","اس پراپرٹی میں کتنے بیڈ روم ہیں؟"):
+     tr("How many bathrooms does the property have?","Is property mein kitne bathrooms hain?","اس پراپرٹی میں کتنے باتھ روم ہیں؟");
+ }
+ if(f.choices.length)return tr("Choose "+label+(f.type==="checkbox"?" (select all that apply).":"."),label+" chunein.",label+" منتخب کریں۔");
+ return tr("What should I enter for "+label+"?",label+" batayein.",label+" درج کریں۔");
 }
 export function parseAnswer(f,raw,skip=false){
  if(skip&&!f.required)return null;
@@ -154,3 +162,49 @@ export function choose(fields,reply){
  return fields.filter(f=>text.includes(f.name.toLowerCase())).sort((a,b)=>b.name.length-a.name.length)[0]||fields[0];
 }
 
+
+// Adapt Flutter quick suggestions to the selected category and API choices.
+export function chatHints(schema,rows,lang,answers={}){
+ const path=(schema.category||[]).filter(Boolean);
+ const leaf=path.at(-1)||'';
+ const mode=categoryIntent(schema);
+ const root=path[0]||'';
+ const property=/property|properties|real estate|پراپرٹی/i.test(root);
+ const singular={apartments:'Apartment',houses:'House',offices:'Office',flats:'Flat',villas:'Villa',shops:'Shop'};
+ const kind=singular[leaf.toLowerCase()]||leaf;
+ const title=schema.job||!kind||/^(other|others|miscellaneous)$/i.test(kind)?'':
+   property&&mode&&!intent(kind)?kind+(mode==='sale'?' for Sale':' for Rent'):kind;
+ const choices=rows.filter(r=>r.id&&!r.file&&!r.multiple&&r.options.length);
+ const match=pattern=>choices.find(r=>pattern.test((r.rawName||r.label).trim()));
+ const identity=match(/^(?:brand|manufacturer|make|car make|vehicle make)$/i);
+ const alreadySelected=identity?.options.some(o=>[o.value,o.label].some(x=>x.toLowerCase()===leaf.toLowerCase()));
+ const model=match(/^(?:(?:vehicle|car|bike|mobile|phone|product) )?model(?: name)?$/i);
+ const starter=(alreadySelected?model:identity)||match(/^(?:breed|property type|product type|job title|furniture type|species)$/i)||model;
+ const starters=starter?.options.map(o=>({
+   label:o.label, value:starter===model&&alreadySelected&&!o.label.toLowerCase().startsWith(leaf.toLowerCase())?leaf+' '+o.label:o.label
+ }))||[];
+ const groups=[];
+ const animal=/pets?|animals?/i.test(root)&&!/accessor|suppl|food|cage|feed|toy/i.test(leaf);
+ const ranking=schema.job?[/employment type|job type/i,/experience/i,/work mode/i]:
+   property?[/furnish/i,/ownership/i,/condition/i]:
+   animal?[/^health condition$/i,/vaccin/i,/temperament/i]:
+   [/^(?:(?:product|car|vehicle|item|working|engine|bike|phone) )?condition$/i,/transmission/i,/fuel type/i,/material/i,/warranty/i];
+ for(const pattern of ranking){
+   const r=match(pattern);
+   if(!r||Object.hasOwn(answers,r.key)||groups.some(g=>g.key===r.key))continue;
+   groups.push({key:r.key,label:r.label,options:r.options});
+   if(groups.length===2)break;
+ }
+ // Flutter's free-text condition shortcuts are only suitable for physical goods.
+ // Do not supplement a configured condition field with invented API choices.
+ if(!property&&!schema.job&&!animal&&!rows.some(r=>/condition/i.test(r.rawName||''))&&
+    /^(?:vehicles|bikes|mobiles|electronics|computers & networking|home appliances|furniture, home & garden|jewelry & watches|clothings? & accessories)$/i.test(root)){
+   const words=lang==='ur'?['بالکل نیا','نئے جیسا','استعمال شدہ']:lang==='roman'?['Bilkul naya','Naye jaisa','Istemaal shuda']:['Brand New','Like New','Used'];
+   groups.unshift({key:'conditionText',label:lang==='ur'?'حالت':'Condition',options:words.map(label=>({label,value:label}))});
+ }
+ return {title,starters,starter,groups:groups.slice(0,2)};
+}
+export function addDetail(text,label,option){
+ const lines=text.split('\n').filter(line=>line.trim()&&!line.startsWith(label+': '));
+ return [...lines,label+': '+option].join('\n');
+}

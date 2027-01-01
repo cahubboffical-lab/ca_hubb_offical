@@ -385,6 +385,7 @@ export default function StayDetailPage() {
     const params = useParams();
     const id = params.id;
     const [stay, setStay] = useState(null);
+    useEffect(()=>{if(stay?.id)window.caPixel?.send("ViewContent",{content_category:"short_stay"},"stay-view:"+stay.id);},[stay?.id]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [showTour, setShowTour] = useState(false);

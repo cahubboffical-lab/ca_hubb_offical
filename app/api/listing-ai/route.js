@@ -176,6 +176,7 @@ export async function POST(request) {
 
   try {
     const type = request.headers.get("content-type") || "";
+    const voiceMode = request.headers.get("x-cahubb-mode")==="voice";
     let response;
     let originalMessage = "";
     let draftOperation = false;
@@ -272,6 +273,23 @@ export async function POST(request) {
     }
 
     if (!response.ok) {
+      if(voiceMode){
+        const status=response.status;
+        const audio=type.includes("multipart/form-data");
+        const retryAfter=response.headers.get("retry-after");
+        console.warn("[listing-ai]",audio?"audio":"draft","upstream status",status);
+        const temporary=[500,502,503,504].includes(status);
+        const error=status===429?"AI request limit reached. Please wait before retrying.":
+          [401,403].includes(status)?"The AI provider denied access. Please ask the site administrator to check the AI configuration.":
+          status===413?"Recording or message too large. Please shorten it.":
+          status===400||status===422?(audio?"The recording could not be processed. Record a shorter answer or type it.":"The AI could not process this message. Try a shorter answer."):
+          temporary?"The AI provider is unavailable. You can still type or select an answer.":
+          "AI request rejected. Please check the server logs.";
+        return Response.json({error,temporary},{
+          status:status===429?429:temporary?503:502,
+          headers:retryAfter?{"Retry-After":retryAfter}:{}
+        });
+      }
       return Response.json(
         { error: "AI service is temporarily busy. Please wait and try again, or use manual listing." },
         { status: response.status === 429 ? 429 : 502 }

@@ -111,7 +111,7 @@
 
 @media (min-width: 769px) {
     :global(.cah-news-only) .extraNews {
-        display: flex !important;
+        display: grid !important;
     }
 
     :global(.cah-news-only) .mobileMore,
@@ -209,3 +209,69 @@
         color: #1c3548 !important;
     }
 }
+
+/* CAHUBB_MOTORS_RESPONSIVE_NEWS_V2 */
+
+@media (min-width: 769px) {
+
+    :global(.cah-news-only) .extraNews {
+        display: grid !important;
+    }
+
+    :global(.cah-news-only) .article:not(.lead):not(.secondary) {
+        display: grid !important;
+        grid-template-columns: clamp(70px, 7vw, 108px) minmax(0, 1fr) !important;
+        align-items: start !important;
+        gap: 12px !important;
+        min-width: 0 !important;
+    }
+
+    :global(.cah-news-only) .article:not(.lead):not(.secondary) .image {
+        width: 100% !important;
+        max-width: 108px !important;
+        height: auto !important;
+        aspect-ratio: 1 !important;
+        object-fit: cover !important;
+    }
+
+    :global(.cah-news-only) .copy {
+        min-width: 0 !important;
+        overflow-wrap: break-word !important;
+    }
+
+    :global(.cah-news-only) .date {
+        white-space: nowrap !important;
+        word-break: normal !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+
+    :global(.cah-news-only) .grid[data-columns="3"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+    }
+
+    :global(.cah-news-only) .grid[data-columns="3"] > .column:last-child {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+    }
+}
+
+@media (min-width: 1200px) {
+
+    :global(.cah-news-only) .grid[data-columns="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    :global(.cah-news-only) .grid[data-columns="3"] > .column:last-child {
+        grid-column: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+}
+
+/* END CAHUBB_MOTORS_RESPONSIVE_NEWS_V2 */

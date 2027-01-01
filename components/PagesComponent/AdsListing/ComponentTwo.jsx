@@ -1,4 +1,4 @@
-import { countWords, inputWords, wordLimits } from "@/lib/caListingWords.mjs";
+import { inputWords } from "@/lib/caListingWords.mjs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -101,8 +101,8 @@ const ComponentTwo = ({
           className={langId === defaultLangId ? "requiredInputLabel" : ""}
         >
           {t("title")}
-          <span id="listing-name-words" className="ms-2 text-xs font-normal" style={{color: countWords(current.name) >= wordLimits.name ? "#a33a16" : "#526174"}}>
-            {countWords(current.name)}/{wordLimits.name} words
+          <span id="listing-name-words" className="ms-2 text-xs font-normal" style={{color: (current.name || "").length >= 15 ? "#a33a16" : "#526174"}}>
+            {(current.name || "").length}/15
           </span>
         </Label>
         <Input
@@ -111,8 +111,8 @@ const ComponentTwo = ({
           id="title"
           aria-describedby="listing-name-words"
           placeholder={t("enterTitle")}
-          value={current.name || ""}
-          aria-invalid={countWords(current.name) > wordLimits.name}
+          value={current.name || ""} maxLength={15}
+          aria-invalid={(current.name || "").length > 15}
           onChange={handleField("name")} //here send param as the one we need to send to the api
         />
       </div>
@@ -122,8 +122,8 @@ const ComponentTwo = ({
           className={langId === defaultLangId ? "requiredInputLabel" : ""}
         >
           {t("description")}
-          <span id="listing-description-words" className="ms-2 text-xs font-normal" style={{color: countWords(current.description) >= wordLimits.description ? "#a33a16" : "#526174"}}>
-            {countWords(current.description)}/{wordLimits.description} words
+          <span id="listing-description-words" className="ms-2 text-xs font-normal" style={{color: (current.description || "").length >= 100 ? "#a33a16" : "#526174"}}>
+            {(current.description || "").length}/100
           </span>
         </Label>
         <Textarea
@@ -134,8 +134,8 @@ const ComponentTwo = ({
           rows="3"
           placeholder={t("enterDescription")}
           className="border rounded-md px-4 py-2 outline-none"
-          value={current.description || ""}
-          aria-invalid={countWords(current.description) > wordLimits.description}
+          value={current.description || ""} maxLength={100}
+          aria-invalid={(current.description || "").length > 100}
           onChange={handleField("description")}
         ></Textarea>
       </div>

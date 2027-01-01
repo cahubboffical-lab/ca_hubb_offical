@@ -1,745 +1,305 @@
 "use client";
+import {useEffect,useRef,useState} from 'react';
+import {Pencil,Camera,Image as GalleryIcon,MapPin,Mic,Square,Send,Plus,Volume2,MessageCircle,ChevronLeft,ChevronRight,X} from 'lucide-react';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+import {generateSlug} from '@/utils';
+import {DraftPrompt} from '@/lib/useAutoFormDraft';
+import {countWords,wordLimits} from '@/lib/caListingWords.mjs';
+import {chatHints,addDetail} from './listingSuggestions.mjs';
+import {partition,promptFor} from './listingFlow.mjs';
+import {useListingSession} from './useListingSession';
+import {useListingVoice,listingAiFetch} from './useListingVoice';
+import ComponentFive from './ComponentFive';
+import css from './ListingAssistant.module.css';
 
-import { useState, useRef, useEffect } from "react";
-import { Mic, Square, Send, MessageCircle, Bot, User, ShieldCheck, Loader2 } from "lucide-react";
-import styles from "./ListingAssistant.module.css";
-
-function ChatPhoto({ file }) {
-  const [url, setUrl] = useState("");
-
-  useEffect(() => {
-    if (!(file instanceof Blob)) return;
-
-    const preview = URL.createObjectURL(file);
-    setUrl(preview);
-
-    return () => URL.revokeObjectURL(preview);
-  }, [file]);
-
-  if (!url) return null;
-
-  return (
-    <img
-      src={url}
-      alt={file.name || "Listing photo"}
-      className={styles.sentPhoto}
-    />
-  );
+function Photo({file}) {
+  const [src,setSrc]=useState('');
+  useEffect(()=>{
+    const url=URL.createObjectURL(file);
+    setSrc(url);
+    return ()=>URL.revokeObjectURL(url);
+  },[file]);
+  return src?<img alt={file.name} src={src}/>:null;
 }
 
-export default function ListingAssistant({ mode, onManual, uploadedImages, setUploadedImages, otherImages, setOtherImages, onCreateDraft, listingSchema, messages, setMessages, onChangeCategory }) {
-  const [input, setInput] = useState("");
-  const [language, setLanguage] = useState("");
-  const sending = useRef(false);
-  const photoInput = useRef(null);
-  const [busy, setBusy] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [error, setError] = useState("");
+function display(q,value,iso){
+  if(value==null) return 'Not provided';
+  if(q.key==='location') return [value.formattedAddress,value.lat!=null && value.long!=null ? [value.lat,value.long].join(', ') : ''].filter(Boolean).join(' · ');
+  if(q.key==='phone') return '+'+value.country_code+' '+value.contact;
+  if(q.key==='photos') return value.map(f=>f.name).join(', ');
+  if(q.file) return value.name;
+  if(q.type==='money') return [iso,value].filter(Boolean).join(' ');
+  return [value].flat().map(v=>q.options.find(o=>o.value===v)?.label||v).join(', ');
+}
 
-  const recorder = useRef(null);
-  const stream = useRef(null);
-  const timer = useRef(null);
-  const active = useRef(true);
-
-  useEffect(() => {
-    active.current = true;
-
-    return () => {
-      active.current = false;
-      clearTimeout(timer.current);
-
-      if (recorder.current?.state === "recording") {
-        recorder.current.onstop = null;
-        recorder.current.stop();
-      }
-
-      stream.current?.getTracks().forEach(t => t.stop());
-    };
-  }, []);
-
-  const photos = [...uploadedImages, ...otherImages];
-
-  const [photoPreviews, setPhotoPreviews] = useState([]);
-  const [sentPhotos, setSentPhotos] = useState(() => [...uploadedImages, ...otherImages]);
-
-  const photosChanged =
-    photos.length !== sentPhotos.length ||
-    photos.some((file, index) => file !== sentPhotos[index]);
-
-  useEffect(() => {
-    const files = [...uploadedImages, ...otherImages];
-
-    const previews = files
-      .map((file, index) => ({ file, index }))
-      .filter(({ file }) => !sentPhotos.includes(file))
-      .map(({ file, index }) => ({
-      index,
-      name: file.name,
-      url: file instanceof Blob
-        ? URL.createObjectURL(file)
-        : null
-    }));
-
-    setPhotoPreviews(previews);
-
-    return () => {
-      previews.forEach(photo => {
-        if (photo.url) URL.revokeObjectURL(photo.url);
-      });
-    };
-  }, [uploadedImages, otherImages, sentPhotos]);
-
-  function updatePhotos(files) {
-    setUploadedImages(files.slice(0, 1));
-    setOtherImages(files.slice(1));
-  }
-
-  function addPhotos(event) {
-    const selected = Array.from(event.target.files || []);
-    event.target.value = "";
-
-    if (busy || recording) return;
-
-    const allowed = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    const valid = selected.filter(file =>
-      allowed.includes(file.type) &&
-      file.size > 0 &&
-      file.size <= 5 * 1024 * 1024
-    );
-
-    if (valid.length !== selected.length) {
-      setError("Use JPG, PNG or WEBP images up to 5 MB each.");
-      return;
-    }
-
-    const next = [...photos];
-
-    valid.forEach(file => {
-      const duplicate = next.some(existing =>
-        existing.name === file.name &&
-        existing.size === file.size &&
-        existing.lastModified === file.lastModified
-      );
-
-      if (!duplicate) next.push(file);
-    });
-
-    if (next.length > 5) {
-      setError("Select a maximum of 5 photos for this local test.");
-      return;
-    }
-
-    setError("");
-    updatePhotos(next);
-  }
-
-  function removePhoto(index) {
-    if (busy || recording) return;
-    updatePhotos(photos.filter((_, i) => i !== index));
-  }
-
-  function makeCover(index) {
-    if (busy || recording) return;
-
-    const selected = photos[index];
-
-    updatePhotos([
-      selected,
-      ...photos.filter((_, i) => i !== index)
-    ]);
-  }
-
-  async function createListingDraft() {
-
-    // AI_REQUIRED_PHOTO_GUARD
-    if (!uploadedImages?.length) {
-      setError("Please attach at least one listing photo before continuing.");
-      return;
-    }
-
-    if (busy || recording || !messages.length) return;
-
-    setBusy(true);
-    setError("");
-
-    try {
-      const conversation = messages
-        .map(m => `${m.role}: ${m.text || ""}`)
-        .join("\n")
-        .slice(-18000);
-
-      const instruction = `
-Extract listing details from this conversation.
-Return ONLY a valid JSON object:
-{"name":"","description":"","price":"","fields":{},"min_salary":"","max_salary":""}
-Category requirements: ${JSON.stringify(listingSchema)}
-Generate title and description yourself from confirmed facts. Do not require user to write them.
-Price must contain digits only.
-Use only confirmed information.
-Do not invent missing information.
-Do not include private contact details in description.
-Conversation:
-${conversation}
-`;
-
-      const response = await listingAiFetch({
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({operation: "draft", message: instruction})
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.text) {
-        throw new Error(data.error || "Unable to prepare listing.");
-      }
-
-      const raw = data.text.trim();
-      const start = raw.indexOf("{");
-      const end = raw.lastIndexOf("}");
-
-      if (start < 0 || end < start) {
-        throw new Error("AI did not return valid listing details.");
-      }
-
-      const draft = JSON.parse(raw.slice(start, end + 1));
-
-      if (
-        typeof draft.name !== "string" ||
-        typeof draft.description !== "string" ||
-        !draft.name.trim() ||
-        !draft.description.trim()
-      ) {
-        throw new Error("Please complete the listing details first.");
-      }
-
-      draft.price = String(draft.price || "")
-        .replace(/,/g, "");
-
-      if (draft.price && !/^\d+(\.\d+)?$/.test(draft.price)) {
-        throw new Error("Please confirm the listing price.");
-      }
-
-      const missing = onCreateDraft(draft);
-      if (missing) throw new Error(missing);
-
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      if (active.current) setBusy(false);
-    }
-  }
-
-  async function sendMessage(answer = input) {
-    const originalInput = String(answer).trim();
-
-    if (busy || recording || sending.current) return;
-    if (!originalInput && !photosChanged) return;
-
-    sending.current = true;
-    const currentPhotos = [...photos];
-
-    const newPhotos = currentPhotos.filter(
-      file => !sentPhotos.includes(file)
-    );
-
-    const photoNote = photosChanged
-      ? `The user updated their listing attachments. There are now ${currentPhotos.length} photos in the listing draft. Acknowledge the update naturally. The image contents have not been analyzed, so do not claim to identify them. Ask only one relevant missing question.`
-      : "";
-
-    const visibleText = originalInput ||
-      (newPhotos.length
-        ? ""
-        : "Listing photos updated.");
-
-    const userMessage = {
-      role: "user",
-      text: visibleText,
-      photos: newPhotos,
-      aiContext: photoNote
-    };
-
-    const history = [...messages, userMessage];
-
-    setMessages(history);
-    setInput("");
-    setBusy(true);
-    setError("");
-
-    try {
-      const response = await listingAiFetch({
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          operation: "conversation",
-          schema: listingSchema,
-          language: language || [...messages].reverse().find(m => m.role === "assistant" && m.language)?.language,
-          latestInput: originalInput,
-          hasPriorDetails: messages.some(m => m.role === "user" && m.text?.trim()),
-          photoCount: currentPhotos.length,
-          message: "Application category requirements: " + JSON.stringify(listingSchema) + "\n" + history
-            .map(m => [
-              `${m.role}: ${m.text || ""}`,
-              m.aiContext || ""
-            ].filter(Boolean).join("\n"))
-            .join("\n")
-            .slice(-18000)
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.text) {
-        throw new Error(data.error || "AI unavailable.");
-      }
-
-      if (!active.current) return;
-
-      setSentPhotos(currentPhotos);
-
-      setMessages([
-        ...history,
-        {
-          role: "assistant",
-          text: data.text,
-          language: data.language,
-          suggestions: Array.isArray(data.suggestions) ? data.suggestions : []
+export default function ListingAssistant(props){
+  const {mode,manual,schema,currencies,remember}=props;
+  const savedAudio=useRef(null);
+  const retryLock=useRef(false);
+  const [canRetry,setCanRetry]=useState(false);
+  const voiceMode=mode==='voice';
+  const send=voiceMode?voiceRequest:listingAiFetch;
+  const s=useListingSession({...props,send});
+  const {rows,current:q,index,input,answers,update,accept,move,busy,error,setError,lang,iso}=s;
+  const {recording,startRecording,stopRecording}=useListingVoice({busy,setBusy:s.setBusy,setError,setInput:update,sendAudio:voiceMode?sendAudio:listingAiFetch});
+  const filePicker=useRef(null);
+  const anchor=useRef(null);
+  const rememberRef=useRef(remember);
+  rememberRef.current=remember;
+  const locked=busy||recording;
+  const key=q?.key;
+  useEffect(()=>{savedAudio.current=null;setCanRetry(false);},[key,s.draft.status]);
+  async function sendAudio(opts){
+    savedAudio.current=null;
+    setCanRetry(false);
+    try{
+      const res=await voiceRequest(opts);
+      if(!res.ok){
+        const info=await res.clone().json().catch(()=>({}));
+        if(info.temporary||[429,500,503,504].includes(res.status)){
+          savedAudio.current=opts;
+          setCanRetry(true);
         }
-      ]);
-
-    } catch (e) {
-      if (!active.current) return;
-
-      setError(e.message);
-      setInput(originalInput);
-      setMessages(messages);
-
-    } finally {
-      sending.current = false;
-      if (active.current) setBusy(false);
-    }
-  }
-
-  async function startRecording() {
-    if (busy || recording) return;
-
-    setError("");
-    setBusy(true);
-
-    try {
-      if (!navigator.mediaDevices?.getUserMedia ||
-          !window.MediaRecorder) {
-        throw new Error("Microphone recording is not supported.");
       }
-
-      const media = await navigator.mediaDevices.getUserMedia({
-        audio: true
-      });
-
-      if (!active.current) {
-        media.getTracks().forEach(t => t.stop());
-        return;
-      }
-
-      stream.current = media;
-
-      const rec = new MediaRecorder(media);
-      recorder.current = rec;
-
-      const chunks = [];
-
-      rec.ondataavailable = event => {
-        if (event.data.size) chunks.push(event.data);
-      };
-
-      rec.onstop = async () => {
-        clearTimeout(timer.current);
-        media.getTracks().forEach(t => t.stop());
-
-        if (!active.current) return;
-
-        setRecording(false);
-        setBusy(true);
-
-        try {
-          const mime = rec.mimeType || "audio/webm";
-          const extension = mime.includes("mp4")
-            ? "mp4"
-            : mime.includes("ogg") ? "ogg" : "webm";
-
-          const audio = new Blob(chunks, { type: mime });
-          const form = new FormData();
-
-          form.append("audio", audio, `recording.${extension}`);
-
-          const response = await listingAiFetch({
-            method: "POST",
-            body: form
-          });
-
-          const data = await response.json();
-
-          if (!response.ok || !data.text) {
-            throw new Error(data.error || "Transcription failed.");
-          }
-
-          setInput(prev => `${prev} ${data.text}`.trim());
-
-        } catch (e) {
-          setError(e.message);
-        } finally {
-          setBusy(false);
-        }
-      };
-
-      rec.start();
-      setRecording(true);
-
-      timer.current = setTimeout(() => {
-        if (rec.state === "recording") rec.stop();
-      }, 60000);
-
-    } catch (e) {
-      stream.current?.getTracks().forEach(t => t.stop());
-      setError("Microphone unavailable: " + e.message);
-    } finally {
-      setBusy(false);
+      return res;
+    }catch(err){
+      if(err instanceof TypeError){savedAudio.current=opts;setCanRetry(true);}
+      throw err;
     }
   }
-
-  function stopRecording() {
-    if (recorder.current?.state === "recording") {
-      recorder.current.stop();
-    }
+  async function retryRecording(){
+    if(locked||retryLock.current||!savedAudio.current)return;
+    retryLock.current=true;s.setBusy(true);setError('');
+    try{
+      const res=await sendAudio(savedAudio.current);
+      const data=await res.json();
+      if(!res.ok||!data.text)throw Error(data.error||'Transcription failed.');
+      update(prev=>(String(prev||'')+' '+data.text).trim());
+    }catch(err){setError(err.message);}
+    finally{retryLock.current=false;s.setBusy(false);}
   }
-
-
-  const isVoice = mode === "voice";
-  const chatEnd = useRef(null);
-
-  useEffect(() => {
-    chatEnd.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
-  }, [messages, busy]);
-
-  return (
-    <section className={styles.panel}>
-
-      <div className={styles.header}>
-        <div className={styles.headerIcon}>
-          {isVoice ? <Mic size={25}/> : <MessageCircle size={25}/>}
-        </div>
-
-        <div className={styles.headerContent}>
-          <span className={styles.eyebrow}>
-            CA HUBB INTELLIGENCE
-          </span>
-
-          <h2>
-            {isVoice ? "AI Voice Listing" : "AI Chat Listing"}
-          </h2>
-
-          <p>
-            {isVoice
-              ? "Speak naturally to prepare your listing."
-              : "Create your listing through a simple conversation."}
-          </p>
-        </div>
-
-        <div className={styles.online}>
-          <span/> AI Assistant
-        </div>
-      </div>
-
-      <div className={styles.languages}>
-        <label htmlFor="ai-language">Language</label>
-        <select id="ai-language" value={language} disabled={busy || recording} onChange={e => setLanguage(e.target.value)}>
-          <option value="">Auto detect</option><option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">Urdu</option>
-        </select>
-        <button type="button" disabled={busy || recording} onClick={() => {if(window.confirm("Change category and reset conversation?")) onChangeCategory?.();}}>Change category</button>
-        <button type="button" disabled={busy || recording} onClick={() => {if(window.confirm("Clear conversation?")) {setMessages([]); setInput(""); setError("");}}}>Clear chat</button>
-      </div>
-
-      <div className={styles.conversation}>
-
-        <div className={styles.aiRow}>
-          <div className={styles.avatar}><Bot size={19}/></div>
-
-          <div className={styles.messageContent}>
-            <span className={styles.messageLabel}>CA HUBB Assistant</span>
-
-            <div className={styles.aiBubble}>
-              Welcome to CA HUBB! What would you like to sell,
-              rent or list today?
-            </div>
-          </div>
-        </div>
-
-        {messages.map((m, i) => (
-          <div key={i}
-            className={m.role === "user"
-              ? styles.userRow : styles.aiRow}>
-
-            <div className={styles.avatar}>
-              {m.role === "user"
-                ? <User size={18}/>
-                : <Bot size={19}/>}
-            </div>
-
-            <div className={styles.messageContent}>
-              <span className={styles.messageLabel}>
-                {m.role === "user" ? "You" : "CA HUBB Assistant"}
-              </span>
-
-              <div dir="auto"
-                className={m.role === "user"
-                  ? styles.userBubble : styles.aiBubble}>
-                {m.photos?.length > 0 && (
-                  <div className={styles.sentPhotoGrid}>
-                    {m.photos.map((file, index) => (
-                      <ChatPhoto
-                        key={`${file.name}-${index}`}
-                        file={file}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {m.text && (
-                  <div dir="auto">{m.text}</div>
-                )}
-
-                {m.photos?.length > 0 && (
-                  <span className={styles.sentPhotoCaption}>
-                    {m.photos.length === 1
-                      ? "1 photo attached"
-                      : `${m.photos.length} photos attached`}
-                  </span>
-                )}
-              </div>
-            </div>
-            {m.role === "assistant" && i === messages.length - 1 && m.suggestions?.length > 0 && (
-              <div className={styles.suggestions} aria-label="Suggested answers">
-                {m.suggestions.map((answer, index) => <button type="button" key={index} disabled={busy || recording} onClick={() => sendMessage(answer)}>{answer}</button>)}
-              </div>
-            )}
-            {m.role === "assistant" && i === messages.length - 1 && <button type="button" className={styles.playReply} onClick={() => {if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {setError("Voice playback is not supported."); return;} const speech = new SpeechSynthesisUtterance(m.text); speech.lang = m.language === "en" ? "en-PK" : "ur-PK"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech);}}>Listen</button>}
-          </div>
-        ))}
-
-        {busy && (
-          <div className={styles.processing} role="status">
-            <Loader2 size={17}/>
-            {isVoice ? "Processing your response..." : "Assistant is thinking..."}
-          </div>
-        )}
-
-        <div ref={chatEnd}/>
-      </div>
-
-      {error && (
-        <div className={styles.error} role="alert">{error}</div>
-      )}
-
-      <div className={styles.composer}>
-
-        <input
-          ref={photoInput}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          hidden
-          onChange={addPhotos}
-        />
-
-        <div className={styles.unifiedComposer}>
-
-          {photoPreviews.length > 0 && (
-            <div className={styles.unifiedPhotos}>
-              {photoPreviews.map((photo, index) => (
-                <div
-                  key={`${photo.name}-${index}`}
-                  className={styles.attachmentCard}>
-
-                  {photo.url && (
-                    <img src={photo.url} alt={photo.name}/>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={busy || recording}
-                    className={styles.removeAttachment}
-                    aria-label={`Remove photo ${index + 1}`}
-                    onClick={() => removePhoto(photo.index)}>
-                    &times;
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={busy || recording || photo.index === 0}
-                    className={styles.coverLabel}
-                    onClick={() => makeCover(photo.index)}>
-                    {photo.index === 0 ? "Cover photo" : "Make cover"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {(
-            <textarea
-              className={styles.unifiedInput}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => {
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !e.nativeEvent.isComposing
-                ) {
-                  e.preventDefault();
-                  if (!busy && (input.trim() || photosChanged)) {
-                    sendMessage();
-                  }
-                }
-              }}
-              placeholder="Type your answer..."
-              aria-label="Your answer"
-              rows={2}
-              maxLength={3000}
-            />
-          )}
-
-          <div className={styles.unifiedToolbar}>
-
-            <button
-              type="button"
-              className={styles.attachmentIcon}
-              disabled={busy || recording}
-              onClick={() => photoInput.current?.click()}
-              aria-label="Attach photos"
-              title="Attach photos">
-
-              <svg width="21" height="21"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true">
-                <path d="m21.4 11.6-8.8 8.8a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>
-              </svg>
-            </button>
-
-            {photos.length > 0 && (
-              <button
-                type="button"
-                className={styles.clearListingPhotos}
-                disabled={busy || recording}
-                onClick={() => {
-                  if (window.confirm("Remove all listing photos?")) {
-                    updatePhotos([]);
-                  }
-                }}>
-                Clear photos
-              </button>
-            )}
-
-            <span className={styles.attachmentCount}>
-              {photoPreviews.length > 0
-                ? `${photoPreviews.length} photo(s) ready to send`
-                : "Attach photos"}
-            </span>
-
-            <button
-              type="button"
-              className={styles.unifiedSend}
-              disabled={
-                busy ||
-                recording ||
-                (!input.trim() && !photosChanged)
-              }
-              onClick={() => sendMessage()}
-              aria-label="Send message">
-
-              {busy
-                ? <Loader2 size={19}/>
-                : <Send size={19}/>}
-            </button>
-
-          </div>
-        </div>
-
-        {(
-<div className={styles.voiceArea}>
-
-            <button
-              type="button"
-              disabled={busy}
-              onClick={recording ? stopRecording : startRecording}
-              className={`${styles.micButton} ${
-                recording ? styles.recording : ""
-              }`}>
-              {recording ? <Square size={28}/> : <Mic size={30}/>}
-            </button>
-
-            <strong>
-              {recording ? "Recording..." : "Tap to speak"}
-            </strong>
-
-            <p>
-              {recording
-                ? "Tap again to stop recording."
-                : "Describe your listing using your voice."}
-            </p>
-
-
-          </div>
-        )}
-
-                {messages.length >= 2 && (
-          <button
-            type="button"
-            disabled={busy || recording || !uploadedImages?.length}
-            onClick={createListingDraft}
-            style={{
-              width: "100%",
-              padding: "13px 20px",
-              background: "#293850",
-              color: "#ffffff",
-              borderRadius: "10px",
-              fontWeight: 600,
-              marginTop: "12px",
-              opacity: busy || recording || !uploadedImages?.length ? 0.6 : 1
-            }}
-          >
-            {busy ? "Preparing listing..." : "Review & Create Listing"}
+  const photos=answers.photos||[];
+  const selected=Array.isArray(input)?input:[];
+  const text=typeof input==='string'?input:'';
+  const limit=wordLimits[key];
+  const {title,groups,starter,starters}=chatHints(schema,rows,lang,answers);
+  const editor=useRef(null);
+  const camera=useRef(null);
+  const thread=useRef(null);
+  const [showMap,setShowMap]=useState(false);
+  const [expanded,setExpanded]=useState(false);
+  const categoryRows=rows.filter(row=>row.id);
+  const prior=rows.slice(0,index).filter(r=>Object.hasOwn(answers,r.key));
+  useEffect(()=>{
+    setExpanded(false);
+    setShowMap(false);
+    if(thread.current)thread.current.scrollTop=thread.current.scrollHeight;
+  },[index,s.draft.status]);
+  const proposed=s.suggested[key];
+  const proposals=rows.filter(r=>s.suggested[r.key]!=null&&!Object.hasOwn(answers,r.key));
+  const tr=(en,roman,ur)=>lang==='ur'?ur:lang==='roman'?roman:en;
+  const canType=q&&!q.file&&!['phone','photos','location'].includes(key);
+  useEffect(()=>{
+    if(s.draft.status==='ready') rememberRef.current(s.dirty&&!s.posted);
+  },[s.dirty,s.draft.status,s.posted]);
+  useEffect(()=>{
+    if(anchor.current && anchor.current.getBoundingClientRect().top<0) anchor.current.scrollIntoView({block:'start'});
+    return ()=>window.speechSynthesis?.cancel();
+  },[index]);
+  function read(){
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance) return setError('Playback is unavailable in this browser.');
+    const speech=new SpeechSynthesisUtterance(s.prompt);
+    speech.lang=lang==='ur'?'ur-PK':'en-PK';
+    window.speechSynthesis.cancel();window.speechSynthesis.speak(speech);
+  }
+  function addPhotos(e){
+    const list=[...photos];
+    for(const f of Array.from(e.target.files||[])){
+      if(!list.some(x=>x.size===f.size&&x.name===f.name&&x.lastModified===f.lastModified)) list.push(f);
+    }
+    e.target.value='';
+    s.updatePhotos(list);
+  }
+  function toggle(v){
+    if(!q.multiple) return accept(v);
+    update(selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]);
+  }
+  function next(){
+    if(locked) return;
+    if(proposals.length&&['name','description'].includes(key)) return setError('Confirm or edit the suggestions first.');
+    if(key==='name'&&(countWords(text)>15||/\b(i want|i am selling|i have|mujhe|karna hai|dena hai|bechna|kiraye par|lakh|crore)\b|بیچنا|کرائے پر|لاکھ|کروڑ/i.test(text)))return s.suggest();
+    if(key==='location'&&!showMap&&!input?.formattedAddress)return setShowMap(true);
+    if(key==='phone') return s.confirmPhone();
+    if(!q.required && typeof input==='string' && /^(skip|chor dein|چھوڑ دیں)$/i.test(input.trim())) return accept('',true);
+    if(!q.required && (input==='' || (Array.isArray(input)&&!input.length))) return accept('',true);
+    accept();
+  }
+  function handoff(){
+    const {name,description,price,min_salary,max_salary,phone,location}=answers;
+    const {required,optional}=partition(rows,answers);
+    manual({name:name||'',description:description||'',slug:generateSlug(name||''),price:price||'',min_salary,max_salary,
+      currency_id:s.activeCurrency,...(phone||{})},{...required,...optional},photos,location);
+  }
+  const pictures=photos.length>0 && <div className={css.pictures}>
+    {photos.map((file,i)=><div key={i+'-'+file.name}>
+      <Photo file={file}/>
+      {q&&<button type="button" aria-label={'Remove '+file.name} onClick={()=>s.updatePhotos(photos.filter((_,j)=>j!==i))}><X size={15}/></button>}
+      {i===0?<small>Cover</small>:q?<button type="button" onClick={()=>s.updatePhotos([file,...photos.filter((_,j)=>j!==i)])}>Make cover</button>:<small>Gallery</small>}
+    </div>)}
+  </div>;
+  function summary(fields){
+    return fields.map(row=><div className={css.entry} key={row.key}>
+      <div><small>{row.label}</small><div dir="auto">{display(row,answers[row.key],iso)}</div>
+        {row.key==='photos'&&pictures}</div>
+      <button type="button" disabled={locked} aria-label={'Edit '+row.label} onClick={()=>move(rows.indexOf(row),!q)}>Edit</button>
+    </div>);
+  }
+  if(s.schemaError) return <p role="alert">{s.schemaError} <button type="button" onClick={props.changeCategory}>Change category</button></p>;
+  if(s.posted) return <div role="status">Listing saved. {error} <a href="/my-ads">My Ads</a></div>;
+  if(s.draft.status!=='ready') return <DraftPrompt draft={s.draft} title="AI listing" newLabel="Start a new listing" onRestore={s.resume}/>;
+  return <section className={css.panel} aria-label="AI listing assistant" ref={anchor}>
+    <div className={css.header}>
+      <MessageCircle size={22} aria-hidden="true"/>
+      <h2>{mode==='voice'?'AI Voice Listing':'AI Chat Listing'}</h2>
+      <span>{q?'Step '+(index+1)+' of '+rows.length:'Review'}</span>
+    </div>
+    <progress aria-label="Listing progress" max={rows.length} value={q?index+1:rows.length}/>
+    <div className={css.tools}>
+      <select aria-label="Question language" disabled={locked} value={s.language} onChange={e=>s.setLanguage(e.target.value)}>
+        <option value="">Auto detect</option><option value="en">English</option><option value="roman">Roman Urdu</option><option value="ur">اردو</option>
+      </select>
+        {q&&<button type="button" disabled={locked} title="Listen to question" aria-label="Listen to question" onClick={read}><Volume2 size={18}/></button>}
+      <button type="button" disabled={locked} onClick={()=>{if(window.confirm('Discard these answers and change category?')) s.reset(true);}}>Change category</button>
+      <button type="button" disabled={locked} onClick={()=>{if(window.confirm('Delete this saved draft and start over?')) {savedAudio.current=null;setCanRetry(false);s.reset();}}}>Clear chat</button>
+    </div>
+    <fieldset disabled={busy} className={css.body}>
+      <div className={css.path}>{schema.category.join(' / ')} {q&&<strong>{q.required?tr('Required','Zaroori','لازمی'):tr('Optional','Ikhtiyari','اختیاری')}</strong>}</div>
+      {q&&prior.length>0&&<div ref={thread} className={css.thread} role="log" aria-label="Conversation" tabIndex={0}>
+        {prior.map(row=><div className={css.turn} key={row.key}>
+          <div dir="auto" className={css.bubble}>{row.id?row.label:promptFor(row,lang,schema,answers,iso)}</div>
+          <button type="button" className={css.reply} disabled={locked} aria-label={'Edit '+row.label} onClick={()=>move(rows.indexOf(row),true)}>
+            <span dir="auto">{display(row,answers[row.key],iso)}</span><Pencil size={15}/>
           </button>
-        )}
-
-<div className={styles.footer}>
-          <ShieldCheck size={16}/>
-          AI-assisted preparation. Review your details before publishing.
-        </div>
+        </div>)}
+      </div>}
+      <div className={q?.id||['photos','phone','location'].includes(key)?css.card:css.basic}>
+      {q?.id&&<strong className={css.counter}>{tr('Category question','Category sawal','زمرے کا سوال')} {categoryRows.indexOf(q)+1} / {categoryRows.length}</strong>}
+      {['phone','location'].includes(key)&&<h4>Contact and location</h4>}
+      {key==='location'&&answers.phone&&<div className={css.entry}>{display({key:'phone'},answers.phone)}
+        <button type="button" disabled={locked} onClick={()=>move(index-1)}>Edit contact</button></div>}
+      <div className={css.ask} aria-live="polite"><h3 dir="auto">{q?.id?q.label+(q.required?' *':''):s.prompt}</h3>
       </div>
-    </section>
-  );
+      {q ? <>
+        {q.type==='money' && currencies.length>0 && <label>Currency <select value={s.activeCurrency||''} onChange={e=>s.setCurrency(e.target.value)}>
+          {currencies.map(c=><option key={c.id} value={c.id}>{c.iso_code} {c.symbol}</option>)}</select></label>}
+        {(proposals.length>1||(proposals.length===1&&proposed==null))&&['name','description'].includes(key)?<div className={css.proposal}>
+          <strong>{tr('Check what I understood','Jawab check karein','جوابات دیکھیں')}</strong>
+          {proposals.map(r=><p key={r.key} dir="auto">{r.label} — {display(r,s.suggested[r.key],iso)}</p>)}
+          <button type="button" disabled={locked} onClick={s.confirmSuggestions}>{tr('Confirm these answers','Jawab confirm karein','تصدیق کریں')}</button>
+          <button type="button" disabled={locked} onClick={s.dismissSuggestions}>{tr('Discard suggestions','Suggestions hata dein','تجاویز ہٹا دیں')}</button>
+        </div>:proposed!=null&&<div className={css.proposal}><small>AI suggestion · Check before using</small><p dir="auto">{display(q,proposed,iso)}</p>
+          <button type="button" disabled={locked} onClick={()=>accept(proposed)}>Confirm answer</button>
+          <button type="button" disabled={locked} onClick={()=>update(proposed)}>Edit suggestion</button><button type="button" disabled={locked} onClick={s.dismissSuggestions}>Discard</button></div>}
+        {key==='name'&&!text&&title&&<div className={css.chips} aria-label="Suggested title">
+          <button type="button" disabled={locked} onClick={()=>{if(/ for (sale|rent)$/i.test(title))accept(title);else{update(title+" ");editor.current?.focus();}}}>{title}</button>
+          {/ for (sale|rent)$/i.test(title)&&<button type="button" disabled={locked} onClick={()=>{update(title+' ');editor.current?.focus();}}>{tr('Customize title','Title badlein','عنوان بدلیں')}</button>}
+        </div>}
+        {key==='description'&&groups.map(group=><div key={group.key}>
+          <small>{group.label}</small>
+          <div className={css.chips}>{group.options.slice(0,12).map((o,i)=><button key={i} type="button"
+            disabled={locked} aria-pressed={text.split('\n').includes(group.label+': '+o.label)}
+            onClick={()=>{update(addDetail(text,group.label,o.label));editor.current?.focus();}}>{o.label}</button>)}</div>
+        </div>)}
+        {key==='name'&&starter&&<div><small>{starter.label}</small><div className={css.chips}>
+          {starters.slice(0,10).map((o,i)=><button key={i} type="button" disabled={locked} onClick={()=>{update(o.value+' ');editor.current?.focus();}}>{o.label}</button>)}
+        </div></div>}
+        {q.options.length>0&&<div className={css.chips} aria-label="Suggested answers">
+          {(expanded?q.options:q.options.slice(0,12)).map((o,i)=><button key={i} type="button" disabled={locked} aria-pressed={q.multiple?selected.includes(o.value):input===o.value} onClick={()=>toggle(o.value)}>{(q.multiple?selected.includes(o.value):input===o.value)?'✓ ':''}{o.label}</button>)}
+          {q.options.length>12&&<button type="button" onClick={()=>setExpanded(!expanded)}>{expanded?'Show less':'Show all ('+q.options.length+')'}</button>}
+        </div>}
+        {q.multiple&&<small>Choose all that apply, then select Next.</small>}
+        {q.file&&<label>Attachment <input type="file" accept=".png,.jpg,.jpeg,.pdf,.svg" onChange={e=>{if(e.target.files[0]) update(e.target.files[0]);}}/>{input?.name}</label>}
+        {key==='phone'&&<div className={css.phone}>
+          <PhoneInput country={s.phone.region_code||'pk'} value={String(s.phone.country_code||'')+String(s.phone.contact||'')}
+            inputProps={{'aria-label':'Contact number',autoComplete:'tel'}} enableSearch
+            onChange={(v,c)=>{const dial=c.dialCode||'';update({contact:v.startsWith(dial)?v.slice(dial.length):v,country_code:dial,region_code:c.countryCode||'',confirmed:false});}}/>
+          <small>Edit the number above, then confirm it for this listing.</small>
+        </div>}
+        {key==='location'&&!showMap&&<button type="button" className={css.photoAdd} onClick={()=>setShowMap(true)}><MapPin size={18}/> Select location</button>}
+        {key==='location'&&!showMap&&input?.formattedAddress&&<p>{input.formattedAddress}</p>}
+        {key==='location'&&showMap&&<ComponentFive embedded location={input||{}} setLocation={v=>update(v,'location')}/>}
+        <input type="file" hidden ref={filePicker} multiple accept="image/png,image/jpeg,image/webp" onChange={addPhotos}/>
+        {key==='photos'&&<div><button type="button" className={css.photoAdd} onClick={()=>filePicker.current.click()}><GalleryIcon size={17}/> Gallery</button>{' '}
+          <input type="file" hidden ref={camera} capture="environment" accept="image/jpeg,image/png,image/webp" onChange={addPhotos}/>
+          <button type="button" className={css.photoAdd} onClick={()=>camera.current?.click()}><Camera size={17}/> Camera</button> <small>JPG, PNG or WebP · 5 MB each · 5 maximum</small></div>}
+        {(key==='photos'||canType)&&pictures}
+        {key==='name'&&<small>{tr('Type a title or share the details by voice or text. Review AI suggestions before saving.','Title likhein ya tafseel bol kar batayein. Jawab save karne se pehle check karein.','عنوان لکھیں یا تفصیل بول کر بتائیں۔ محفوظ کرنے سے پہلے جوابات دیکھیں۔')}</small>}
+        {canType&&<>
+          <div className={css.composer}>
+            <button type="button" aria-label="Attach photos" title="Attach photos" disabled={locked} onClick={()=>filePicker.current.click()}><Plus size={21}/></button>
+            <textarea ref={editor} aria-label={q.label} rows={key==='description'?3:1} dir="auto" disabled={locked} value={text}
+              placeholder={recording?'Recording…':tr('Type your answer…','Jawab likhein…','جواب لکھیں…')}
+              inputMode={q.type==='number'?'decimal':'text'}
+              onChange={e=>update(e.target.value)}
+              onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();next();}}}/>
+            {mode!=='voice'&&<button type="button" className={css.mic} aria-label={recording?'Stop recording':'Start recording'} aria-pressed={recording} onClick={recording?stopRecording:startRecording}>
+              {recording?<Square size={17}/>:<Mic size={20}/>}
+            </button>}
+            <button type="button" className={css.send} aria-label="Send answer" disabled={locked||!text.trim()} onClick={next}><Send size={18}/></button>
+          </div>
+          {mode==='voice'&&<button type="button" className={css.voiceSpeak}
+            aria-label={recording?'Stop recording':'Start recording'} aria-pressed={recording}
+            onClick={recording?stopRecording:startRecording}>
+            <span aria-hidden="true">{recording?<Square size={22}/>:<Mic size={27}/>}</span>
+            {recording?tr('Tap to stop','Rokne ke liye tap karein','روکنے کے لیے دبائیں'):tr('Tap to speak','Bolne ke liye tap karein','بولنے کے لیے دبائیں')}
+          </button>}
+          <div className={css.hints}>
+            {key==='name'&&text.trim()&&countWords(text)<=15&&<button type="button" disabled={locked} onClick={()=>accept(text)}>Use as title</button>}
+            {limit&&<small>{countWords(text)} / {limit} words</small>}
+            {['name','description'].includes(key)&&<button type="button" disabled={locked||!text.trim()} onClick={s.suggest}>Suggest answers from my text</button>}
+          </div>
+        </>}
+      </>:<>
+        <p>Check each answer before publishing. You can edit any row.</p>
+        <h4>Required</h4>{summary(rows.filter(row=>row.required))}
+        {rows.some(row=>!row.required)&&<><h4>Optional</h4>{summary(rows.filter(row=>!row.required))}</>}
+      </>}
+      {recording&&<p role="status">Recording… Tap stop to review the transcript.</p>}
+      {busy&&<p role="status">{q?'Working…':'Saving listing…'}</p>}
+      {s.draft.error&&<p role="alert">{s.draft.error}</p>}
+      {error&&<p role="alert">{error}</p>}
+      {voiceMode&&canRetry&&canType&&<div className={css.chips}>
+        <button type="button" disabled={locked} onClick={retryRecording}>Retry recording</button>
+        <button type="button" disabled={locked} onClick={()=>{savedAudio.current=null;setCanRetry(false);setError('');}}>Discard recording</button>
+      </div>}
+      <div className={css.nav}>
+        <button type="button" disabled={!index||locked} onClick={()=>move(index-1)}><ChevronLeft size={15}/>Previous</button>
+        {q&&!q.required&&<button type="button" disabled={locked} onClick={()=>accept('',true)}>Skip</button>}
+        {q?(key==='location'&&!showMap&&!input?.formattedAddress?null:<button type="button" disabled={locked} className={css.primary} onClick={next}>{key==='phone'?'Confirm contact':key==='location'&&!showMap&&!input?.formattedAddress?'Select location':key==='location'?'Review listing':'Next'}<ChevronRight size={15}/></button>)
+        :<button type="button" className={css.primary} onClick={()=>{if(window.confirm('Submit this listing to CA HUBB?')) s.publish();}}>Create Listing</button>}
+      </div>
+      </div>
+      {categoryRows.length>0&&(!q||['phone','photos','location'].includes(key))&&<details className={css.history}>
+        <summary>Edit category answers</summary>{summary(categoryRows)}
+      </details>}
+      <button className={css.manual} type="button" disabled={locked} onClick={handoff}>Continue in manual form</button>
+    </fieldset>
+  </section>;
 }
-async function listingAiFetch(options) {
-  const { store } = await import("@/redux/store");
-  const token = store.getState()?.UserSignup?.data?.token;
-  if (!token) throw new Error("Please log in to use AI listing.");
-  const headers = new Headers(options.headers);
-  headers.set("Authorization", "Bearer " + token);
-  return fetch("/api/listing-ai", { ...options, headers, redirect: "error" });
+
+// Only AI Voice Listing calls this helper. Never retry listing submissions.
+async function voiceRequest(options){
+  const headers=new Headers(options.headers);
+  headers.set('X-CAHUBB-Mode','voice');
+  const request={...options,headers};
+  const response=await listingAiFetch(request);
+  if(response.ok||![429,503].includes(response.status))return response;
+  const info=await response.clone().json().catch(()=>({}));
+  const delay=response.headers.get('retry-after');
+  const wait=delay==null?1000:/^\d+$/.test(delay)?Number(delay)*1000:Date.parse(delay)-Date.now();
+  if(!Number.isFinite(wait)||wait>2500)return response;
+  if(response.status===429?delay==null:!info.temporary)return response;
+  await new Promise(resolve=>setTimeout(resolve,Math.max(600,wait)));
+  return listingAiFetch(request);
 }

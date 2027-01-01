@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import SellerRatingDisplay from "../Reviews/SellerRatingDisplay";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,13 @@ import { useNavigate } from "@/components/Common/useNavigate";
 const SellerDetailCard = ({ productDetails, setProductDetails }) => {
   const { navigate } = useNavigate();
   const userData = productDetails && productDetails?.user;
+  // Keep the existing server-controlled seller visibility gate.
+  const listingContact = String(productDetails?.contact || "").trim();
+  const region = String(productDetails?.region_code || "").toUpperCase();
+  const parsedContact = /^\+?[\d ().-]+$/.test(listingContact)
+    ? parsePhoneNumberFromString(listingContact, region || undefined) : null;
+  const callNumber = parsedContact?.isValid() ? parsedContact.number :
+    (userData?.country_code ? "+" + String(userData.country_code).replace(/^\+/, "") : "") + (userData?.mobile || "");
   const memberSinceYear = productDetails?.created_at
     ? extractYear(productDetails.created_at)
     : "";
@@ -159,11 +167,7 @@ const SellerDetailCard = ({ productDetails, setProductDetails }) => {
           {productDetails?.user?.mobile && (
             <Link
               onClick={() => window.caPixel?.send("Contact",{channel:"phone"})}
-              href={`tel:${
-                productDetails?.user?.country_code
-                  ? `+${productDetails.user.country_code}`
-                  : ""
-              }${productDetails?.user?.mobile}`}
+              href={`tel:${callNumber}`}
               className="bg-[#000] text-white p-4 rounded-md flex items-center gap-2 text-base font-medium justify-center whitespace-nowrap [flex:1_1_47%]"
             >
               <BiPhoneCall size={21} />
