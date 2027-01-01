@@ -7,6 +7,7 @@ import Profile from "@/components/Profile/Profile";
 import MyAds from "../MyAds/MyAds";
 import Favorites from "../Favorites/Favorites";
 import Transactions from "../Transactions/Transactions";
+import ServiceBookings from "../ServiceBookings/ServiceBookings";
 import Reviews from "../Reviews/Reviews";
 import BreadCrumb from "@/components/BreadCrumb/BreadCrumb";
 import Chat from "../Chat/Chat";
@@ -46,6 +47,8 @@ const ProfileDashboard = () => {
       return t("myFavorites");
     } else if (isTransaction) {
       return t("myTransaction");
+    } else if (pathname === "/my-service-bookings") {
+      return "My Service Bookings";
     } else if (isReviews) {
       return t("reviews");
     } else if (isChat) {
@@ -68,6 +71,8 @@ const ProfileDashboard = () => {
       return <Favorites />;
     } else if (isTransaction) {
       return <Transactions />;
+    } else if (pathname === "/my-service-bookings") {
+      return <ServiceBookings />;
     } else if (isReviews) {
       return <Reviews />;
     } else if (isChat) {

@@ -1,3 +1,5 @@
-import PaymentHistoryClient from "./PaymentHistoryClient";
-export const metadata = { title: "Stay Payment History | CA HUBB", robots: { index: false, follow: false } };
-export default function Page() { return <PaymentHistoryClient />; }
+import { redirect } from "next/navigation";
+
+export default function Page() {
+    redirect("/property/short-stay/requests");
+}

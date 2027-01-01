@@ -21,15 +21,15 @@ export function accessState(data, owner) {
 }
 
 export async function checkStayAccess(api, owner, signal) {
-  if (preview) return "none";
-  if (!enabled) return "legacy";
+
+
   const result = await api.get("stays/host/listings", {signal, headers:{Accept:"application/json"}});
   const state = accessState(result.data?.short_stay_access, owner);
   if (result.data?.error || state === "unknown")
     throw new Error("Unable to verify your Short Stay allowance. Please try again.");
   return state;
 }
-export const allowed = state => ["free","paid","legacy"].includes(state);
+export const allowed = state => ["free","paid"].includes(state);
 export function denial(state) {
   if (state === "pending") return "Your payment is under review. Check again after approval.";
   if (state === "expired") return "Your Short Stay package has expired. Choose a new package to continue.";

@@ -11,7 +11,7 @@ export function defaultSmartPricing() {
         refundableDeposit: "",
         additionalRules: "",
         arrivalInstructions: "",
-        acceptedPayments: ["online"],
+        acceptedPayments: ["cash"],
     };
 }
 export function restoreSmartPricing(input) {
@@ -63,9 +63,7 @@ export function restoreSmartPricing(input) {
         additionalRules: safeText(saved.additionalRules, 700),
         arrivalInstructions: safeText(saved.arrivalInstructions, 700),
         localOnlyPrevious: saved.localOnlyPrevious,
-        acceptedPayments: Array.isArray(saved.acceptedPayments)
-            ? ["online", "bank", "cash"].filter(method => saved.acceptedPayments instanceof Array && saved.acceptedPayments.includes(method))
-            : ["online"],
+        acceptedPayments: ["cash"],
     };
 }
 export function validSmartPricing(value) {
@@ -90,18 +88,13 @@ export default function SmartPricingStep({ value, onChange, meta }) {
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
       <PricingAvailability value={value.availability} supportedPlans={meta?.rental_plans} onChange={availability => change({ availability })}/>
     </div>
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
-      <div className="flex items-center gap-2"><Wallet className="size-5 text-[#ECAE40] dark:text-[#F1CC79]"/><h2 className="text-lg font-bold text-[#09243E] dark:text-foreground">Guest payment options</h2></div>
-      <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">These choices are draft preferences for future payment channels. Payment processing is not connected. No payment can be collected here.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        {[
-            { id: "online", title: "Online payment", detail: "Card or approved gateway, after integration" },
-            { id: "bank", title: "Bank transfer", detail: "Manual verification would be required" },
-            { id: "cash", title: "Pay at property", detail: "Only where platform policy allows" },
-        ].map(option => <label key={option.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${value.acceptedPayments.includes(option.id) ? "border-[#ECAE40] bg-[#FFF8E8] dark:bg-[#302719]" : "border-slate-200 dark:border-border"}`}><input type="checkbox" className="mt-1 accent-[#ECAE40]" checked={value.acceptedPayments.includes(option.id)} onChange={e => change({ acceptedPayments: e.target.checked ? [...value.acceptedPayments, option.id] : value.acceptedPayments.filter(x => x !== option.id) })}/><span><span className="block text-sm font-semibold text-[#09243E] dark:text-foreground">{option.title}</span><span className="mt-1 block text-xs text-slate-600 dark:text-muted-foreground">{option.detail}</span></span></label>)}
-      </div>
-      <p className="mt-3 text-xs text-slate-500 dark:text-muted-foreground">Do not enter card numbers, bank account credentials or payment secrets here. Gateway approvals, payment capture, taxes and refunds require a separate secure backend.</p>
-    </section>    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
+    <section className="rounded-2xl border bg-white p-5 dark:bg-card">
+    <h2 className="font-bold">Reservation arrangements</h2>
+    <p className="mt-2 text-sm text-muted-foreground">
+        Guests and hosts coordinate reservation arrangements directly.
+        CA HUBB does not collect Short Stay reservation payments.
+    </p>
+</section>    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-border dark:bg-card dark:text-foreground">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2"><ReceiptText className="size-5 text-[#ECAE40] dark:text-[#F1CC79]"/><h2 className="text-lg font-bold text-[#09243E] dark:text-foreground">Additional charges</h2></div>
         <button type="button" onClick={() => setShowFees(v => !v)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-[#09243E] dark:border-border dark:text-foreground">{showFees ? "Hide" : "Show"}</button>

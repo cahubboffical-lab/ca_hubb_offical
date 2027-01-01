@@ -1,8 +1,5 @@
 "use client";
-import {useSearchParams} from "next/navigation";
-import Link from "next/link";
-import {isStayPlan, enabled, preview} from "../ShortStay/core/staySubscription.mjs";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import AddListingPlanCard from "@/components/PagesComponent/Cards/AddListingPlanCard";
 import {
   assigFreePackageApi,
@@ -27,16 +24,15 @@ import { getIsFreAdListing } from "@/redux/reducer/settingSlice";
 import { useNavigate } from "@/components/Common/useNavigate";
 
 const ProfileSubscription = () => {
+  const [planTab, setPlanTab] = useState("listing"); // CAHUBB_PLAN_TABS
+  useEffect(() => { if(new URLSearchParams(window.location.search).get("category")==="short-stay" || window.location.hash.includes("short-stay")) setPlanTab("stay"); }, []);
   const isRTL = useSelector(getIsRtl);
   const { navigate } = useNavigate();
   const CurrentLanguage = useSelector(CurrentLanguageData);
-  const isFreeAdListing = useSelector(getIsFreAdListing);
-  const query = useSearchParams();
-  const stayOnly = query.get("category") === "short-stay";
-  const [packages, setListingPackages] = useState([]);
-  const [failed,setFailed] = useState(false);
-  const listingPackages = stayOnly || isFreeAdListing ? [] : (enabled || preview) ? packages.filter(p=>!isStayPlan(p)) : packages;
-  const stayPackages = packages.filter(p=>isStayPlan(p) && Number(p.final_price)>0);
+  const [listingPackages, setListingPackages] = useState([]);
+  const [stayPackages, setStayPackages] = useState([]);
+  const [stayLoading, setStayLoading] = useState(true);
+  const [stayError, setStayError] = useState(false);
 
   const hasListingDiscount = listingPackages?.some(
     (p) => p?.discount_in_percentage > 0
@@ -51,16 +47,17 @@ const ProfileSubscription = () => {
   const [isAdPackagesLoading, setIsAdPackagesLoading] = useState(false);
   const [packageSettings, setPackageSettings] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-
+  const isFreeAdListing = useSelector(getIsFreAdListing);
   const [toggleApiAfterPaymentSuccess, setToggleApiAfterPaymentSuccess] = useState(false)
 
 
   useEffect(() => {
-    if (!isFreeAdListing || enabled || preview || stayOnly) {
+    if (!isFreeAdListing) {
       handleFetchListingPackages();
     }
-    if (!stayOnly) handleFetchFeaturedPackages();
-  }, [CurrentLanguage?.id, toggleApiAfterPaymentSuccess, stayOnly, isFreeAdListing]);
+    handleFetchFeaturedPackages();
+    handleFetchStayPackages();
+  }, [CurrentLanguage?.id, toggleApiAfterPaymentSuccess]);
 
   useEffect(() => {
     if (showPaymentModal) {
@@ -84,14 +81,10 @@ const ProfileSubscription = () => {
   const handleFetchListingPackages = async () => {
     try {
       setIsListingPackagesLoading(true);
-
       const res = await getPackageApi.getPackage({ type: "item_listing" });
-      if(res?.data?.error || !Array.isArray(res?.data?.data)) throw new Error("Packages unavailable");
-      setListingPackages(res.data.data);
-      setFailed(false);
+      setListingPackages(res?.data?.data);
     } catch (error) {
-      setFailed(true);
-      setListingPackages([]);
+      console.log(error);
     } finally {
       setIsListingPackagesLoading(false);
     }
@@ -109,12 +102,33 @@ const ProfileSubscription = () => {
     }
   };
 
+  const handleFetchStayPackages = async () => {
+    setStayLoading(true);
+    setStayError(false);
+    try {
+      const res = await getPackageApi.getPackage({
+        type: "short_stay_listing"
+      });
+      const rows = res?.data?.data;
+      if (res?.data?.error || !Array.isArray(rows))
+        throw new Error("Invalid package response");
+      setStayPackages(rows.filter(
+        p => p.type === "short_stay_listing"
+      ));
+    } catch (error) {
+      setStayPackages([]);
+      setStayError(true);
+      console.error(error);
+    } finally {
+      setStayLoading(false);
+    }
+  };
+
   const handlePurchasePackage = (pckg) => {
     if (pckg?.final_price === 0) {
       assignPackage(pckg.id);
     } else {
       setShowPaymentModal(true);
-      if(Number(pckg?.final_price)>0) window.caPixel?.send("InitiateCheckout",{content_category:"subscription"});
       setSelectedPackage(pckg);
     }
   };
@@ -139,7 +153,11 @@ const ProfileSubscription = () => {
 
   return (
     <>
-      {isListingPackagesLoading ? (
+      <div className="grid grid-cols-3 border-b mb-6 gap-2" role="group" aria-label="Subscription plans">
+ {[["listing",t("adListingPlan")],["featured",t("featuredAdPlan")],["stay","Short Stay"]].map(([key,label]) => <button key={key} type="button" aria-pressed={planTab===key} onClick={() => {setPlanTab(key); if(key==="stay") document.getElementById("short-stay-packages")?.scrollIntoView({block:"start"});}} className={`px-2 py-3 text-sm sm:text-base border-b-2 ${planTab===key?"border-[#002b40] text-[#002b40] font-semibold":"border-transparent text-gray-500"}`}>{label}</button>)}
+</div>
+<div hidden={planTab!=="listing"}>
+{isListingPackagesLoading ? (
         <AddListingPlanCardSkeleton />
       ) : (
         <>
@@ -177,26 +195,10 @@ const ProfileSubscription = () => {
               </div>
             </div>
           )}
-          {(stayOnly || ((enabled || preview) && stayPackages.length>0)) && (
-            <section className="mt-6 space-y-5">
-              <h2 className="text-2xl font-medium">Short Stay Listing Plan</h2>
-              {stayOnly && <Link className="inline-block underline" href="/user-subscription">View all plans</Link>}
-              {preview && <p>Local preview only. Purchasing is disabled.</p>}
-              {failed ? <p role="alert">Could not load packages. <button type="button" className="underline" onClick={handleFetchListingPackages}>Retry</button></p>
-                : !enabled && !preview ? <p>Short Stay subscriptions are not enabled yet.</p>
-                : !stayPackages.length ? <p>No Short Stay packages are available yet.</p>
-                : <div className="grid gap-6 pt-4 lg:grid-cols-2">
-                  {stayPackages.map(plan=>(
-                    <div key={plan.id} inert={preview || undefined}>
-                      <AddListingPlanCard pckg={plan} handlePurchasePackage={preview ? ()=>{} : handlePurchasePackage}/>
-                    </div>
-                  ))}
-                </div>}
-            </section>
-          )}
         </>
       )}
-      {stayOnly ? null : isAdPackagesLoading ? (
+      </div><div hidden={planTab!=="featured"}>
+{isAdPackagesLoading ? (
         <AddListingPlanCardSkeleton />
       ) : (
         <div
@@ -236,6 +238,51 @@ const ProfileSubscription = () => {
           </div>
         </div>
       )}
+      </div><section id="short-stay-packages" hidden={planTab!=="stay"} style={{display:planTab==="stay"?undefined:"none"}}
+        className="mt-8 flex flex-col gap-4">
+        <h1 className="text-2xl font-medium">
+          <span id="short-stay-listing-plans" style={{scrollMarginTop: "110px"}} ref={(node) => {
+    // CAHUBB_SHORT_STAY_AUTO_SCROLL_V1
+    if (!node || typeof window === "undefined") return;
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("category") !== "short-stay") return;
+
+    if (node.dataset.autoScrolled === "true") return;
+    node.dataset.autoScrolled = "true";
+
+    window.setTimeout(() => {
+        if (node.isConnected) {
+            node.scrollIntoView({
+                behavior: "instant",
+                block: "start"
+            });
+        }
+    }, 350);
+}}>Short Stay Listing Plans</span>
+        </h1>
+        {stayLoading ? (
+          <AddListingPlanCardSkeleton />
+        ) : stayError ? (
+          <button onClick={handleFetchStayPackages}
+            className="rounded-lg border p-3">
+            Unable to load packages. Retry
+          </button>
+        ) : stayPackages.length === 0 ? (
+          <p>No Short Stay packages available.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {stayPackages.map(pckg => (
+              <AddListingPlanCard
+                key={pckg.id}
+                pckg={pckg}
+                handlePurchasePackage={handlePurchasePackage}
+              />
+            ))}
+          </div>
+        )}
+      </section>
       <PaymentModal
         showPaymentModal={showPaymentModal}
         setShowPaymentModal={setShowPaymentModal}
@@ -252,6 +299,4 @@ const ProfileSubscription = () => {
   );
 };
 
-export default function SubscriptionBoundary() {
-  return <Suspense fallback={<AddListingPlanCardSkeleton />}><ProfileSubscription /></Suspense>;
-}
+export default ProfileSubscription;

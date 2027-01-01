@@ -145,7 +145,7 @@ const ProfileSidebar = () => {
         {/* cahubb-short-stay-account-links */}
         <CustomLink href="/property/short-stay/host" className="flex items-center gap-2 py-2 px-4"><LiaAdSolid size={24}/><span>My Short Stays</span></CustomLink>
         <CustomLink href="/property/short-stay/requests" className="flex items-center gap-2 py-2 px-4"><BiReceipt size={24}/><span>My Stay Bookings</span></CustomLink>
-        <CustomLink href="/property/short-stay/payment-history" className="flex items-center gap-2 py-2 px-4"><BiDollarCircle size={24}/><span>Stay Payments</span></CustomLink>
+
         <CustomLink
           href="/favorites"
           className={`flex items-center gap-1 py-2 px-4 ${pathname === "/favorites" ? "profileActiveTab" : ""
@@ -161,6 +161,10 @@ const ProfileSidebar = () => {
         >
           <BiReceipt size={24} />
           <span>{t("transaction")}</span>
+        </CustomLink>
+
+        <CustomLink href="/my-service-bookings" className={`flex items-center gap-1 py-2 px-4 ${pathname === "/my-service-bookings" ? "profileActiveTab" : ""}`}>
+          <BiReceipt size={24} /><span>My Service Bookings</span>
         </CustomLink>
         <CustomLink
           href="/reviews"

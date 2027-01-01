@@ -83,7 +83,7 @@ export default function StaysAdminClient() {
           </div>
           <Link href="/property/short-stay" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold dark:border-border dark:bg-card dark:text-foreground">View Stays catalog</Link>
         </div>
-        <p role="status" className="mb-5 rounded-xl bg-amber-50 p-5 text-sm">Disconnected admin interface preview. No administrative access is granted, no live records are loaded, and approvals are disabled.</p><Link href="/property/short-stay/admin/payment-review" className="mb-5 inline-block rounded-xl border bg-white px-4 py-2 font-semibold">Subscription payment review interface</Link>
+        <p role="status" className="mb-5 rounded-xl bg-amber-50 p-5 text-sm">Disconnected admin interface preview. No administrative access is granted, no live records are loaded, and approvals are disabled.</p>
         {true ? <>
             <div className="mb-6 grid gap-3 sm:grid-cols-3">
               <Summary label="Awaiting your review" count={pending.length} icon={<Clock3 className="size-5 text-amber-700"/>}/>

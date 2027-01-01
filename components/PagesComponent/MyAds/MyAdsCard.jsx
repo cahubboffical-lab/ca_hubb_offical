@@ -4,15 +4,8 @@ import { RxEyeOpen } from "react-icons/rx";
 import { t } from "@/utils";
 import CustomImage from "@/components/Common/CustomImage";
 import GetMyAdStatus from "./GetMyAdStatus";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RotateCcw, Trash2, CheckSquare } from "lucide-react";
-
 const MyAdsCard = ({
   data,
   isApprovedSort,
@@ -54,7 +47,25 @@ const MyAdsCard = ({
         </div>
       )}
 
-      {/* Main card content */}
+
+      <div className="absolute top-4 right-4 z-20" onClick={e => e.stopPropagation()}>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button type="button" aria-label="Listing actions" className="flex items-center justify-center rounded-full bg-white text-[#002b40] shadow-md" style={{width:36,height:36,padding:0}}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" className="z-[100]">
+      <DropdownMenuItem asChild><CustomLink href={`/my-listing/${data?.slug}`}>View Details</CustomLink></DropdownMenuItem>
+      {isExpired && <>
+        <DropdownMenuItem onSelect={() => onContextMenuAction("select")}>{isSelected ? "Deselect" : "Select"}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onContextMenuAction("renew")}>{t("renew")}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onContextMenuAction("delete")} className="text-destructive">{t("remove")}</DropdownMenuItem>
+      </>}
+    </DropdownMenuContent>
+  </DropdownMenu>
+</div>
+{/* Main card content */}
       <CustomLink
         href={`/my-listing/${data?.slug}`}
         className="flex flex-col gap-2"
@@ -127,36 +138,7 @@ const MyAdsCard = ({
     </div>
   );
 
-  return (
-    <ContextMenu modal={false}>
-      <ContextMenuTrigger asChild disabled={!isExpired}>
-        {cardContent}
-      </ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuItem
-          onClick={() => onContextMenuAction("select")}
-          className="flex items-center gap-2 cursor-pointer"
-        >
-          <CheckSquare className="size-4" />
-          {isSelected ? "Deselect" : "Select"}
-        </ContextMenuItem>
-        <ContextMenuItem
-          onClick={() => onContextMenuAction("renew")}
-          className="flex items-center gap-2 cursor-pointer"
-        >
-          <RotateCcw className="size-4 text-primary" />
-          <span className="text-primary">{t("renew")}</span>
-        </ContextMenuItem>
-        <ContextMenuItem
-          onClick={() => onContextMenuAction("delete")}
-          className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
-        >
-          <Trash2 className="size-4" />
-          {t("remove")}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  );
+  return cardContent;
 };
 
 export default MyAdsCard;
