@@ -306,9 +306,7 @@ const MyAds = () => {
         </div>
       </div>
 
-      <div className="mt-[30px] text-sm text-destructive">
-        <span>{t("expiredAdsNote")}</span>
-      </div>
+
 
       {/* Selection controls - only show when there are expired ads and at least one is selected */}
       {canMultiSelect && renewIds.length > 0 && (

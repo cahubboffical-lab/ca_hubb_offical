@@ -144,14 +144,7 @@ const HomeMobileMenu = ({
         <span>My Stay Bookings</span>
       </CustomLink>
 
-      <CustomLink
-        href="/property/short-stay/payment-history"
-        className="flex items-center gap-1 py-4"
-        onClick={() => setIsOpen(false)}
-      >
-        <BiDollarCircle size={24} />
-        <span>Stay Payments</span>
-      </CustomLink>
+
 
       <button onClick={handleSignOut} className="flex items-center gap-1 py-4">
         <RiLogoutCircleLine size={24} />

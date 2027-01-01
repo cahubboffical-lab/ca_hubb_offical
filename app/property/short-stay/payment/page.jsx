@@ -1,3 +1,5 @@
-import PaymentClient from "./PaymentClient";
-export const metadata = { title: "Stay Payment | CA HUBB", robots: { index: false, follow: false } };
-export default function Page() { return <PaymentClient />; }
+import { redirect } from "next/navigation";
+
+export default function Page() {
+    redirect("/property/short-stay/requests");
+}

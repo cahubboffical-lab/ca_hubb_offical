@@ -192,26 +192,8 @@ const HomeHeader = () => {
       return;
     }
 
-    if (IsFreeAdListing) {
-      navigate(listingDestination);
-      return;
-    }
-    try {
-      setIsAdListingClicked(true);
-      const res = await getLimitsApi.getLimits({
-        package_type: "item_listing",
-      });
-      if (res?.data?.error === false) {
-        navigate(listingDestination);
-      } else {
-        toast.error(t("purchasePlan"));
-        navigate("/subscription");
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsAdListingClicked(false);
-    }
+    // CAHUBB_CATEGORY_SUBSCRIPTION_V1
+    navigate(listingDestination);
   };
 
   const handleUpdateProfile = () => {

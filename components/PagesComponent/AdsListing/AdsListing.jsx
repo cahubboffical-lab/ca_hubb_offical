@@ -5,6 +5,7 @@ import ListingMethod from "./ListingMethod";
 import ListingAssistant from "./ListingAssistant";
 import {
   addItemApi,
+  getLimitsApi,
   categoryApi,
   getCurrenciesApi,
   getCustomFieldsApi,
@@ -34,6 +35,7 @@ import { CurrentLanguageData } from "@/redux/reducer/languageSlice";
 import AdLanguageSelector from "./AdLanguageSelector";
 import {
   getDefaultLanguageCode,
+  getIsFreAdListing,
   getLanguages,
 } from "@/redux/reducer/settingSlice";
 import { userSignUpData } from "@/redux/reducer/authSlice";
@@ -41,6 +43,49 @@ import { isValidPhoneNumber } from "libphonenumber-js/max";
 import { getCurrentCountry } from "@/redux/reducer/locationSlice";
 
 const AdsListing = () => {
+  // CAHUBB_CATEGORY_SUBSCRIPTION_V1
+  const IsFreeAdListing = useSelector(getIsFreAdListing);
+  const checkingListingPackage = useRef(false);
+
+  const verifyNormalListingPackage = async () => {
+    if (IsFreeAdListing) return true;
+
+    if (checkingListingPackage.current) return false;
+    checkingListingPackage.current = true;
+
+    try {
+      const res = await getLimitsApi.getLimits({
+        package_type: "item_listing",
+      });
+
+      if (res?.data?.error === false) {
+        return true;
+      }
+
+      if (res?.data?.error === true) {
+        toast.error(t("purchasePlan"));
+        window.location.assign("/subscription");
+        return false;
+      }
+
+      toast.error("Unable to verify your subscription. Please try again.");
+      return false;
+    } catch (error) {
+      console.error("Listing subscription verification:", error);
+      toast.error("Unable to verify your subscription. Please try again.");
+      return false;
+    } finally {
+      checkingListingPackage.current = false;
+    }
+  };
+
+  const isShortStayCategory = (category) => {
+    const normalize = (value) =>
+      String(value || "").trim().toLowerCase().replace(/[-_]+/g, " ");
+
+    return normalize(category?.name) === "short stay" ||
+           normalize(category?.slug) === "short stay";
+  };
   const initialCategoryHandled = useRef(false);
   const CurrentLanguage = useSelector(CurrentLanguageData);
   const currentCountry = useSelector(getCurrentCountry);
@@ -147,6 +192,13 @@ const AdsListing = () => {
         path.push(found);
       }
       if(!path.length || Number(path.at(-1).subcategories_count)!==0) throw Error();
+
+      if (path.some(isShortStayCategory)) {
+        window.location.assign("/property/short-stay/host/new/smart" + (guided ? "?mode=" + listingMethod : ""));
+        return;
+      }
+
+      if (!(await verifyNormalListingPackage())) return;
       setCategoryPath(path);
       setListingMethod(lastDraft.mode==="voice"?"voice":"chat");
       setStep(2);
@@ -324,6 +376,17 @@ const AdsListing = () => {
     category,
     isWaitForApiResToUpdatePath = false
   ) => {
+    if (isWaitForApiResToUpdatePath && category) {
+      if (isShortStayCategory(category)) {
+        window.location.assign("/property/short-stay/host/new/smart" + (guided ? "?mode=" + listingMethod : ""));
+        return;
+      }
+
+      if (Number(category.subcategories_count) === 0) {
+        const permitted = await verifyNormalListingPackage();
+        if (!permitted) return;
+      }
+    }
     setCategoriesLoading(true);
     try {
       const categoryId = category ? category?.id : null;
@@ -416,6 +479,16 @@ const AdsListing = () => {
   };
 
   const handleCategoryTabClick = async (category) => {
+    const categoryName = String(category?.name || "")
+        .trim().toLowerCase().replace(/[-_]+/g, " ");
+
+    const categorySlug = String(category?.slug || "")
+        .trim().toLowerCase().replace(/[-_]+/g, " ");
+
+    if (categoryName === "short stay" || categorySlug === "short stay") {
+        window.location.assign("/property/short-stay/host/new/smart" + (guided ? "?mode=" + listingMethod : ""));
+        return;
+    }
     await handleFetchCategories(category, true);
   };
 
@@ -592,6 +665,16 @@ const AdsListing = () => {
   };
 
   const postAd = async (review) => {
+    if (categoryPath.some(isShortStayCategory)) {
+      window.location.assign("/property/short-stay/host/new/smart" + (guided ? "?mode=" + listingMethod : ""));
+      if (review) throw Error("Continue through the Short Stay listing form.");
+      return;
+    }
+
+    if (!(await verifyNormalListingPackage())) {
+      if (review) throw Error("A valid listing subscription is required.");
+      return;
+    }
     const details = review?.details ?? defaultDetails;
     const extras = review?.extras ?? extraDetails;
     const place = review?.location ?? location;
