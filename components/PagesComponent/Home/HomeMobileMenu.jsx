@@ -1,4 +1,6 @@
 "use client";
+import { House } from "lucide-react";
+import { CalendarDays, Wallet, ClipboardCheck } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -24,7 +26,7 @@ import { useSelector } from "react-redux";
 import { userSignUpData } from "@/redux/reducer/authSlice";
 import CustomLink from "@/components/Common/CustomLink";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BiChat, BiDollarCircle, BiReceipt, BiTrashAlt } from "react-icons/bi";
+import { BiChat, BiDollarCircle, BiTrashAlt } from "react-icons/bi";
 import { LiaAdSolid } from "react-icons/lia";
 import { LuHeart } from "react-icons/lu";
 import { MdOutlineRateReview, MdWorkOutline } from "react-icons/md";
@@ -111,7 +113,7 @@ const HomeMobileMenu = ({
         <span>{t("favorites")}</span>
       </CustomLink>
       <CustomLink href="/transactions" className="flex items-center gap-1 py-4">
-        <BiReceipt size={24} />
+        <Wallet size={24} strokeWidth={1.8} />
         <span>{t("transaction")}</span>
       </CustomLink>
 
@@ -120,7 +122,7 @@ const HomeMobileMenu = ({
         className="flex items-center gap-1 py-4"
         onClick={() => setIsOpen(false)}
       >
-        <BiReceipt size={24} />
+        <ClipboardCheck size={24} strokeWidth={1.8} />
         <span>My Service Bookings</span>
       </CustomLink>
       <CustomLink href="/reviews" className="flex items-center gap-1 py-4">
@@ -140,7 +142,7 @@ const HomeMobileMenu = ({
         className="flex items-center gap-1 py-4"
         onClick={() => setIsOpen(false)}
       >
-        <LiaAdSolid size={24} />
+        <House size={24} strokeWidth={1.8} />
         <span>My Short Stays</span>
       </CustomLink>
 
@@ -149,7 +151,7 @@ const HomeMobileMenu = ({
         className="flex items-center gap-1 py-4"
         onClick={() => setIsOpen(false)}
       >
-        <BiReceipt size={24} />
+        <CalendarDays size={24} strokeWidth={1.8} />
         <span>My Stay Bookings</span>
       </CustomLink>
 

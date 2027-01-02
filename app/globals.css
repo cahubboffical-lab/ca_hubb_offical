@@ -5976,3 +5976,17 @@ main:has(> div > header > h1) > div.max-w-7xl {
         clip-path: none !important;
     }
 }
+
+
+/* CAHUBB_PROFILE_HOVER_TEXT_ONLY_V2 */
+
+.cah-account-sidebar a:hover,
+.cah-account-sidebar button:hover,
+.cah-account-sidebar a:hover span,
+.cah-account-sidebar button:hover span,
+.cah-account-sidebar a:hover svg,
+.cah-account-sidebar button:hover svg {
+    color: #000000 !important;
+}
+
+/* END CAHUBB_PROFILE_HOVER_TEXT_ONLY_V2 */
