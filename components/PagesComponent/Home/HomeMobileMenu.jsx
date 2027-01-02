@@ -114,6 +114,15 @@ const HomeMobileMenu = ({
         <BiReceipt size={24} />
         <span>{t("transaction")}</span>
       </CustomLink>
+
+      <CustomLink
+        href="/my-service-bookings"
+        className="flex items-center gap-1 py-4"
+        onClick={() => setIsOpen(false)}
+      >
+        <BiReceipt size={24} />
+        <span>My Service Bookings</span>
+      </CustomLink>
       <CustomLink href="/reviews" className="flex items-center gap-1 py-4">
         <MdOutlineRateReview size={24} />
         <span>{t("myReviews")}</span>

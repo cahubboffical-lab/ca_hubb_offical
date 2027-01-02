@@ -95,6 +95,14 @@ const ProfileDropdown = ({ IsLogout, setIsLogout }) => {
 
         <DropdownMenuItem
           className="cursor-pointer"
+          onClick={() => navigate("/my-service-bookings")}
+        >
+          <BiReceipt size={16} />
+          My Service Bookings
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          className="cursor-pointer"
           onClick={() => navigate("/reviews")}
         >
           <MdOutlineRateReview size={16} />

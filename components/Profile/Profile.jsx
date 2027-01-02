@@ -22,6 +22,7 @@ import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { isValidPhoneNumber } from "libphonenumber-js/max";
 import { Loader2 } from "lucide-react";
+import ProfileImageCrop from "./ProfileImageCrop";
 
 const Profile = () => {
   const UserData = useSelector(userSignUpData);
@@ -30,6 +31,7 @@ const Profile = () => {
   const placeholder_image = settings?.placeholder_image;
   const [profileImage, setProfileImage] = useState("");
   const [profileFile, setProfileFile] = useState(null);
+  const [cropFile, setCropFile] = useState(null);
   const [hasProfile,setHasProfile]=useState(false);
   const [removeProfile,setRemoveProfile]=useState(false);
   const fetchFCM = useSelector(Fcmtoken);
@@ -152,20 +154,31 @@ const Profile = () => {
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if(!['image/jpeg','image/png'].includes(file.type)||file.size>5*1024*1024){toast.error('Choose a JPG or PNG image up to 5 MB.');e.target.value='';return;}
-      setRemoveProfile(false);
-      setProfileFile(file);
-      const reader = new FileReader();
-      reader.onload = () => {
-        setProfileImage(reader.result);
-      };
-      reader.readAsDataURL(file);
+    const file = e.target.files?.[0];
+    e.target.value = "";
+
+    if (!file) return;
+
+    if (
+      !["image/jpeg", "image/png"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      toast.error("Choose a JPG or PNG image up to 5 MB.");
+      return;
     }
+
+    setCropFile(file);
+  };
+
+  const handleCropSave = (file, preview) => {
+    setRemoveProfile(false);
+    setProfileFile(file);
+    setProfileImage(preview);
+    setCropFile(null);
   };
 
   const handleSubmit = async (e) => {
+    if (cropFile) { e.preventDefault(); return; }
     e.preventDefault();
     try {
       if (!formData?.name.trim() || !formData?.address.trim()) {
@@ -231,6 +244,13 @@ const Profile = () => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      {cropFile && (
+        <ProfileImageCrop
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onSave={handleCropSave}
+        />
+      )}
       <div className="flex flex-col md:flex-row md:items-center sm:justify-between gap-4 md:border md:py-6 md:px-4 md:rounded">
         <div className="flex flex-col md:flex-row items-center gap-4 flex-1">
           <div className="relative">
@@ -262,7 +282,7 @@ const Profile = () => {
                 alt="User profile"
                 width={120}
                 height={120}
-                className="w-[120px] h-auto aspect-square rounded-full border-muted border-4"
+                className="w-[120px] h-[120px] object-cover aspect-square rounded-full border-muted border-4"
               />
             )}
 
