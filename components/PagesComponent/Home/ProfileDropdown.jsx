@@ -1,3 +1,5 @@
+import { House } from "lucide-react";
+import { CalendarDays, Wallet, ClipboardCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +11,7 @@ import { t, truncate } from "@/utils";
 import { useSelector } from "react-redux";
 import { FiUser } from "react-icons/fi";
 import { IoMdNotificationsOutline } from "react-icons/io";
-import { BiChat, BiDollarCircle, BiReceipt } from "react-icons/bi";
+import { BiChat, BiDollarCircle } from "react-icons/bi";
 import { LiaAdSolid } from "react-icons/lia";
 import { LuHeart } from "react-icons/lu";
 import { MdOutlineRateReview, MdWorkOutline } from "react-icons/md";
@@ -78,8 +80,8 @@ const ProfileDropdown = ({ IsLogout, setIsLogout }) => {
         </DropdownMenuItem>
 
         {/* cahubb-short-stay-account-links */}
-        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/host")}><LiaAdSolid size={16}/>My Short Stays</DropdownMenuItem>
-        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/requests")}><BiReceipt size={16}/>My Stay Bookings</DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/host")}><House size={16} strokeWidth={1.8} />My Short Stays</DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/property/short-stay/requests")}><CalendarDays size={16} strokeWidth={1.8} />My Stay Bookings</DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer"
           onClick={() => navigate("/favorites")}
@@ -89,8 +91,16 @@ const ProfileDropdown = ({ IsLogout, setIsLogout }) => {
         </DropdownMenuItem>
 
         <DropdownMenuItem onClick={() => navigate("/transactions")}>
-          <BiReceipt size={16} />
+          <Wallet size={16} strokeWidth={1.8} />
           {t("transaction")}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onClick={() => navigate("/my-service-bookings")}
+        >
+          <ClipboardCheck size={16} strokeWidth={1.8} />
+          My Service Bookings
         </DropdownMenuItem>
 
         <DropdownMenuItem

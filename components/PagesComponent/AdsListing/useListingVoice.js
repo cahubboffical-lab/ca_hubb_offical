@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useEffect,useState} from 'react';
 
-export function useListingVoice({busy,setBusy,setError,setInput,sendAudio=listingAiFetch}){
+export function useListingVoice({busy,setBusy,setError,setInput,voiceLanguage="",sendAudio=listingAiFetch}){
   const [recording,setRecording]=useState(false);
   const recorder = useRef(null);
   const stream = useRef(null);
@@ -75,6 +75,7 @@ export function useListingVoice({busy,setBusy,setError,setInput,sendAudio=listin
           const form = new FormData();
 
           form.append("audio", audio, `recording.${extension}`);
+          form.append("voiceLanguage", voiceLanguage || "auto");
 
           const response = await sendAudio({
             method: "POST",

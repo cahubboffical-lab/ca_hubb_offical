@@ -1,8 +1,10 @@
 "use client";
+import { House } from "lucide-react";
+import { CalendarDays, Wallet, ClipboardCheck } from "lucide-react";
 import { t } from "@/utils";
 import CustomLink from "@/components/Common/CustomLink";
 import { usePathname } from "next/navigation";
-import { BiChat, BiDollarCircle, BiReceipt, BiTrashAlt } from "react-icons/bi";
+import { BiChat, BiDollarCircle, BiTrashAlt } from "react-icons/bi";
 import { FiUser } from "react-icons/fi";
 import { IoMdNotificationsOutline } from "react-icons/io";
 import { LiaAdSolid } from "react-icons/lia";
@@ -143,8 +145,8 @@ const ProfileSidebar = () => {
           <span>{t("myAds")}</span>
         </CustomLink>
         {/* cahubb-short-stay-account-links */}
-        <CustomLink href="/property/short-stay/host" className="flex items-center gap-2 py-2 px-4"><LiaAdSolid size={24}/><span>My Short Stays</span></CustomLink>
-        <CustomLink href="/property/short-stay/requests" className="flex items-center gap-2 py-2 px-4"><BiReceipt size={24}/><span>My Stay Bookings</span></CustomLink>
+        <CustomLink href="/property/short-stay/host" className="flex items-center gap-2 py-2 px-4"><House size={24} strokeWidth={1.8} /><span>My Short Stays</span></CustomLink>
+        <CustomLink href="/property/short-stay/requests" className="flex items-center gap-2 py-2 px-4"><CalendarDays size={24} strokeWidth={1.8} /><span>My Stay Bookings</span></CustomLink>
 
         <CustomLink
           href="/favorites"
@@ -159,12 +161,12 @@ const ProfileSidebar = () => {
           className={`flex items-center gap-1 py-2 px-4 ${pathname === "/transactions" ? "profileActiveTab" : ""
             }`}
         >
-          <BiReceipt size={24} />
+          <Wallet size={24} strokeWidth={1.8} />
           <span>{t("transaction")}</span>
         </CustomLink>
 
         <CustomLink href="/my-service-bookings" className={`flex items-center gap-1 py-2 px-4 ${pathname === "/my-service-bookings" ? "profileActiveTab" : ""}`}>
-          <BiReceipt size={24} /><span>My Service Bookings</span>
+          <ClipboardCheck size={24} strokeWidth={1.8} /><span>My Service Bookings</span>
         </CustomLink>
         <CustomLink
           href="/reviews"

@@ -42,7 +42,7 @@ export default function ListingAssistant(props){
   const send=voiceMode?voiceRequest:listingAiFetch;
   const s=useListingSession({...props,send});
   const {rows,current:q,index,input,answers,update,accept,move,busy,error,setError,lang,iso}=s;
-  const {recording,startRecording,stopRecording}=useListingVoice({busy,setBusy:s.setBusy,setError,setInput:update,sendAudio:voiceMode?sendAudio:listingAiFetch});
+  const {recording,startRecording,stopRecording}=useListingVoice({busy,setBusy:s.setBusy,setError,setInput:update,voiceLanguage:s.language,sendAudio:voiceMode?sendAudio:listingAiFetch});
   const filePicker=useRef(null);
   const anchor=useRef(null);
   const rememberRef=useRef(remember);
