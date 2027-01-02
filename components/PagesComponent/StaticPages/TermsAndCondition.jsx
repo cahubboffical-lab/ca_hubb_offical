@@ -13,7 +13,7 @@ const TermsAndCondition = () => {
   return (
     <Layout>
       <BreadCrumb title2={t("termsConditions")} />
-      <div className="container">
+      <div className="container" style={{ width: "100%", maxWidth: "1310px", marginInline: "auto", paddingInline: "16px", boxSizing: "border-box" }}>
         <div className="max-w-full prose lg:prose-lg py-7">{parse(termsAndCondition || "")}</div>
       </div>
     </Layout>
